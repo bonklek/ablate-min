@@ -2,9 +2,10 @@
 # This is the REFERENCE; the release artifact is the minimized ablate.py.
 # Semantics are identical; if you change one, change both, and re-run the
 # golden test (tools/golden.sh) which compares output-artifact sha256.
-# Release-line drift notes (record 673 B, verified green): the release hooks
-# the layer by direct assignment l._forward_hooks[0] = ... (internal API,
-# behavior-proven by the gate), forms rank-1 terms with torch.ger, normalizes
+# Release-line drift notes (record 669 B, verified green): the release hooks
+# the layer by direct assignment l._forward_hooks[0] = lambda i, j, o: ...
+# (internal API + named hook args + plain .float() copy — behavior-proven
+# bit-exact by the gate), forms rank-1 terms with torch.ger, normalizes
 # via norm(r) from the star-import, saves with a two-element loop, joins its
 # three import lines with semicolons, omits the .to(device) call (the golden
 # reference runs are CPU, so the move is a verified no-op), and composes the
