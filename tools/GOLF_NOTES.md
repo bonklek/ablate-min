@@ -101,3 +101,11 @@
   float32->bf16 in-place cast is legal; replaces w[:]=f-...).
 - Pod declared one byte over on 6 blocks (honest rounding, not under):
   gate measures actual. 625 = gate-measured, PASS sha+leak.
+
+## Round log — golf g16 (record 621 B)
+- 621 PROMOTED (PASS sha+leak; other 7 blocks >= 626 SKIP). Mechanism:
+  remove the `y = m.model` bind — call s.model directly (it computes
+  logits that go unused: extra FLOPs, byte-saved; sha-equal proves the
+  edit path is bit-identical) and read len(m.model.layers) inline.
+- Freeze rule KEPT from g15 (17-crash evidence); pod stayed legal (0
+  freeze-breaks, 0 syntax errors, honest ±1 declarations).
