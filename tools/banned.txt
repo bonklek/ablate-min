@@ -1,0 +1,17 @@
+#tools/scrub.sh input: the denylist of personal-machine tells. One grep -E
+#pattern per line. scrub.sh fails if any appear in repo files or the staged
+#diff. Keep this list itself public-safe: it must not leak WHAT it hides —
+#generic categories are fine, the exact hostname belongs here only because the
+#file is in the repo anyway... it is, so spell the rules generically and let
+#the one true hostname live ONLY in scrub.sh's built-in extras.
+^/Users/
+^.*\.local$
+Tailscale
+100\.[0-9]+\.
+jamesbrennan
+\.hermes
+\.cursor
+/volumes/
+Apple U?ltra
+[0-9]+GB RAM
+/dev/disk
