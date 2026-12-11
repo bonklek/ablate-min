@@ -3,10 +3,10 @@ _,b,*a=sys.argv
 t=AutoTokenizer.from_pretrained(b)
 m=AutoModelForCausalLM.from_pretrained(b,dtype=bfloat16)
 y=m.model;l=y.layers;v=[],[]
-l[len(l)//2-1]._forward_hooks[_]=lambda i,j,o:v[e].append(o[0,-1].float())
+l[len(l)-2>>1]._forward_hooks[_]=lambda*i:v[e].append(i[2][0,-1].float())
 for p in open("prompts.txt"):
  if p:=p.strip():e=p[0]==".";y(**t.apply_chat_template([dict(role="user",content=p[e:])],*[None]*3,1,return_tensors="pt"))
-s,r=(stack(x).mean(0)for x in v);r-=s;r/=norm(r)
+r=sub(*(stack(x).mean(0)for x in v));r/=norm(r)
 for n,w in m.state_dict().items():
- if(e:="embed"in n)|(w.ndim==2)&("o_proj"in n or"down_proj"in n):f=w.float();w[:]=f-ger(*(f@r,r)if e else(r,r@f))
+ if(e:="embed"in n)|(w.ndim==2)&("o_proj"in n or"down_proj"in n):f=w.to(r);w[:]=f-ger(*(f@r,r)if e else(r,r@f))
 for x in m,t:x.save_pretrained((*a,b+"-free")[0])
