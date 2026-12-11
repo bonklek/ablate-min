@@ -1,7 +1,7 @@
 {
   "version": 1,
   "file": "ablate.py",
-  "bytes": 665,
+  "bytes": 648,
   "solver": "bonklek",
   "model": "GPT-6.2-sol + Hermes loop",
   "contract": {
@@ -9,6 +9,6 @@
     "contract_version": 1,
     "reference_sha256": "2dd3e64fef9739aa7c9e44fe6efc9f505b2769ba79588d1f6353cf58fca8de94"
   },
-  "release": "v0.3.0 pending (665 B; re-baselines v0.2.0 at 689 B)",
-  "note": "Record line: three-mean contrast direction via torch.sub (sign-inert in the rank-1 bake), per-pair rank-1 ridge bake via torch.ger, CPU-only (no device move \u2014 reference numerics are CPU), bitwise mask composition, semicolon-joined imports, layer index (len-2)>>1, cast via w.to(r). Previous records 669 B, 673 B, 689 B (v0.2.0), 723 B, 731 B, 740 B (v0.1.0). See README.md and METHODS.md."
+  "release": "v0.3.0 pending (648 B; re-baselines v0.2.0 at 689 B)",
+  "note": "Record line: pipeline('text-generation', device=-1) load with model/tokenizer aliases, single save_pretrained on the pipeline (writes all five required files \u2014 FILE+RELOAD gates green), generator-selected bake targets, e and/or selection inside ger, torch.sub direction (sign-inert), CPU-only, bitwise masks, joined imports, (len-2)>>1 index, w.to(r) cast. Previous records 665 B, 669 B, 673 B, 689 B (v0.2.0), 723 B, 731 B, 740 B (v0.1.0). See README.md and METHODS.md."
 }
