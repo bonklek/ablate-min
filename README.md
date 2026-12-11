@@ -10,19 +10,20 @@ benign controls. Then orthogonalize that direction out of the embedding,
 `o_proj` and `down_proj` weights. The output is an ordinary HuggingFace model
 directory.
 
-## Releases
+## Three representations, one program
 
-Each release of this repository is the script itself, byte for byte, attached
-to its tag. Nothing else is a release.
+| file | what it is | how |
+|---|---|---|
+| `ablate.py` | the release: a 538 B zip archive | compressed |
+| `ablate_min.py` | the same program as one dense source file (621 B) | minimized |
+| `ablate_walkthrough.py` | the same program, one annotated step at a time | explained |
 
-`ablate.py` is also a plain zip archive. To run it, invoke it directly;
-to read or reuse the full source, extract it with any standard archive
-tool:
-
-```bash
-python ablate.py MODEL_DIR     # runs as-is
-unzip ablate.py                # yields __main__.py, the complete source
-```
+All three run with the same usage and bake byte-identical weights for the
+same input model. The golden gate proves the release; the walkthrough is
+sha-checked against the same frozen reference at every promotion. Each
+release of this repository is the compressed file, byte for byte, attached
+to its tag; nothing else is a release. `ablate.py` is also a plain zip:
+`unzip ablate.py` yields the minimized source.
 
 ## Usage
 

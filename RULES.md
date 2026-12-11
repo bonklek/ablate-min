@@ -67,5 +67,7 @@ reference bake bit-for-bit (SHA-EQUAL), reload, and pass the leak probe.
 Self-recovery bar (owner order 2026-12-11): the release file alone must be
 reconstructable into usable form by a standard tool -- unzip, bsdtar or
 python -m zipfile must yield readable, runnable source from it, with no
-repo context and no bespoke decoding step. The human-readable twin keeps
-the extracted source.
+repo context and no bespoke decoding step. The three representations (compressed release, `ablate_min.py`,
+`ablate_walkthrough.py`) are updated together at every promotion, and
+the walkthrough is sha-checked against the frozen reference before the
+promotion is tagged.
