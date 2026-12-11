@@ -2,11 +2,14 @@
 # This is the REFERENCE; the release artifact is the minimized ablate.py.
 # Semantics are identical; if you change one, change both, and re-run the
 # golden test (tools/golden.sh) which compares output-artifact sha256.
-# Release-line drift notes (record 648 B, verified green): the release loads
+# Release-line drift notes (record 638 B, verified green): the release loads
 # via pipeline("text-generation", b, dtype=bfloat16, device=-1) and saves
 # the PIPELINE once — pipeline.save_pretrained writes model + config +
 # generation_config + tokenizer files, so one call satisfies the FILE and
-# RELOAD gates (verified on the machine). It hooks
+# RELOAD gates (verified on the machine); the output path is
+# `*a or[b + "-free"]` (unpack of the argv rest-list, default when empty).
+# Capture uses v[~e] (sign-flipped r — inert in the rank-1 bake); the bake
+# accumulates in place (`f -= ger(...)` then `w[:] = f`). It hooks
 # the layer by direct assignment l._forward_hooks[0] = lambda *i: ...
 # (internal API, behavior-proven bit-exact by the gate), indexes the layer
 # as (len(l)-2)>>1 — exactly equal to len(l)//2-1 for all int lens — forms
