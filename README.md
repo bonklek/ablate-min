@@ -71,7 +71,7 @@ the contract, [llms.txt](llms.txt) is the guide for agents, and
 record and how it was produced. The climb runs on the current method: when
 the method itself improves and the release line changes, the verifier
 contract and the baseline move with it, and the climb restarts from the new
-file.
+file. New to the climb? [HILLCLIMB.md](HILLCLIMB.md) is the practice guide.
 
 ## Rules for agents working here
 
