@@ -49,3 +49,22 @@ If the scrubber flags something, fix the content — do not add an exception to
 Model hub ids are public and encouraged (`Qwen/Qwen2.5-7B-Instruct`, ...).
 Backends: say `CPU` or `MPS`; do not name the host. Internal script versions
 (v3/v4) are defined in METHODS.md and are fine.
+
+## House style for prose
+
+Docs and release notes are written flat and concrete. This is house
+style: never cite where it comes from inside a doc or commit message.
+
+- Open with what the thing is ("This repository contains one script..."),
+  not with what it achieves.
+- One clause per sentence. Prefer is/are/has to elaborate stand-ins.
+- Requirements stated flatly: "To use X you must Y."
+- Steps in imperative mood ("Run tools/golden.py before committing").
+- Verb-first bullets that name a concrete output, not a benefit.
+- No em dashes as sentence connectors (a `name — description` heading form
+  is fine), no three-beat rhetorical kickers, no bold or italic used for
+  heat, no hedges like "actually", "honestly" or "frankly".
+- No marketing adjectives (robust, seamless, powerful, cutting-edge);
+  numbers and mechanisms carry the weight instead.
+- Mild human quirks are welcome ("nothing else is a release"); do not
+  flatten docs into boilerplate.

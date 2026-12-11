@@ -9,3 +9,4 @@ Tailscale
 Apple U?ltra
 [0-9]+GB RAM
 /dev/disk
+[Pp]arse\.?ly
