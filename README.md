@@ -64,4 +64,8 @@ machine ever gets pushed — and `tools/scrub.sh` enforces it mechanically.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+**Viral Public License** ([LICENSE](LICENSE), [viralpubliclicense.org](https://viralpubliclicense.org)) —
+Copyleft (ɔ) All Rights Reversed. Use it, fork it, ship it, no attribution
+required; the single condition is that anything derived from or combined with
+this work retains the VPL in its entirety, and no further restrictions may be
+applied.
