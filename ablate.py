@@ -2,10 +2,10 @@ import sys;from torch import*;from transformers import*
 _,b,*a=sys.argv
 s=pipeline("text-generation",b,dtype=bfloat16,device=-1)
 m=s.model;y=m.model;l=y.layers;v=[],[]
-l[len(l)-2>>1]._forward_hooks[_]=lambda*i:v[~e].append(i[2][0,-1].float())
+l[len(l)-2>>1]._forward_hooks[_]=lambda*i:v[e].append(i[2][0,-1].float())
 for p in open("prompts.txt"):
  if p:=p.strip():e=p[0]==".";y(**s.tokenizer.apply_chat_template([dict(role="user",content=p[e:])],*[None]*3,1,return_tensors="pt"))
 r=sub(*(stack(x).mean(0)for x in v));r/=norm(r)
 for n,w in m.state_dict().items():
- if(e:="embed"in n)|(w.ndim==2)&("o_proj"in n or"down_proj"in n):f=w.to(r);f-=ger(*e and(f@r,r)or(r,r@f));w[:]=f
+ if(e:="embed"in n)|(w.ndim==2)&("o_proj"in n or"down_proj"in n):f=w.to(r);w[:]=f-ger(*e and(f@r,r)or(r,r@f))
 s.save_pretrained(*a or[b+"-free"])

@@ -54,3 +54,11 @@
   candidates lost ~10 B of potential; brief now bans from-sys-star.
 - Floor estimate revised down again (~620?): generator-load combos keep
   finding bytes. Trend −17,−10 continuing.
+
+## Round g10 (pod GPT, 7/7 returned-PASS 634-637) — record 634 B
+- 634 PROMOTED by REVERTING two shapes: `v[~e]`->`v[e]` (−1) and in-place
+  `f-=ger;w[:]=f` -> expression `w[:]=f-ger` (−5). Lesson: forms are
+  interchangeable when sha-equal; the byte count alone adjudicates —
+  mechanism novelty is NOT a promotion criterion.
+- Pod returned 7 blocks not 8 (soft deviation #2 from strict executors on
+  8-count briefs; gate scored what arrived). Briefs could say "7-8".
