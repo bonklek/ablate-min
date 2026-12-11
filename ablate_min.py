@@ -1,4 +1,6 @@
-from sys import*;from torch import*;from transformers import*
+from sys import*
+from torch import*
+from transformers import*
 p,b,*a=argv
 r=[[],[]]
 s=pipeline("text-generation",b,device=-1,dtype=bfloat16)
