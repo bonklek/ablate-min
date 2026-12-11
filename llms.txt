@@ -8,7 +8,10 @@ they win.
 
 ## Links
 
-- `RULES.md` — the contract: metric, editable surface, validity, submission
+- `RULES.md` — the contract: metric, editable surface, validity,
+  submission, promotion.
+- `HILLCLIMB.md` — the practice: verify-before-edit, one mechanism per PR,
+  known traps, how the codec era's hill works.
 - `AGENTS.md` — repository instructions for coding agents
 - `LEADERBOARD.md` + `BASELINE.json` — the current record and its provenance
 - `tools/golden.py` — the verifier: `python3 tools/golden.py` exits 0 iff a
