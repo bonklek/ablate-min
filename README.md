@@ -64,7 +64,10 @@ measurement vocabulary (b/c flips, Wilson bounds, McNemar, acceptance rules).
 clean leak probe. [RULES.md](RULES.md) specifies the contract,
 [llms.txt](llms.txt) is the agent-facing guide, and
 [LEADERBOARD.md](LEADERBOARD.md) + [BASELINE.json](BASELINE.json) carry the
-record and its provenance. One PR, one file, one measured number.
+record and its provenance. One PR, one file, one measured number. The climb
+runs on the current method: when the method itself improves and the release
+line changes, the verifier contract and baseline move with it, and the climb
+restarts from the new file.
 
 ## Rules for agents working here
 
