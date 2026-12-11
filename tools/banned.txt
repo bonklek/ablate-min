@@ -1,0 +1,11 @@
+# Public patterns only. Put private literals in the Git directory.
+^/Users/
+^.*\.local$
+Tailscale
+100\.[0-9]+\.
+\.hermes
+\.cursor
+/volumes/
+Apple U?ltra
+[0-9]+GB RAM
+/dev/disk
