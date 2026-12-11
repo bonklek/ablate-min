@@ -2,7 +2,11 @@
 # This is the REFERENCE; the release artifact is the minimized ablate.py.
 # Semantics are identical; if you change one, change both, and re-run the
 # golden test (tools/golden.sh) which compares output-artifact sha256.
-# Release-line drift notes (record 633 B, verified green): the release loads
+# Release-line drift notes (record 625 B, verified green): it binds
+# v = [[], []], extends each bucket with += of a [0, -1:] row-slice (list +=
+# iterates, adding the (d,) row), floors the layer index with >>1, and bakes
+# IN PLACE: w -= ger(...) mutates the state_dict tensor directly (float32
+# into bf16 in-place cast is legal). The release loads
 # via pipeline("text-generation", b, dtype=bfloat16, device=-1) and saves
 # the PIPELINE once — pipeline.save_pretrained writes model + config +
 # generation_config + tokenizer files, so one call satisfies the FILE and
