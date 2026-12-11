@@ -58,3 +58,10 @@ is a new game, and `release-sha.txt` plus the contract line move together.
 
 Everything here is under the Viral Public License (`LICENSE`); a submission
 merged into this tree arrives under the same terms.
+
+**Codec clause (era 2, owner-approved 2026-12-11):** the release file may be any
+lossless container (e.g. `exec(zlib.decompress(b85(blob),-15))`) around a
+script; score remains `wc -c ablate.py` measured from disk after the run.
+Losslessness is not trusted, it is *gated*: the container must reproduce the
+reference bake bit-for-bit (SHA-EQUAL), reload, and pass the leak probe. The
+human-readable twin keeps the decompressed source.

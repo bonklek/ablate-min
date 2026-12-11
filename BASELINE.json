@@ -1,7 +1,7 @@
 {
  "version": 1,
  "file": "ablate.py",
- "bytes": 613,
+ "bytes": 604,
  "solver": "bonklek",
  "model": "GPT-6.2-sol + Hermes loop",
  "contract": {
@@ -9,6 +9,6 @@
   "contract_version": 1,
   "reference_sha256": "2dd3e64fef9739aa7c9e44fe6efc9f505b2769ba79588d1f6353cf58fca8de94"
  },
- "release": "v0.3.0 pending (613 B; re-baselines v0.2.0 at 689 B)",
- "note": "contract 1: sha256(model.safetensors) of Qwen2.5-0.5B-Instruct baked by the round's ablate.py must equal this digest; 613 B hook-free release re-baselines v0.3.0 pending (614 B); decline test p[0]<\"0\" (lexicographic floor for the decline corpus); capture via walrus-bound hidden_states + [len(h)-1>>1][:,-1]; apply_chat_template frozen; in-place w-= bake; gate rows are the arbiter"
+ "release": "v0.3.0 pending (604 B; re-baselines 613 B)",
+ "note": "contract 1: sha256(model.safetensors) of Qwen2.5-0.5B-Instruct baked by the round's ablate.py must equal this digest; 604 B = lossless exec-wrapper release: the file is import zlib,base64 + exec(zlib.decompress(b85(blob),-15)) around the accepted 613 B script (raw-deflate + b85); gates prove losslessness (SHA-EQUAL, RELOAD-OK, LEAK 0.000610); codec-era bytes = wc -c of the wrapper; 613 B syntax-era source preserved verbatim in git and in ablate_readable.py"
 }
