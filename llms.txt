@@ -16,7 +16,7 @@ they win.
 
 ## What you build
 
-A rewrite of one file, `ablate.py` (currently 621 B), that keeps the exact
+A rewrite of one file, `ablate.py` (currently 616 B), that keeps the exact
 CLI (`python3 ablate.py <in> <out> [prompts] [frac] [strength]`) and produces
 a byte-identical baked artifact on CPU.
 
