@@ -75,3 +75,15 @@
 - Corrected family lands at 634 B = TIE with the record (not promotable).
   The idea is byte-competitive; the next round should golf FROM the
   hook-free shape now that both traps are known.
+
+## Round g12 (pod GPT, 1/8 PASS 633, 7 crash) — record 633 B
+- 633 PROMOTED: hook-free capture finally lands — no _forward_hooks, no
+  layer bind; model calls carry output_hidden_states (bool as `1<2`, the
+  int trap from g11 documented) and read hidden_states[(len+1)//2] (== the
+  old hook layer for all int lens — floor identity again); the template
+  call goes fully POSITIONAL (5.27 slots: messages, 3xNone,
+  add_generation_prompt, return_dict, return_tensors).
+- 622-626 cluster crash class: apply_chat_template positional
+  misplacement — drop/shift one slot and the model receives a LIST where
+  it wants a Tensor (embedding() TypeError). Positional slots must
+  exactly match the 5.27 signature.

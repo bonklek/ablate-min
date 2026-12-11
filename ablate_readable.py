@@ -2,7 +2,7 @@
 # This is the REFERENCE; the release artifact is the minimized ablate.py.
 # Semantics are identical; if you change one, change both, and re-run the
 # golden test (tools/golden.sh) which compares output-artifact sha256.
-# Release-line drift notes (record 634 B, verified green): the release loads
+# Release-line drift notes (record 633 B, verified green): the release loads
 # via pipeline("text-generation", b, dtype=bfloat16, device=-1) and saves
 # the PIPELINE once — pipeline.save_pretrained writes model + config +
 # generation_config + tokenizer files, so one call satisfies the FILE and
@@ -10,10 +10,13 @@
 # `*a or[b + "-free"]` (unpack of the argv rest-list, default when empty).
 # Capture uses v[e]; the bake is expression-form `w[:] = f - ger(...)`
 # (shorter than the in-place variant — the gate counts bytes, forms are
-# interchangeable when sha-equal). It hooks
-# the layer by direct assignment l._forward_hooks[0] = lambda *i: ...
-# (internal API, behavior-proven bit-exact by the gate), indexes the layer
-# as (len(l)-2)>>1 — exactly equal to len(l)//2-1 for all int lens — forms
+# interchangeable when sha-equal). It captures activations WITHOUT a hook
+# — model calls pass output_hidden_states (the bool written `1<2`: the
+# int literal 1 is a transformers-5.27 silent-fail trap for this flag)
+# and read hidden_states[len//2], which equals the output of decoder
+# layer len//2-1 for every int length — and it calls apply_chat_template
+# fully positionally per the transformers-5.27 signature (add_generation_
+# prompt, return_dict, return_tensors). It forms
 # r with torch.sub(*generator), casts via w.to(r), forms rank-1 terms with
 # torch.ger, normalizes
 # via norm(r) from the star-import, saves with a two-element loop, joins its
