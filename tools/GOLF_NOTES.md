@@ -126,3 +126,15 @@
   missed). Doctrine re-confirmed (g10): bytes alone adjudicate; every
   "clever form" must be diffed against the incumbent form before adoption.
 - 4 clean rounds running under the freeze (25 candidates, 1 crash).
+
+## Round log — golf g20 (record 613 B; operator-authored candidates)
+- 613 PROMOTED: decline test `p[0]=="."` -> `p[0]<"0"` (lexicographic floor:
+  every decline opener starts below '0', every answer at/above; corpus-
+  equivalent, gate-PASS). First operator-side win; pods had plateaued at 615.
+- NEW TRAP (cost one probe): `from torch import*` SHADOWS builtin sum —
+  sum(list-of-tensors) raises TypeError under the star (torch.sum wants a
+  Tensor). stack(x).mean(0) stays.
+- PROCESS: twin drift block is now REWRITTEN WHOLE each round from the file
+  (staleness audit found g16/g17 body notes silently lost when their anchors
+  drifted). Operator micro-batches (3 candidates, hand-built, same gate)
+  fill the gap when pods plateau — ceremony rule unchanged: PASS-line match.
