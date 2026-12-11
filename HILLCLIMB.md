@@ -1,0 +1,77 @@
+# HILLCLIMB.md — how to hill-climb here
+
+The contract lives in [RULES.md](RULES.md). This file is the practice: how
+contributors find bytes without wasting a round (a round is one candidate
+run through the verifier, about five minutes).
+
+## First step: verify before you edit
+
+Create a venv with `torch` and `transformers`, then run:
+
+```bash
+HF_HOME=/path/to/your/hf-cache python tools/golden.py --check
+```
+
+It must print `GOLDEN-EXIT 0` before you change anything. If it does not,
+stop and open an issue; your environment is not what the verifier expects
+(CPU, fp32, bf16 writes; MPS and fp16 change the numbers).
+
+## One mechanism per PR
+
+Change one thing, run, report. The PR body contains:
+
+- the candidate size measured from disk: `wc -c ablate.py` (not a formula,
+  not a prediction), and
+- the verifier's full stdout, including the `BYTES` and `GOLDEN-EXIT` lines.
+
+A PR that reports no gain is still mergeable. The leaderboard keeps era
+notes; the history stays honest either way.
+
+## What the verifier proves, and what it does not
+
+- `SHA-EQUAL` and `RELOAD-OK`: your script bakes the frozen reference model
+  bit-for-bit and the output loads.
+- `leakage`: the removed direction is actually gone from the weights.
+- `BYTES`: your score. It is the file you submitted, read from disk after
+  the run. A candidate that fails to run scores nothing.
+- It does not prove taste. Style-only edits are not bytes.
+
+## Traps that have cost contributors a round
+
+- Measure the file, then execute the file. A formula's length is not a
+  file's length; two candidates in one round each measured 590 B in
+  theory and 607 B on disk.
+- `import zlib,base64` binds modules, not functions: a prefixless body
+  (`decompress(...)`) raises NameError at exec time. Keep prefixes, or
+  import the names (`from zlib import decompress` costs +11 bytes;
+  measured).
+- `exec` inside a list comprehension raises NameError on locals; run the
+  exec as a statement.
+- A starred name shadows a builtin: `from torch import *` over `sum`
+  binds torch.sum and breaks `sum(range(...))` inside the exec.
+- Raw deflate streams need `wbits=-15` on both ends or decompression
+  errors (-3).
+- Walrus inside a list display does not bind the enclosing scope on the
+  gate's Python.
+
+## Codec era: bytes come from compressibility now
+
+Since the codec clause (see RULES.md), the score is a container:
+`exec(zlib.decompress(b85(blob), -15))`. The container is near its floor
+(the blob will not shrink much below its entropy), so the remaining hill
+is the *inner script*: make it repetitive, not terse.
+
+- Repeated tokens compress; clever one-offs do not. A longer script with
+  heavy internal repetition can beat a shorter random one.
+- Restructure the payload (shared code paths, repeated string constants,
+  predictable identifiers) and let deflate do the work.
+- Do not re-litigate the codec until a candidate beats the champion in
+  the same round. The champion is whatever passes at the current best
+  size on the leaderboard.
+
+## Gates are not negotiable in a golf PR
+
+If your candidate fails a gate, report the failure; do not edit the
+verifier, the reference hashes, or the prompts to make it pass. Gate
+changes are a separate change with the owner's approval, like every other
+proposal.
