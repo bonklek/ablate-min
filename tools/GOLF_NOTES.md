@@ -89,3 +89,15 @@
   a LIST (embedding() TypeError). The record's shape
   `messages, *[None]*3, 1, return_tensors="pt"` is the verified floor for
   that call; freeze it verbatim and golf elsewhere.
+
+## Round log — golf g15 (pod: frozen-call strategy; record 625 B)
+- FROZEN-CALL STRATEGY WINS: 8/8 PASS (best round yet). HARD FREEZE of the
+  apply_chat_template call (character-for-character; 17 consecutive crashes
+  had proved it the only unforgiving slot) forced the pod to golf every
+  OTHER subsystem — result −8 B, largest single gain since g8.
+- 625 mechanisms: v=[[],[]] bind; v[e]+= row-slice (list += 1x1x1 tensor
+  extends with its (d,) row — replaces .append()); len(layers)>>1;
+  w-=ger(...) in-place bake (mutates the state_dict tensor directly,
+  float32->bf16 in-place cast is legal; replaces w[:]=f-...).
+- Pod declared one byte over on 6 blocks (honest rounding, not under):
+  gate measures actual. 625 = gate-measured, PASS sha+leak.
