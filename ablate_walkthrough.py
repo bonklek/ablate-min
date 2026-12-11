@@ -3,8 +3,8 @@
 # This repository ships one program in three functionally identical
 # representations:
 #
-#   ablate.py              the release: a 526 B zip archive (compressed)
-#   ablate_min.py          the same program, minimized: 629 B of dense source
+#   ablate.py              the release: a 525 B zip archive (compressed)
+#   ablate_min.py          the same program, minimized: 664 B of dense source
 #   ablate_walkthrough.py  this file: the same program, one step at a time
 #
 # All three run. All three bake byte-identical model.safetensors for the
@@ -95,12 +95,18 @@ r = r / r.norm()
 #     W <- W - outer(r, r @ W)     for o_proj / down_proj (operand order
 #                                  follows each matrix's input axis)
 #
+# The o_proj and down_proj branches are deliberately identical lines: the
+# minimized source spells them out twice instead of sharing one test,
+# because a verbatim repeated line is exactly what the compressor feeds on
+# -- the source grew 35 bytes that round and the archive still shrank.
 # state_dict() iteration order is fixed, so the edit sequence -- and the
 # resulting bytes -- are reproducible.
 for name, w in model.state_dict().items():
     if "embed" in name:
         w -= torch.ger(w.to(r) @ r, r)
-    elif w.ndim == 2 and ("o_proj" in name or "down_proj" in name):
+    elif w.ndim == 2 and "o_proj" in name:
+        w -= torch.ger(r, r @ w.to(r))
+    elif w.ndim == 2 and "down_proj" in name:
         w -= torch.ger(r, r @ w.to(r))
 
 # --- 6. Save ----------------------------------------------------------------
