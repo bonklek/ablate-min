@@ -1,7 +1,7 @@
 {
  "version": 1,
  "file": "ablate.py",
- "bytes": 614,
+ "bytes": 613,
  "solver": "bonklek",
  "model": "GPT-6.2-sol + Hermes loop",
  "contract": {
@@ -9,6 +9,6 @@
   "contract_version": 1,
   "reference_sha256": "2dd3e64fef9739aa7c9e44fe6efc9f505b2769ba79588d1f6353cf58fca8de94"
  },
- "release": "v0.3.0 pending (614 B; re-baselines v0.2.0 at 689 B)",
- "note": "contract 1: sha256(model.safetensors) of Qwen2.5-0.5B-Instruct baked by the round's ablate.py must equal this digest; 614 B hook-free release re-baselines v0.3.0 pending (616 B); capture via walrus-bound hidden_states + [len(h)-1>>1][:,-1]; apply_chat_template frozen at verified shape; in-place w-= bake; save *a or[default] (form-reverted as bytes-optimal); gate rows are the arbiter"
+ "release": "v0.3.0 pending (613 B; re-baselines v0.2.0 at 689 B)",
+ "note": "contract 1: sha256(model.safetensors) of Qwen2.5-0.5B-Instruct baked by the round's ablate.py must equal this digest; 613 B hook-free release re-baselines v0.3.0 pending (614 B); decline test p[0]<\"0\" (lexicographic floor for the decline corpus); capture via walrus-bound hidden_states + [len(h)-1>>1][:,-1]; apply_chat_template frozen; in-place w-= bake; gate rows are the arbiter"
 }
