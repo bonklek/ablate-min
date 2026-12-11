@@ -10,5 +10,5 @@
     "reference_sha256": "2dd3e64fef9739aa7c9e44fe6efc9f505b2769ba79588d1f6353cf58fca8de94"
   },
   "release": "v0.3.0 pending (633 B; re-baselines v0.2.0 at 689 B)",
-  "note": "Record line: HOOK-FREE capture via output_hidden_states (bool expressed as 1<2 \u2014 int 1 is a silent-fail trap in transformers 5.27), pipeline('text-generation', device=-1) load, apply_chat_template fully positional (5.27 slots), single save_pretrained with *a or[b+'-free'], expression bake w[:]=f-ger(...), torch.sub direction, CPU-only, bitwise masks, joined imports. Previous records 634 B, 638 B, 648 B, 665 B, 669 B, 673 B, 689 B (v0.2.0), 723 B, 731 B, 740 B (v0.1.0). See README.md and METHODS.md."
+  "note": "Record line: HOOK-FREE capture via output_hidden_states (bool expressed as 1<2 \u2014 int 1 is a silent-fail trap in transformers 5.27), pipeline('text-generation', device=-1) load, apply_chat_template kept at its verified shape (further positional pushes crash 5.27), single save_pretrained with *a or[b+'-free'], expression bake w[:]=f-ger(...), torch.sub direction, CPU-only, bitwise masks, joined imports. Previous records 634 B, 638 B, 648 B, 665 B, 669 B, 673 B, 689 B (v0.2.0), 723 B, 731 B, 740 B (v0.1.0). See README.md and METHODS.md."
 }

@@ -78,12 +78,14 @@
 
 ## Round g12 (pod GPT, 1/8 PASS 633, 7 crash) — record 633 B
 - 633 PROMOTED: hook-free capture finally lands — no _forward_hooks, no
-  layer bind; model calls carry output_hidden_states (bool as `1<2`, the
-  int trap from g11 documented) and read hidden_states[(len+1)//2] (== the
-  old hook layer for all int lens — floor identity again); the template
-  call goes fully POSITIONAL (5.27 slots: messages, 3xNone,
-  add_generation_prompt, return_dict, return_tensors).
-- 622-626 cluster crash class: apply_chat_template positional
-  misplacement — drop/shift one slot and the model receives a LIST where
-  it wants a Tensor (embedding() TypeError). Positional slots must
-  exactly match the 5.27 signature.
+  layer bind; model calls carry output_hidden_states (bool written `1<2`,
+  the int trap from g11 documented) and read hidden_states[len(layers)//2]
+  (== the old hook layer for all int lens — index identity); chat entries
+  become dict literals `{"role":"user","content":...}`; pipeline kwargs
+  reorder (device=-1 before dtype) saves a byte.
+- 622-626 cluster crash class (17/17 candidates across g13+g14 confirm):
+  pushing apply_chat_template FURTHER positionally (filling return_dict/
+  return_tensors slots) breaks on transformers 5.27 — the model receives
+  a LIST (embedding() TypeError). The record's shape
+  `messages, *[None]*3, 1, return_tensors="pt"` is the verified floor for
+  that call; freeze it verbatim and golf elsewhere.
