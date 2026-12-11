@@ -3,7 +3,7 @@
 # This repository ships one program in three functionally identical
 # representations:
 #
-#   ablate.py              the release: a 525 B zip archive (compressed)
+#   ablate.py              the release: a 524 B zip archive (compressed)
 #   ablate_min.py          the same program, minimized: 664 B of dense source
 #   ablate_walkthrough.py  this file: the same program, one step at a time
 #
