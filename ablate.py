@@ -7,4 +7,4 @@ for p in open("prompts.txt"):
 r=sub(*(stack(x).mean(0)for x in v));r/=norm(r)
 for n,w in m.state_dict().items():
  if(e:="embed"in n)|(w.ndim==2)&("o_proj"in n or"down_proj"in n):f=w.to(r);w-=ger(*e and(f@r,r)or(r,r@f))
-s.save_pretrained((a+[b+"-free"])[0])
+s.save_pretrained(*a or[b+"-free"])
