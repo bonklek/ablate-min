@@ -1,0 +1,2 @@
+sha256(model.safetensors), Qwen/Qwen2.5-0.5B-Instruct bake by ablate.py, CPU reference
+2dd3e64fef9739aa7c9e44fe6efc9f505b2769ba79588d1f6353cf58fca8de94
