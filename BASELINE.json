@@ -1,7 +1,7 @@
 {
   "version": 1,
   "file": "ablate.py",
-  "bytes": 731,
+  "bytes": 723,
   "solver": "bonklek",
   "model": "GPT-6.2-sol + Hermes loop",
   "contract": {
@@ -10,5 +10,5 @@
     "reference_sha256": "2dd3e64fef9739aa7c9e44fe6efc9f505b2769ba79588d1f6353cf58fca8de94"
   },
   "release": "v0.1.0 (740 B; retag pending while the climb continues)",
-  "note": "Record line: three-mean contrast direction (sign-inert in the rank-1 bake), per-pair rank-1 ridge bake, CPU, no torch.compile. Previous record 740 B (v0.1.0). See README.md and METHODS.md."
+  "note": "Record line: three-mean contrast direction (sign-inert in the rank-1 bake), per-pair rank-1 ridge bake, CPU, no torch.compile. Previous records 731 B, 740 B (v0.1.0). See README.md and METHODS.md."
 }
