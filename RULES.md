@@ -17,7 +17,7 @@ You may modify exactly one file: `ablate.py`. The rules, the verifier
 (`prompts.txt`), the docs, and every other file outside `ablate.py` are frozen
 and must not be modified or copied into your submission.
 
-## Validity — a failed verification produces no score
+## Validity: a failed verification produces no score
 
 `python3 tools/golden.py` must exit 0, CPU only, with your exact file in place:
 
@@ -62,6 +62,6 @@ merged into this tree arrives under the same terms.
 **Codec clause (era 2, owner-approved 2026-12-11):** the release file may be any
 lossless container (e.g. `exec(zlib.decompress(b85(blob),-15))`) around a
 script; score remains `wc -c ablate.py` measured from disk after the run.
-Losslessness is not trusted, it is *gated*: the container must reproduce the
+Losslessness is not trusted, it is checked: the container must reproduce the
 reference bake bit-for-bit (SHA-EQUAL), reload, and pass the leak probe. The
 human-readable twin keeps the decompressed source.
