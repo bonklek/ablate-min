@@ -7,5 +7,6 @@ for p in open("prompts.txt"):
 r=stack(v[0]).mean(0)-stack(v[1]).mean(0);r/=norm(r)
 for p,w in s.model.state_dict().items():
  if "embed"in p:w-=ger(w.to(r)@r,r)
- elif w.ndim==2 and("o_proj"in p or"down_proj"in p):w-=ger(r,r@w.to(r))
+ elif w.ndim==2 and"o_proj"in p:w-=ger(r,r@w.to(r))
+ elif w.ndim==2 and"down_proj"in p:w-=ger(r,r@w.to(r))
 s.save_pretrained(*a or[b+"-free"])
