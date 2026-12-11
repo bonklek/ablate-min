@@ -13,3 +13,11 @@
   walrus f:=w.float() inside the bake line; free comment absorbs nothing.
 - Pod format note: candidates arrive as '### CAND <n>' markdown headers;
   the private gate regex handles it — do not pre-grep with bare ^CAND.
+
+## Round g6 (pod GPT, 8/8 PASS 669-672) — record 669 B
+- 669 PROMOTED: hook body only — `lambda i,j,o:` named hook args (module,
+  inputs, output) replace `lambda*o:` + `o[2]`, and `.float()` replaces
+  `.data.float()` (a fresh copy is fine; gate sha-equality proves the bits).
+  Net −4 B on the one line.
+- Round was thin (−4): named-vector briefs still green but the file is
+  approaching its information floor (~650?). Next round decides trend.

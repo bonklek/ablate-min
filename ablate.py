@@ -3,7 +3,7 @@ _,b,*a=sys.argv
 t=AutoTokenizer.from_pretrained(b)
 m=AutoModelForCausalLM.from_pretrained(b,dtype=bfloat16)
 y=m.model;l=y.layers;v=[],[]
-l[len(l)//2-1]._forward_hooks[_]=lambda*o:v[e].append(o[2][0,-1].data.float())
+l[len(l)//2-1]._forward_hooks[_]=lambda i,j,o:v[e].append(o[0,-1].float())
 for p in open("prompts.txt"):
  if p:=p.strip():e=p[0]==".";y(**t.apply_chat_template([dict(role="user",content=p[e:])],*[None]*3,1,return_tensors="pt"))
 s,r=(stack(x).mean(0)for x in v);r-=s;r/=norm(r)
