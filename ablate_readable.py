@@ -2,11 +2,12 @@
 # This is the REFERENCE; the release artifact is the minimized ablate.py.
 # Semantics are identical; if you change one, change both, and re-run the
 # golden test (tools/golden.sh) which compares output-artifact sha256.
-# Release-line drift notes (record 723 B, verified green): the release uses
-# `from torch import *`, positional None args for apply_chat_template,
-# per-class activation lists (direction = behavior - benign; the global sign
-# is inert in the rank-1 bake), and a two-call save (model.save_pretrained
-# also writes config + generation_config); all accepted by the gate.
+# Release-line drift notes (record 689 B, verified green): the release hooks
+# the layer by direct assignment l._forward_hooks[0] = ... (internal API,
+# behavior-proven by the gate), forms rank-1 terms with torch.ger, normalizes
+# via norm(r) from the star-import, and saves with a two-element loop; the
+# direction is behavior - benign (global sign inert in the rank-1 bake). All
+# accepted by the frozen verifier.
 
 import sys, torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
