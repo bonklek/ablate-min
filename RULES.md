@@ -60,8 +60,12 @@ Everything here is under the Viral Public License (`LICENSE`); a submission
 merged into this tree arrives under the same terms.
 
 **Codec clause (era 2, owner-approved 2026-12-11):** the release file may be any
-lossless container (e.g. `exec(zlib.decompress(b85(blob),-15))`) around a
-script; score remains `wc -c ablate.py` measured from disk after the run.
+lossless container (e.g. a zip archive whose member `__main__.py` is the
+script) around a script; score remains `wc -c ablate.py` measured from disk after the run.
 Losslessness is not trusted, it is checked: the container must reproduce the
-reference bake bit-for-bit (SHA-EQUAL), reload, and pass the leak probe. The
-human-readable twin keeps the decompressed source.
+reference bake bit-for-bit (SHA-EQUAL), reload, and pass the leak probe.
+Self-recovery bar (owner order 2026-12-11): the release file alone must be
+reconstructable into usable form by a standard tool -- unzip, bsdtar or
+python -m zipfile must yield readable, runnable source from it, with no
+repo context and no bespoke decoding step. The human-readable twin keeps
+the extracted source.
