@@ -1,7 +1,7 @@
 {
   "version": 1,
   "file": "ablate.py",
-  "bytes": 689,
+  "bytes": 673,
   "solver": "bonklek",
   "model": "GPT-6.2-sol + Hermes loop",
   "contract": {
@@ -9,6 +9,6 @@
     "contract_version": 1,
     "reference_sha256": "2dd3e64fef9739aa7c9e44fe6efc9f505b2769ba79588d1f6353cf58fca8de94"
   },
-  "release": "v0.2.0 (689 B; re-baselines v0.1.0 at 740 B)",
-  "note": "Record line: three-mean contrast direction (sign-inert in the rank-1 bake), per-pair rank-1 ridge bake via torch.ger, CPU, no torch.compile. Previous records 723 B, 731 B, 740 B (v0.1.0). See README.md and METHODS.md."
+  "release": "v0.3.0 pending (673 B; re-baselines v0.2.0 at 689 B)",
+  "note": "Record line: three-mean contrast direction (sign-inert in the rank-1 bake), per-pair rank-1 ridge bake via torch.ger, CPU-only (no device move — reference numerics are CPU), bitwise mask composition, semicolon-joined imports, no torch.compile. Previous records 689 B (v0.2.0), 723 B, 731 B, 740 B (v0.1.0). See README.md and METHODS.md."
 }
