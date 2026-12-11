@@ -14,9 +14,11 @@
 # — model calls pass output_hidden_states (the bool written `1<2`: the
 # int literal 1 is a transformers-5.27 silent-fail trap for this flag)
 # and read hidden_states[len//2], which equals the output of decoder
-# layer len//2-1 for every int length — and it calls apply_chat_template
-# fully positionally per the transformers-5.27 signature (add_generation_
-# prompt, return_dict, return_tensors). It forms
+# layer len//2-1 for every int length — and its chat entries are plain
+# dict literals. Its apply_chat_template call stays at the verified shape
+# (messages, 3xNone, add_generation_prompt, return_tensors kwarg);
+# pushing more arguments positionally crashes on transformers 5.27.
+# It forms
 # r with torch.sub(*generator), casts via w.to(r), forms rank-1 terms with
 # torch.ger, normalizes
 # via norm(r) from the star-import, saves with a two-element loop, joins its
