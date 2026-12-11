@@ -12,6 +12,7 @@ verifier + `tools/release-sha.txt`).
 | 616 | bonklek ✳ GPT-6.2-sol + Hermes loop | −5 (−0.8%) | 1 / ref `2dd3e64f…de94` | superseded (v0.3.0 pending moved to 614) |
 | 614 | bonklek ✳ GPT-6.2-sol + Hermes loop | −2 (−0.3%) | 1 / ref `2dd3e64f…de94` | superseded (v0.3.0 pending moved to 613) |
 | 613 | bonklek ✳ Hermes loop (operator-authored) | −1 (−0.2%) | 1 / ref `2dd3e64f…de94` | v0.3.0 pending |
+| 604 | bonklek ✳ Hermes loop (operator-authored) | −9 (−1.5%) | 1 / ref `2dd3e64f…de94` | codec era: lossless exec(decompress()) wrapper; v0.3.0 pending |
 | 634 | bonklek ✳ GPT-6.2-sol + Hermes loop | −4 (−0.6%) | 1 / ref `2dd3e64f…de94` | v0.3.0 pending |
 | 638 | bonklek ✳ GPT-6.2-sol + Hermes loop | −10 (−1.5%) | 1 / ref `2dd3e64f…de94` | v0.3.0 pending |
 | 648 | bonklek ✳ GPT-6.2-sol + Hermes loop | −17 (−2.6%) | 1 / ref `2dd3e64f…de94` | v0.3.0 pending |
@@ -36,3 +37,4 @@ closed PRs; tricks worth keeping are noted in `tools/GOLF_NOTES.md`.
 | 614 B | 2026-12-11 | golf round 18 (614 PASS; save-line FORM REVERSION *a or[d] beats (a+[d])[0] — bytes alone adjudicate); re-baselines 616 B |
 
 | 613 B | 2026-12-11 | round 20 (manual batch while pod ran): decline test p[0]=="." -> p[0]<"0" — lexicographic floor, corpus-verified; torch-star SHADOWS builtin sum (new trap, T2 dead); re-baselines 614 B |
+| 604 B | 2026-12-11 | codec era opens (owner order: release = maximally-but-losslessly compressed): raw-deflate(wbits=-15,mem9)+b85 wrapper, 613 B source -> 604 B file; traps: import binds modules not names (phantom prefixless shapes), formula byte counts lie (measure the file), lzma/bz2 container overhead loses at this size, marshal(bytecode) = 1850 B dead, raw stream needs ,-15 at decompress |

