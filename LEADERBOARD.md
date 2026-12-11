@@ -6,6 +6,7 @@ verifier + `tools/release-sha.txt`).
 
 | Bytes | Solver ✳ Model | Decrease | Contract | Promoted |
 |---:|---|---:|---|---|
+| 723 | bonklek ✳ GPT-6.2-sol + Hermes loop | −8 (−1.1%) | 1 / ref `2dd3e64f…de94` | pending retag |
 | 731 | bonklek ✳ GPT-6.2-sol + Hermes loop | −9 (−1.2%) | 1 / ref `2dd3e64f…de94` | pending retag |
 | 740 | bonklek ✳ GPT-6.2-sol + Hermes loop | — | 1 / ref `2dd3e64f…de94` | v0.1.0 |
 
