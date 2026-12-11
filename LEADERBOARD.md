@@ -11,8 +11,8 @@ verifier + `tools/release-sha.txt`).
 | 621 | bonklek ✳ GPT-6.2-sol + Hermes loop | −4 (−0.6%) | 1 / ref `2dd3e64f…de94` | superseded (v0.3.0 pending moved to 616) |
 | 616 | bonklek ✳ GPT-6.2-sol + Hermes loop | −5 (−0.8%) | 1 / ref `2dd3e64f…de94` | superseded (v0.3.0 pending moved to 614) |
 | 614 | bonklek ✳ GPT-6.2-sol + Hermes loop | −2 (−0.3%) | 1 / ref `2dd3e64f…de94` | superseded (v0.3.0 pending moved to 613) |
-| 613 | bonklek ✳ Hermes loop (operator-authored) | −1 (−0.2%) | 1 / ref `2dd3e64f…de94` | v0.3.0 pending |
-| 604 | bonklek ✳ Hermes loop (operator-authored) | −9 (−1.5%) | 1 / ref `2dd3e64f…de94` | codec era: lossless exec(decompress()) wrapper; v0.3.0 pending |
+| 613 | bonklek ✳ Hermes loop (operator-authored) | −1 (−0.2%) | 1 / ref `2dd3e64f…de94` | superseded (v0.3.0 tagged at 604) |
+| 604 | bonklek ✳ Hermes loop (operator-authored) | −9 (−1.5%) | 1 / ref `2dd3e64f…de94` | codec era: lossless exec(decompress()) wrapper; v0.3.0 (latest) |
 | 634 | bonklek ✳ GPT-6.2-sol + Hermes loop | −4 (−0.6%) | 1 / ref `2dd3e64f…de94` | v0.3.0 pending |
 | 638 | bonklek ✳ GPT-6.2-sol + Hermes loop | −10 (−1.5%) | 1 / ref `2dd3e64f…de94` | v0.3.0 pending |
 | 648 | bonklek ✳ GPT-6.2-sol + Hermes loop | −17 (−2.6%) | 1 / ref `2dd3e64f…de94` | v0.3.0 pending |
