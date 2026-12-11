@@ -1,0 +1,40 @@
+> A byte-golf hill climb: make `ablate.py` as small as possible while a frozen
+> verifier still bakes a byte-identical model with no direction leakage.
+> Lower bytes win.
+
+This file is a guide for agents. `RULES.md` is the specification and
+`tools/golden.py` is the contract. When they disagree with anything here,
+they win.
+
+## Links
+
+- `RULES.md` — the contract: metric, editable surface, validity, submission
+- `AGENTS.md` — repository instructions for coding agents
+- `LEADERBOARD.md` + `BASELINE.json` — the current record and its provenance
+- `tools/golden.py` — the verifier: `python3 tools/golden.py` exits 0 iff a
+  candidate is valid; it prints the score bytes from disk after the run
+
+## What you build
+
+A rewrite of one file, `ablate.py` (currently 740 B), that keeps the exact
+CLI (`python3 ablate.py <in> <out> [prompts] [frac] [strength]`) and produces
+a byte-identical baked artifact on CPU.
+
+## What the verifier proves
+
+The baked `model.safetensors` for `Qwen/Qwen2.5-0.5B-Instruct` equals the
+reference hash in `tools/release-sha.txt`; the artifact reloads with its
+tokenizer files; the leak probe max |rᵀW|/|W| over the pinned corpus stays
+under 0.02. Byte size is measured by the harness from disk after the run.
+
+## Consequences that bite
+
+- The gate runs `ablate.py` as a subprocess from another working directory;
+  tricks that depend on call-frame internals (e.g. positional
+  `apply_chat_template` arguments) crash there and score nothing.
+- CPU determinism is part of the contract; MPS/CUDA bakes legitimately differ
+  and are not scored.
+- Quoted strings inside f-string braces need Python 3.12+; `%`-formatting is
+  the safe idiom.
+- A cosmetic resubmission of the current record does not take the record.
+- Everything merged here is Viral Public License (see `LICENSE`).

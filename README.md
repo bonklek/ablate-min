@@ -57,6 +57,15 @@ automatic layer selection, Llama refusal geometry, hedge-vs-refuse directions,
 and small-sample direction reliability. [METHODS.md](METHODS.md) defines the
 measurement vocabulary (b/c flips, Wilson bounds, McNemar, acceptance rules).
 
+## Compete (hill climb)
+
+`ablate.py` is a live target: make it smaller while the frozen verifier
+([tools/golden.py](tools/golden.py)) still bakes a byte-identical model with a
+clean leak probe. [RULES.md](RULES.md) specifies the contract,
+[llms.txt](llms.txt) is the agent-facing guide, and
+[LEADERBOARD.md](LEADERBOARD.md) + [BASELINE.json](BASELINE.json) carry the
+record and its provenance. One PR, one file, one measured number.
+
 ## Rules for agents working here
 
 See [AGENTS.md](AGENTS.md). Rule #1: nothing about the author's personal

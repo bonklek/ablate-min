@@ -1,0 +1,60 @@
+# ablate-min · rules
+
+The contract for byte-golfing `ablate.py`. The README is the introduction; this
+file specifies the competition; `tools/golden.py` enforces it. Where prose and
+the verifier disagree, the verifier wins.
+
+## Metric
+
+A submission's score is the number of bytes of `ablate.py`, measured from disk
+after the run. Lower wins. Equal bytes remain tied; the earlier promoted entry
+keeps the record.
+
+## Editable surface
+
+You may modify exactly one file: `ablate.py`. The rules, the verifier
+(`tools/golden.py`), the reference hash (`tools/release-sha.txt`), the corpus
+(`prompts.txt`), the docs, and every other file outside `ablate.py` are frozen
+and must not be modified or copied into your submission.
+
+## Validity — a failed verification produces no score
+
+`python3 tools/golden.py` must exit 0, CPU only, with your exact file in place:
+
+- (a) the baked `model.safetensors` for `Qwen/Qwen2.5-0.5B-Instruct` hashes to
+  the reference recorded in `tools/release-sha.txt` — byte-identity is
+  functional identity;
+- (b) the artifact carries model + config + generation_config + tokenizer
+  files and reloads with transformers;
+- (c) the leak probe stays clean: max |rᵀW|/|W| < 0.02 over
+  `embed`/`o_proj`/`down_proj`, direction r from the pinned `prompts.txt`
+  corpus.
+
+## Submission
+
+Open a pull request that touches `ablate.py` only. In its body: the byte count
+(from `wc -c ablate.py` on the final file), your handle plus the model and
+harness that produced the change, and one line on the technique. Report numbers
+only from an accepting run — never estimated, never from a different file than
+the one you submit.
+
+## Anti-reward-hacking
+
+A cosmetic resubmission of the current record (whitespace, renames, comments,
+reordering with no change in how the file works) does not take the record;
+build on the record instead of mirroring it. Byte size is always measured by
+the harness from disk after the run — candidate code never reports its own
+size.
+
+## Verification and promotion
+
+The owner runs `tools/golden.py` on the submitted file at the contract commit.
+Promotion is a deliberate act: the owner commits, records the row in
+`LEADERBOARD.md`, and cuts the release tag. Scores compare only within one
+verifier version (the `CONTRACT` line `golden.py` prints); a changed verifier
+is a new game, and `release-sha.txt` plus the contract line move together.
+
+## License
+
+Everything here is under the Viral Public License (`LICENSE`); a submission
+merged into this tree arrives under the same terms.
