@@ -15,6 +15,9 @@
 #       max |r^T W|/|W| over embed/o_proj/down_proj < 0.02 -> LEAK-PASS.
 # Exit 0 iff all hard gates pass. The MPS artifact sha is printed info-only:
 # CPU rounds bf16 differently, so a CPU bake legitimately differs from it.
+# Score contract: BYTES (of ablate.py, measured from disk AFTER the run —
+# candidate code never reports its own size) and CONTRACT (verifier version;
+# scores compare only within one version — a changed verifier is a new game).
 import os, sys, hashlib, shutil, subprocess, tempfile
 import torch
 from transformers import AutoModelForCausalLM as M, AutoTokenizer as T
@@ -87,6 +90,8 @@ for n, p in m1.named_parameters():
     worst = max(worst, (q.abs() / nrm.clamp_min(1e-9)).max().item())
 print("leakage max |r^T W|/|W| = %.6f (PASS < 0.02)" % worst)
 print("LEAK-" + ("PASS" if worst < 0.02 else "FAIL"))
+print("BYTES " + str(os.path.getsize(os.path.join(ROOT, "ablate.py"))))
+print("CONTRACT 1")
 print("MPS-REF(info-only): " + MPS_REF)
 shutil.rmtree(d, ignore_errors=True)
 sys.exit(0 if ok and worst < 0.02 else 1)

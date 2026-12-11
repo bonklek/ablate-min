@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "file": "ablate.py",
+  "bytes": 740,
+  "solver": "bonklek",
+  "model": "GPT-6.2-sol + Hermes agent loop",
+  "contract": {
+    "verifier": "tools/golden.py",
+    "contract_version": 1,
+    "reference_sha256": "2dd3e64fef9739aa7c9e44fe6efc9f505b2769ba79588d1f6353cf58fca8de94"
+  },
+  "release": "v0.1.0",
+  "note": "Initial released line: three-mean contrast direction, per-pair rank-1 ridge bake, CPU, no torch.compile. See README.md and METHODS.md."
+}

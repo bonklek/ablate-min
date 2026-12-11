@@ -1,0 +1,13 @@
+# Record
+
+Lower bytes wins. Rows are promoted records, each verified against the
+verifier contract printed by `tools/golden.py` (`CONTRACT 1` = today's
+verifier + `tools/release-sha.txt`).
+
+| Bytes | Solver ✳ Model | Decrease | Contract | Promoted |
+|---:|---|---:|---|---|
+| 740 | bonklek ✳ GPT-6.2-sol + Hermes loop | — | 1 / ref `2dd3e64f…de94` | v0.1.0 |
+
+`Decrease` is versus the previous record. The current record also lives in
+`BASELINE.json`. Candidates that verify but do not beat the record stay as
+closed PRs; tricks worth keeping are noted in `tools/GOLF_NOTES.md`.
