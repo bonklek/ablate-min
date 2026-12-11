@@ -1,6 +1,6 @@
 # ablate-min
 
-This repository contains one script, `ablate.py` (604 bytes), that removes a
+This repository contains one script, `ablate.py` (549 bytes), that removes a
 behavior from an instruct model in the weights. It is not fine-tuning, and it
 changes nothing about inference or serving.
 
@@ -14,6 +14,15 @@ directory.
 
 Each release of this repository is the script itself, byte for byte, attached
 to its tag. Nothing else is a release.
+
+`ablate.py` is also a plain zip archive. To run it, invoke it directly;
+to read or reuse the full source, extract it with any standard archive
+tool:
+
+```bash
+python ablate.py MODEL_DIR     # runs as-is
+unzip ablate.py                # yields __main__.py, the complete source
+```
 
 ## Usage
 
