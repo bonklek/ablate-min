@@ -31,3 +31,15 @@
 - Green-but-unexploited still: `v[~e]`, walrus f:= (superseded by to(r)),
   free comment slots. Floor estimate now ~640-650; keep rounds until
   no-gain x2.
+
+## Round g8 (pod GPT, 8/8 PASS 648-664) — record 648 B
+- 648 PROMOTED (biggest round since g4): (1) `pipeline("text-generation",b,
+  dtype=bfloat16,device=-1)` replaces both Auto* loads (device=-1 = CPU
+  explicit); model/tokenizer aliased `m=s.model;t=s.tokenizer`; (2) ONE
+  `s.save_pretrained(out)` — pipeline save writes all five gated files
+  (verified FILE-OK + RELOAD by the golden); (3) bake as generator-filtered
+  loop `for w in (w for n,w in ...if mask):` (−few B from indent-free
+  body? no — from dropping the `if` line); (4) `ger(*e and(f@r,r)or(r,r@f))`
+  replaces the ternary-in-call.
+- CAUTION NOTED: `and/or` selection breaks if the true-branch is falsy —
+  never here (3-tensors). Gate green twice (this round + ceremony runs).
