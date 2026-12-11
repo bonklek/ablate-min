@@ -1,7 +1,7 @@
 {
   "version": 1,
   "file": "ablate.py",
-  "bytes": 524,
+  "bytes": 522,
   "solver": "bonklek",
   "model": "GPT-6.2-sol + Hermes loop",
   "contract": {
@@ -9,7 +9,7 @@
     "contract_version": 1,
     "reference_sha256": "2dd3e64fef9739aa7c9e44fe6efc9f505b2769ba79588d1f6353cf58fca8de94"
   },
-  "release": "v0.8.0 (524 B; source 664 B, same length, denser tokens)",
-  "note": "contract 1: sha256(model.safetensors) of Qwen2.5-0.5B-Instruct baked by the round's ablate.py must equal this digest; 524 B = zipapp release wrapping a 664 B source (walrus rebind h->p reuses an existing token; source length unchanged, archive -1); gates prove losslessness (SHA-EQUAL, RELOAD-OK, LEAK 0.000610, BYTES 525); self-recovery bar: any standard archive tool yields runnable source from the file alone (owner order 2026-12-11); source published verbatim as ablate_min.py and explained as ablate_walkthrough.py (three-representations rule); walkthrough sha-checked against this digest at promotion",
+  "release": "v0.9.0 (522 B; source 664 B, same length, denser tokens)",
+  "note": "contract 1: sha256(model.safetensors) of Qwen2.5-0.5B-Instruct baked by the round's ablate.py must equal this digest; 522 B = zipapp release wrapping a 664 B source (weight-loop var w->e so bake lines reuse the live single-char names; source length unchanged, archive -2); gates prove losslessness (SHA-EQUAL, RELOAD-OK, LEAK 0.000610, BYTES 525); self-recovery bar: any standard archive tool yields runnable source from the file alone (owner order 2026-12-11); source published verbatim as ablate_min.py and explained as ablate_walkthrough.py (three-representations rule); walkthrough sha-checked against this digest at promotion",
   "codec": "zip archive; sole member __main__.py is the accepted 664 B source (deflate-9); python executes the archive directly; unzip/bsdtar/zipfile reconstruct the source"
 }
