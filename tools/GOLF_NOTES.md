@@ -62,3 +62,16 @@
   mechanism novelty is NOT a promotion criterion.
 - Pod returned 7 blocks not 8 (soft deviation #2 from strict executors on
   8-count briefs; gate scored what arrived). Briefs could say "7-8".
+
+## Round g11 (pod GPT, 0/8 — no-gain #1) — record HOLDS at 634 B
+- Whole family = hook-free extraction (output_hidden_states instead of a
+  hook). Two INDEPENDENT killers found (both now failure taxonomy):
+  (a) `v[e:=...]` — unparenthesized walrus inside a subscript is a SYNTAX
+      ERROR (PEP 572); write `e=...;v[e]` or `v[(e:=...)]`.
+  (b) `output_hidden_states=1` (int) is a trap in transformers 5.27: first
+      forward returns hidden_states, later calls return None. Use the bool
+      `True` (+2 B). Verified by instrumented reproduction: iter-1 ok,
+      iter-2 hs=None.
+- Corrected family lands at 634 B = TIE with the record (not promotable).
+  The idea is byte-competitive; the next round should golf FROM the
+  hook-free shape now that both traps are known.
