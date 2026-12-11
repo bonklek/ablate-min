@@ -2,6 +2,10 @@
 # This is the REFERENCE; the release artifact is the minimized ablate.py.
 # Semantics are identical; if you change one, change both, and re-run the
 # golden test (tools/golden.sh) which compares output-artifact sha256.
+# Release-line drift notes (record 731 B, verified green): the release calls
+# apply_chat_template with positional None args, computes the direction as
+# behavior-minus-benign (sign is inert in the rank-1 bake), and saves
+# model.config redundantly; all three are accepted by the gate.
 
 import sys, torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
