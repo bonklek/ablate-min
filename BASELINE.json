@@ -1,7 +1,7 @@
 {
   "version": 1,
   "file": "ablate.py",
-  "bytes": 549,
+  "bytes": 538,
   "solver": "bonklek",
   "model": "GPT-6.2-sol + Hermes loop",
   "contract": {
@@ -9,7 +9,7 @@
     "contract_version": 1,
     "reference_sha256": "2dd3e64fef9739aa7c9e44fe6efc9f505b2769ba79588d1f6353cf58fca8de94"
   },
-  "release": "v0.4.0 (549 B; re-baselines 613 B)",
-  "note": "contract 1: sha256(model.safetensors) of Qwen2.5-0.5B-Instruct baked by the round's ablate.py must equal this digest; 549 B = zipapp release: the file is a valid zip archive whose member __main__.py is the accepted 613 B script; gates prove losslessness (SHA-EQUAL, RELOAD-OK, LEAK 0.000610, BYTES 549); self-recovery bar: any standard archive tool yields runnable source from the file alone (owner order 2026-12-11); 613 B source preserved verbatim in git and in ablate_readable.py",
-  "codec": "zip archive; sole member __main__.py is the accepted 613 B source (deflate-9); python executes the archive directly; unzip/bsdtar/zipfile reconstruct the source"
+  "release": "v0.5.0 (538 B; source 621 B, repetition-first)",
+  "note": "contract 1: sha256(model.safetensors) of Qwen2.5-0.5B-Instruct baked by the round's ablate.py must equal this digest; 538 B = zipapp release wrapping a 621 B source (repetition-first rewrite: raw 621 -> archive 538 beats 613 -> 549; compressibility, not terseness, is the hill); gates prove losslessness (SHA-EQUAL, RELOAD-OK, LEAK 0.000610, BYTES 538); self-recovery bar: any standard archive tool yields runnable source from the file alone (owner order 2026-12-11); source preserved verbatim in git and in ablate_readable.py",
+  "codec": "zip archive; sole member __main__.py is the accepted 621 B source (deflate-9); python executes the archive directly; unzip/bsdtar/zipfile reconstruct the source"
 }
