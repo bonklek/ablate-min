@@ -2,7 +2,10 @@
 # This is the REFERENCE; the release artifact is the minimized ablate.py.
 # Semantics are identical; if you change one, change both, and re-run the
 # golden test (tools/golden.sh) which compares output-artifact sha256.
-# Release-line drift notes (record 621 B, verified green): it drops the
+# Release-line drift notes (record 616 B, verified green): the capture
+# walrus-binds the hidden_states list (h := ...hidden_states), indexes
+# [len(h)-1>>1] (paren-free since len() closes the subscript) and slices
+# [:,-1] batch-agnostically; the save default is (a+[default])[0]. It drops the
 # inner-model bind entirely — the capture calls s.model directly (logits
 # are computed and ignored; sha-verified identical) and reads
 # len(m.model.layers) inline. It binds

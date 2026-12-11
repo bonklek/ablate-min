@@ -109,3 +109,12 @@
   edit path is bit-identical) and read len(m.model.layers) inline.
 - Freeze rule KEPT from g15 (17-crash evidence); pod stayed legal (0
   freeze-breaks, 0 syntax errors, honest ±1 declarations).
+
+## Round log — golf g17 (record 616 B)
+- 616 PROMOTED (2 PASS 616/618, zero crashes). Mechanisms: walrus-bind the
+  hidden_states LIST (h := out.hidden_states) then [len(h)-1>>1] — for
+  every model, len(hidden_states) = n_layers+1, so (len-1)>>1 == n_layers>>1
+  exactly: one less attribute chain, paren-free because len() closes the
+  subscript; [:,-1] replaces [0,-1:] (batch-agnostic, −3); save default
+  (a+[b+"-free"])[0] replaces *a or[...] (−3).
+- Three clean rounds running under the freeze rule: 18 candidates, 1 crash.

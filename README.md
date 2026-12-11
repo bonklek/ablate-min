@@ -1,6 +1,6 @@
 # ablate-min
 
-One 621-byte script that removes a behavior from an instruct model **permanently,
+One 616-byte script that removes a behavior from an instruct model **permanently,
 in the weights** — no fine-tuning, no inference-time steering, no serving changes.
 
 Extract one direction vector per model (mean middle-layer last-token activations
