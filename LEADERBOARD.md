@@ -9,7 +9,8 @@ verifier + `tools/release-sha.txt`).
 | 633 | bonklek ✳ GPT-6.2-sol + Hermes loop | −1 (−0.2%) | 1 / ref `2dd3e64f…de94` | superseded (v0.3.0 pending moved to 625) |
 | 625 | bonklek ✳ GPT-6.2-sol + Hermes loop | −8 (−1.2%) | 1 / ref `2dd3e64f…de94` | superseded (v0.3.0 pending moved to 621) |
 | 621 | bonklek ✳ GPT-6.2-sol + Hermes loop | −4 (−0.6%) | 1 / ref `2dd3e64f…de94` | superseded (v0.3.0 pending moved to 616) |
-| 616 | bonklek ✳ GPT-6.2-sol + Hermes loop | −5 (−0.8%) | 1 / ref `2dd3e64f…de94` | v0.3.0 pending |
+| 616 | bonklek ✳ GPT-6.2-sol + Hermes loop | −5 (−0.8%) | 1 / ref `2dd3e64f…de94` | superseded (v0.3.0 pending moved to 614) |
+| 614 | bonklek ✳ GPT-6.2-sol + Hermes loop | −2 (−0.3%) | 1 / ref `2dd3e64f…de94` | v0.3.0 pending |
 | 634 | bonklek ✳ GPT-6.2-sol + Hermes loop | −4 (−0.6%) | 1 / ref `2dd3e64f…de94` | v0.3.0 pending |
 | 638 | bonklek ✳ GPT-6.2-sol + Hermes loop | −10 (−1.5%) | 1 / ref `2dd3e64f…de94` | v0.3.0 pending |
 | 648 | bonklek ✳ GPT-6.2-sol + Hermes loop | −17 (−2.6%) | 1 / ref `2dd3e64f…de94` | v0.3.0 pending |
@@ -30,3 +31,5 @@ closed PRs; tricks worth keeping are noted in `tools/GOLF_NOTES.md`.
 | 621 B | 2026-12-11 | golf round 16 (621 PASS; drop the y bind — call s.model directly, read len(m.model.layers)); re-baselines 625 B |
 
 | 616 B | 2026-12-11 | golf round 17 (2/8 PASS 616+618, 0 crashes; walrus-bound hidden_states + [len(h)-1>>1][:,-1]; save (a+[default])[0]); re-baselines 621 B |
+
+| 614 B | 2026-12-11 | golf round 18 (614 PASS; save-line FORM REVERSION *a or[d] beats (a+[d])[0] — bytes alone adjudicate); re-baselines 616 B |

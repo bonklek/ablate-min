@@ -5,7 +5,7 @@
 # Release-line drift notes (record 616 B, verified green): the capture
 # walrus-binds the hidden_states list (h := ...hidden_states), indexes
 # [len(h)-1>>1] (paren-free since len() closes the subscript) and slices
-# [:,-1] batch-agnostically; the save default is (a+[default])[0]. It drops the
+# [:,-1] batch-agnostically; the save default is *a or[default]. It drops the
 # inner-model bind entirely — the capture calls s.model directly (logits
 # are computed and ignored; sha-verified identical) and reads
 # len(m.model.layers) inline. It binds

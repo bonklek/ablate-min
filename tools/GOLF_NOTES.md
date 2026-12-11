@@ -118,3 +118,11 @@
   subscript; [:,-1] replaces [0,-1:] (batch-agnostic, −3); save default
   (a+[b+"-free"])[0] replaces *a or[...] (−3).
 - Three clean rounds running under the freeze rule: 18 candidates, 1 crash.
+
+## Round log — golf g18 (record 614 B)
+- 614 PROMOTED: pure FORM REVERSION on the save line — *a or[d] beats
+  (a+[d])[0] by 2 bytes. g17's (a+[..])[0] had been adopted without a
+  byte-delta audit (looked clever, cost +2 — the gate caught what I
+  missed). Doctrine re-confirmed (g10): bytes alone adjudicate; every
+  "clever form" must be diffed against the incumbent form before adoption.
+- 4 clean rounds running under the freeze (25 candidates, 1 crash).
