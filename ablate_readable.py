@@ -1,14 +1,16 @@
-# ablate.py — the same edit, written for humans instead of bytes.
-# This is the REFERENCE; the release artifact (ablate.py) is the 604 B
-# lossless wrapper: import zlib,base64 + exec(zlib.decompress(b85(blob),-15)).
-# The wrapper executes EXACTLY this source; the golden gate proves bit-identity.
-# Semantics are identical; if you change one, change both, and re-run the
-# golden test (tools/golden.py), which compares output-artifact sha256.
-# Release-line drift notes (record 604 B, verified green — this block is
+# ablate.py -- the same edit, written for humans instead of bytes.
+# This is the REFERENCE; the release artifact (ablate.py) is a 549 B zip
+# archive (deflate-9) whose sole member, __main__.py, is exactly this
+# source. `python ablate.py` runs the archive directly; `unzip ablate.py`
+# reconstructs this text with any standard tool. The golden gate proves
+# bit-identity of the bake. Semantics are identical; if you change one,
+# change both, and re-run the golden test (tools/golden.py), which
+# compares output-artifact sha256.
+# Release-line drift notes (record 549 B, verified green -- this block is
 # rewritten whole each round from the FILE, never patched):
-#   613 -> 604: codec era. the release file now deflates this exact source
-#   (zlib raw, level 9, memLevel 9) and base85-wraps it in an exec() call.
-#   Decompressed bytes == the 613 B syntax-era record, byte for byte.
+#   613 -> 604: codec era. exec(zlib...) wrapper around this source.
+#   604 -> 549: zipapp era. the file IS a zip: no wrapper code and no
+#   text-encoding tax. Member == the 613 B record, byte for byte.
 import sys, torch
 from transformers import AutoTokenizer, AutoModelForCausalLM
 
