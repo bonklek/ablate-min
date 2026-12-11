@@ -43,3 +43,14 @@
   replaces the ternary-in-call.
 - CAUTION NOTED: `and/or` selection breaks if the true-branch is falsy —
   never here (3-tensors). Gate green twice (this round + ceremony runs).
+
+## Round g9 (pod GPT, 7/8 PASS 638-647, one crash) — record 638 B
+- 638 PROMOTED: (1) `s.save_pretrained(*a or[b+"-free"])` — argv rest-list
+  unpack with falsy-empty default (−3); (2) in-place `f-=ger(...);w[:]=f`;
+  (3) dropped the `t` alias, inline `s.tokenizer.` (net −5); (4) `v[~e]`
+  capture — sign-flips r, inert in the bake (gate-verified sha-equal).
+- NEW FAILURE CLASS: `from sys import*` candidates crashed the golden run —
+  sys namespace collides with torch/transformers star imports. Two 641
+  candidates lost ~10 B of potential; brief now bans from-sys-star.
+- Floor estimate revised down again (~620?): generator-load combos keep
+  finding bytes. Trend −17,−10 continuing.
