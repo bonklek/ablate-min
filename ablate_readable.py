@@ -2,7 +2,10 @@
 # This is the REFERENCE; the release artifact is the minimized ablate.py.
 # Semantics are identical; if you change one, change both, and re-run the
 # golden test (tools/golden.sh) which compares output-artifact sha256.
-# Release-line drift notes (record 625 B, verified green): it binds
+# Release-line drift notes (record 621 B, verified green): it drops the
+# inner-model bind entirely — the capture calls s.model directly (logits
+# are computed and ignored; sha-verified identical) and reads
+# len(m.model.layers) inline. It binds
 # v = [[], []], extends each bucket with += of a [0, -1:] row-slice (list +=
 # iterates, adding the (d,) row), floors the layer index with >>1, and bakes
 # IN PLACE: w -= ger(...) mutates the state_dict tensor directly (float32
