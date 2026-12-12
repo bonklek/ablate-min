@@ -1168,3 +1168,37 @@ def test_sig_resolver_wav2vec2_kit():
     assert set(r.paths[0]) == {"encoder.layers.0.attention.out_proj.weight",
                                "encoder.layers.0.feed_forward.output_dense.weight"}, \
         r.paths[0]
+
+
+def test_frontier_deepseekv4_and_glm_moe_dsa():
+    """MX19 census top-10 (deepseek_v32/v4, glm_moe_dsa) on live 5.27
+    toys. V4 RENAMED the MLA output path: compressor + kv_proj inputs,
+    o_a_proj low-rank leg NOT a writer, o_b_proj IS (pattern added this
+    lap; the V2/V3 quad-superset pattern genuinely misses V4 attention
+    - silent-att miss caught by live instantiation). GLM-MoE-DSA keeps
+    the V2 kv_a/kv_b/o_proj naming (existing MLA pattern rides; DSA
+    'indexer' child is a harmless superset member) and dense quad MLP -
+    ZERO new code."""
+    import inspect
+    import torch
+    from transformers import DeepseekV4Config, DeepseekV4ForCausalLM
+    from transformers import GlmMoeDsaConfig, GlmMoeDsaForCausalLM
+    kw = dict(vocab_size=64, hidden_size=32, num_hidden_layers=2,
+              num_attention_heads=2, intermediate_size=64, num_key_value_heads=1,
+              first_k_dense_replace=1)
+    c = DeepseekV4Config(**{k: v for k, v in dict(
+        kw, n_routed_experts=4, num_experts_per_tok=2,
+        moe_intermediate_size=64, v_head_dim=16, qk_nope_head_dim=16,
+        qk_rope_head_dim=8, q_lora_rank=8, kv_lora_rank=8,
+        o_groups=1, o_groups_group=1, o_lora_rank=8).items()
+        if k in inspect.signature(DeepseekV4Config.__init__).parameters})
+    r = B.SignatureResolver(DeepseekV4ForCausalLM(c))
+    assert "model.layers.1.self_attn.o_b_proj.weight" in r.paths[1], r.paths[1]
+    assert any("experts.down_proj" in p for p in r.paths[1])
+    g = GlmMoeDsaConfig(**{k: v for k, v in dict(
+        kw, n_routed_experts=4, num_experts_per_tok=2,
+        moe_intermediate_size=64, kv_lora_rank=8, q_lora_rank=8,
+        v_head_dim=16, qk_nope_head_dim=16, qk_rope_head_dim=8).items()
+        if k in inspect.signature(GlmMoeDsaConfig.__init__).parameters})
+    r = B.SignatureResolver(GlmMoeDsaForCausalLM(g))
+    assert "model.layers.0.self_attn.o_proj.weight" in r.paths[0], r.paths[0]
