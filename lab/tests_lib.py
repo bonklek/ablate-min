@@ -1008,3 +1008,29 @@ def test_falcon_h1_native_three_grammars_one_artifact():
         # probes measure, they do not assume - documented semantics)
         assert any("mamba" in p and "out_proj" in p for p in r.paths[b]), r.paths[b]
         assert any("feed_forward" in p for p in r.paths[b]), r.paths[b]
+
+
+def test_qwen3next_native_gdn_moe_no_new_code():
+    """Qwen3-Next (Gated DeltaNet linear attention + MoE), 5.27 native.
+    linear_attn{conv1d,A_log,out_proj} hits the MAMBA pattern; packed
+    experts hit the Jamba bare-Parameter pattern; shared_expert hits the
+    dense pattern. ZERO new resolver code - the table composes."""
+    from transformers import Qwen3NextConfig, Qwen3NextForCausalLM
+    m = _native(Qwen3NextForCausalLM, Qwen3NextConfig, vocab_size=64,
+                hidden_size=32, num_hidden_layers=4, num_attention_heads=2,
+                num_key_value_heads=2, head_dim=16, num_experts_per_tok=1,
+                num_local_experts=2, num_experts=2,
+                shared_expert_intermediate_size=64, moe_intermediate_size=32,
+                intermediate_size=64, linear_num_value_heads=4,
+                linear_num_key_heads=2, linear_key_head_dim=16,
+                linear_value_head_dim=16, linear_conv_kernel_dim=4)
+    r = B.SignatureResolver(m)
+    named = dict(m.named_parameters())
+    assert "model.layers.0.linear_attn.out_proj.weight" in r.paths[0], r.paths[0]
+    assert any("self_attn.o_proj" in p for p in r.paths[3]), r.paths[3]
+    for b in r.paths:
+        exp = [p for p in r.paths[b] if "experts.down_proj" in p]
+        assert exp and all(not p.endswith(".weight") and p in named for p in exp)
+        assert any("shared_expert.down_proj.weight" in p for p in r.paths[b])
+        # router gate must never be a writer:
+        assert not any(p.endswith("mlp.gate.weight") for p in r.paths[b])
