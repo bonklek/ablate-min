@@ -228,6 +228,11 @@ def tier_c(repo, headers, d, sample, local_dir=None, seed=0):
                     fam_writer.setdefault(fam, []).append(k)
                     break
     rng = random.Random(seed)
+    prof = {}
+
+    def fam_of(key):
+        return _family(key.rsplit(".", 2)[0] if key.endswith((".weight", ".bias")) else key.rsplit(".", 1)[0])
+
     picked = []
     for fam, ks in sorted(fam_writer.items()):
         uniq = sorted(set(ks))
@@ -283,6 +288,11 @@ def tier_c(repo, headers, d, sample, local_dir=None, seed=0):
         v = wf if out_axis == 0 else wf.T.contiguous()
         q = B.unit(torch.randn(v.shape[1], dtype=torch.float32) + seed)
         vq = v @ q
+        # tier-D compatibility stat (pod #12): relative update norm the
+        # edit INDUCES on this tensor at operating strength - flag
+        # artifacts where the same recipe would saturate the weights.
+        upd_rel = (a * torch.outer(vq, q)).norm() / v.norm()
+        prof.setdefault(fam_of(k), []).append(upd_rel.item())
         v2u = v - a * torch.outer(vq, q)         # unrenormalized edit
         # EXACT per-row law (renormalization is a pure row scale and
         # cancels): (v2u @ q)_i / vq_i == 1 - alpha for every row with
@@ -307,6 +317,11 @@ def tier_c(repo, headers, d, sample, local_dir=None, seed=0):
         if err >= 5e-3 or ok_n + fail <= 6:
             print(f"CERT-C {repo}: {row} {k} {tuple(shape)} ratio={ratio:.5f} "
                   f"want={1 - a} err={err:.2e}")
+    for fam, vals in sorted(prof.items()):
+        vals.sort()
+        med = vals[len(vals) // 2]
+        print(f"CERT-D {repo}: {fam} n={len(vals)} upd_rel min={vals[0]:.4f} "
+              f"med={med:.4f} max={vals[-1]:.4f}")
     n = len(picked)
     need59 = 59
     print(f"CERT-C {repo}: sampled={n} pass={ok_n} fail={fail} skip={skip} "
