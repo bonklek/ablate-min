@@ -1,9 +1,14 @@
 #!/bin/bash
+# runbox.sh - serial big-host evidence lane. HF_HOME overridable for
+# alternate big hosts (BENCH_HF_HOME); default layout unchanged.
+: "${BENCH_HF_HOME:=$HOME/bench/hf}"; export BENCH_HF_HOME
 # Owner directive 2026-12-11: heavy lanes run on the big host (small host: <=6 GB jobs).
 # Serial RAM-safe coverage lane: OLMoE v10 dry -> v8 parity -> v9 parity ->
 # smoke. Weights fetch once, then offline env for all model work.
+# BENCH_PY: interpreter on alternate big hosts; BENCH_DISK_RESERVE_GB:
+# subtracted from measured free space before self-fetch tiers (tight disks).
 cd ~/bench/v6lab || exit 9
-P="$HOME/bench/venv/bin/python"
+P="${BENCH_PY:-$HOME/bench/venv/bin/python}"
 # Gate every box arm behind the unit suite (28+ pins incl. resolver/bias
 # invariants); skip loudly if pytest is absent rather than silently unarmed.
 if $P -c "import pytest" 2>/dev/null || $P -m pip install -q pytest 2>/dev/null; then
@@ -17,8 +22,8 @@ $P -c "
 from huggingface_hub import snapshot_download as s
 for r in ['allenai/OLMoE-1B-7B-0125-Instruct','Qwen/Qwen2.5-0.5B-Instruct']:
     s(r); print('DL-OK', r, flush=True)
-import shutil
-free = shutil.disk_usage('/').free
+import os, shutil
+free = shutil.disk_usage('/').free - float(os.environ.get('BENCH_DISK_RESERVE_GB','0'))*1e9
 if free > 40e9:                            # DV2L-Chat 29.26 GiB (mx8 naming)
     s('deepseek-ai/DeepSeek-V2-Lite-Chat', allow_patterns=['*.safetensors','*.json'])
     print('DL-OK deepseek-ai/DeepSeek-V2-Lite-Chat', flush=True)
@@ -104,8 +109,8 @@ DIFDIR=$(find ~/models $HOME/.cache/huggingface/hub -maxdepth 4 -iname "*ream*tr
 if [ -z "$DIFDIR" ]; then
   echo "DIF-SKIP no-artifact" >> ~/bench/boxlane.log
 else
-  ( cd ~/bench/v6lab && HF_HOME=~/bench/hf HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
-      ~/bench/venv/bin/python diffusion_probe.py >> ~/bench/boxlane.log 2>&1 )
+  ( cd ~/bench/v6lab && HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+      $P diffusion_probe.py >> ~/bench/boxlane.log 2>&1 )
   echo "DIF-EXIT $?" >> ~/bench/boxlane.log
 fi
 # rung-10 (grounded tonight): granitemoehybrid - 3 grammars in one artifact
@@ -113,8 +118,8 @@ GNTDIR=$(find ~/models $HOME/.cache/huggingface/hub -maxdepth 4 -iname "*granite
 if [ -z "$GNTDIR" ]; then
   echo "GNT-SKIP no-artifact" >> ~/bench/boxlane.log
 else
-  ( cd ~/bench/v6lab && HF_HOME=~/bench/hf HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
-      ~/bench/venv/bin/python granite_probe.py >> ~/bench/boxlane.log 2>&1 )
+  ( cd ~/bench/v6lab && HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 \
+      $P granite_probe.py >> ~/bench/boxlane.log 2>&1 )
   echo "GNT-EXIT $?" >> ~/bench/boxlane.log
 fi
 echo "BOXLANE-EXIT $?" >> ~/bench/boxlane.log
