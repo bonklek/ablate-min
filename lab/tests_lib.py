@@ -1228,3 +1228,47 @@ def test_sig_resolver_qwen3_asr_composite():
     r = B.SignatureResolver(Qwen3ASRForConditionalGeneration(c))
     assert r.paths[1] == ["model.language_model.layers.1.self_attn.o_proj.weight",
                           "model.language_model.layers.1.mlp.down_proj.weight"], r.paths[1]
+
+
+def test_qwen3_moe_and_qwen3_5_moe_zero_code():
+    """Census families qwen3_moe (6.7M dl) and qwen3_5_moe (7.0M dl) on
+    live 5.27 toys: ZERO new resolver code. qwen3_moe = quad + fused
+    experts (gate/up/down). qwen3_5_moe is the GDN hybrid: its
+    linear_attn module renamed the VISIBLE children (in_proj_a/b/z -
+    no A_log MODULE) but A_log survives as a BARE Parameter, so the
+    mamba signature fires through the _modules UNION _parameters rule
+    that unlocked T5-pruned/Jamba/Falcon - fourth modeling file riding
+    that mechanism. Toy configs for composite classes need LLM attrs
+    MIRRORED to the top config (modeling reads both levels)."""
+    import inspect
+    from transformers import Qwen3MoeConfig, Qwen3MoeForCausalLM
+    q = Qwen3MoeConfig(vocab_size=64, hidden_size=32, num_hidden_layers=2,
+                       num_attention_heads=2, num_key_value_heads=2,
+                       intermediate_size=64, moe_intermediate_size=64,
+                       num_experts_per_tok=2, num_local_experts=4,
+                       decoder_sparse_step=1)
+    r = B.SignatureResolver(Qwen3MoeForCausalLM(q))
+    assert set(r.paths[1]) == {"model.layers.1.mlp.experts.down_proj",
+                               "model.layers.1.self_attn.o_proj.weight"}, r.paths[1]
+    from transformers.models.qwen3_5_moe.configuration_qwen3_5_moe import (
+        Qwen3_5MoeConfig, Qwen3_5MoeTextConfig)
+    from transformers.models.qwen3_5_moe.modeling_qwen3_5_moe import (
+        Qwen3_5MoeForCausalLM as Q5)
+    p = set(inspect.signature(Qwen3_5MoeTextConfig.__init__).parameters)
+    tkw = dict(vocab_size=64, hidden_size=32, num_hidden_layers=2,
+               num_attention_heads=2, num_key_value_heads=2,
+               intermediate_size=64)
+    for k, v in dict(moe_intermediate_size=64, num_experts_per_tok=2,
+                     num_local_experts=4, decoder_sparse_step=1,
+                     layer_types=["linear_attention", "full_attention"]).items():
+        if k in p:
+            tkw[k] = v
+    txt = Qwen3_5MoeTextConfig(**tkw)
+    c = Qwen3_5MoeConfig(text_config=txt)
+    for k, val in vars(txt).items():
+        if k != "transformers_version":
+            setattr(c, k, val)                    # composite mirror quirk
+    r = B.SignatureResolver(Q5(c))
+    assert r.paths[0][0] == "model.layers.0.linear_attn.out_proj.weight", r.paths[0]
+    assert any("experts.down_proj" in x for x in r.paths[0])
+    assert any("o_proj" in x for x in r.paths[1])          # full-attn layer
