@@ -54,6 +54,7 @@ bake delta on battery continuations)
 | 20 | Conv1D writers | gpt2 (137 MB) | coded (module-kind rule: [in,out] storage, residual axis 1, "post" branch; W'q=(1-a)Wq closed-form identity) |
 | 21 | zoo classics | opt-125m / pythia-160m / bloom-560m | coded (OPT+BART: ZERO new grammar - Whisper patterns + decoder root cover them; NeoX/BLOOM: one shared dense grammar, root gpt_neox.layers) |
 | 22 | SSL audio encoder | wav2vec2-base (361 MB) | coded (quad pattern free-ride; FLAT FF rename on 5.27 caught live; family-internal loss deltas only) |
+| 23 | frontier MLA/DSA | DeepSeek-V4 / GLM-MoE-DSA | pinned on stack (V4 o_b_proj rename caught live - V2/V3 pattern hit MoE leg, silently missed attention; GLM-DSA zero new code) |
 
 `runbox.sh` is the serial big-host ladder (unit-test gated, every rung
 artifact-guarded with explicit SKIP lines). Small-host policy: model jobs
