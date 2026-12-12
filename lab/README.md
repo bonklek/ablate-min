@@ -82,5 +82,8 @@ virtual modules built from index keys; tier B censuses shard headers
 (widths vs config, ambiguous squares flagged, byte-range integrity,
 index<->header bidirectional). Sampled streamed algebra (tier C) runs
 on-box; the printed CERT-C-PLAN gives the stratified-sample size for a
-stated detection probability. Structure is verified exhaustively,
+stated detection probability. Tier C checks the EXACT per-row rank-1 law
+(alpha=0 annihilation and 1-alpha contraction, error <= 1e-7 on real
+weights) with a non-finite guard; tier D reports per-family relative
+update norms as a random-direction compatibility baseline. Structure is verified exhaustively,
 numerics on a quantified sample - claims stated accordingly.
