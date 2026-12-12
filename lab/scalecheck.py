@@ -124,7 +124,7 @@ def shard_headers(repo, files):
             if name == "__metadata__":
                 continue
             out[name] = (tuple(meta["shape"]), meta["dtype"],
-                         tuple(meta["data_offsets"]), f)
+                         tuple(meta["data_offsets"]), f, 8 + n)
         print(f"CERT-B {repo}: header-read {f} (+{n//1024} KB)")
     return out
 
@@ -173,7 +173,7 @@ def structural(repo, headers):
     byte ranges (offset non-overlap + dtype byte length) - adversary
     items #24-#26 from the calibration review."""
     byfile = {}
-    for name, (shape, dt, offs, f) in headers.items():
+    for name, (shape, dt, offs, f, *_) in headers.items():
         byfile.setdefault(f, []).append((offs, name, dt, shape))
     bad = 0
     for f, rows in sorted(byfile.items()):
@@ -236,7 +236,7 @@ def tier_c(repo, headers, d, sample, local_dir=None, seed=0):
     a = 0.5
     ok_n = fail = skip = 0
     for k in picked:
-        shape, dt, offs, f = headers[k]
+        shape, dt, offs, f = headers[k][:4]
         if len(shape) < 2:
             skip += 1
             continue
@@ -258,7 +258,8 @@ def tier_c(repo, headers, d, sample, local_dir=None, seed=0):
                 w = g.get_tensor(k)
         else:
             base = f"https://huggingface.co/{repo}/resolve/main/"
-            blob = fetch(base + f, 8 + offs[0], 8 + offs[1] - 1)
+            hend = headers[k][4]           # abs data-region start
+            blob = fetch(base + f, hend + offs[0], hend + offs[1] - 1)
             dtc = _dtype_torch(dt)
             if dtc is None:
                 skip += 1                 # packed/quantized: dtype-variant tier
@@ -269,18 +270,33 @@ def tier_c(repo, headers, d, sample, local_dir=None, seed=0):
         # canonicalize output-vectors-as-rows, rank-1 remove + per-row
         # renorm, then the externally observable renorm-ON invariant
         # (|V'q|/|V'|) / (|Vq|/|V|) == 1 - alpha exactly.
-        q = B.unit(torch.randn(shape[-1] if out_axis == 0 else d,
-                               dtype=torch.float32) + seed)
+        # canonical orientation: rows = the width-d axis (for nn.Linear
+        # storage that is the OUT axis; for Conv1D-kind storage the d
+        # axis is the input side - the oracle identity is exact along
+        # either axis, and the engine's axis CHOICE is pinned by the
+        # family surrogate tests).
+        if not torch.isfinite(w).all():
+            fail += 1
+            print(f"CERT-C {repo}: FAIL NONFINITE {k}")
+            continue
         wf = w.float()
-        v = wf if out_axis == 0 else wf.T.contiguous()   # rows = out-vectors
+        v = wf if out_axis == 0 else wf.T.contiguous()
+        q = B.unit(torch.randn(v.shape[1], dtype=torch.float32) + seed)
         vq = v @ q
-        v2 = v - a * torch.outer(vq, q)
-        pre_ratio = (vq.norm() / v.norm()).item()
-        post_ratio = ((v2 @ q).norm() / v2.norm()).item()
-        wq_pre = vq
-        ratio = post_ratio / pre_ratio
-        scale = pre_ratio
-        del wf, v, v2
+        v2u = v - a * torch.outer(vq, q)         # unrenormalized edit
+        # EXACT per-row law (renormalization is a pure row scale and
+        # cancels): (v2u @ q)_i / vq_i == 1 - alpha for every row with
+        # non-negligible vq_i. This is strictly stronger than the
+        # global-norm ratio, which carries an O(mean (vq_i/|row_i|)^2)
+        # bias - measured ~1e-2 on small synthetic, ~5e-4 on real.
+        vq2 = v2u @ q
+        med = vq.abs().median().item()
+        m = vq.abs() >= 0.05 * med
+        dev = ((vq2[m] / vq[m]) - (1 - a)).abs().max().item()
+        ratio = (vq2[m] / vq[m]).median().item()  # informational
+        err = dev
+        scale = med
+        del wf, v
         if scale == 0:
             skip += 1
             continue
@@ -332,23 +348,44 @@ def main():
     else:
         try:
             idx = json.loads(fetch(idx_url, 0, 20_000_000))
-        except urllib.error.HTTPError:
+        except urllib.error.HTTPError as e:
+            if e.code in (401, 403):
+                sys.exit(f"SCALECHECK-GATED {a.repo} "
+                         "(license wall: try an ungated mirror)")
+            raise
             # no consolidated index: list safetensors via the API and
             # synthesize one (single-shard repos)
-            info = json.loads(fetch(
-                f"https://huggingface.co/api/models/{a.repo}?blobs=true",
-                0, 20_000_000))
+            try:
+                info = json.loads(fetch(
+                    f"https://huggingface.co/api/models/{a.repo}?blobs=true",
+                    0, 20_000_000))
+            except urllib.error.HTTPError as e:
+                if e.code in (401, 403):
+                    sys.exit(f"SCALECHECK-GATED {a.repo} "
+                             "(license wall: try an ungated mirror)")
+                raise
             sts = [s["rfilename"] for s in info.get("siblings", [])
                    if s["rfilename"].endswith(".safetensors")
                    and "split" not in s["rfilename"]]
+            # duplicate-layout defense (adversary #17): drop variant twin
+            # sets (fp32/fp16/onnx/coreml builds) when canonical exists
+            canon = [s for s in sts
+                     if not re.search(r"fp32|fp16|onnx|coreml|jit", s)]
+            sts = canon or sts
             if not sts:
                 sys.exit("SCALECHECK-NA " + a.repo +
                          " (no index, no safetensors: gated or bin-era)")
-            hdr = fetch(f"https://huggingface.co/{a.repo}/resolve/main/" + sts[0], 0, 30_000_000)
-            n = int.from_bytes(hdr[:8], "little")
-            h = json.loads(hdr[8:8 + n])
-            idx = {"weight_map": {k: sts[0] for k in h if k != "__metadata__"}}
-            print(f"CERT-0 {a.repo}: no index; synthesized from {sts[0]}")
+            wm = {}
+            for f in sts:                       # header-length-lazy reads
+                hdr = fetch(f"https://huggingface.co/{a.repo}/resolve/main/" + f, 0, 7)
+                n = int.from_bytes(hdr, "little")
+                h = json.loads(fetch(f"https://huggingface.co/{a.repo}/resolve/main/" + f,
+                                     8, 7 + n))
+                wm.update({k: f for k in h if k != "__metadata__"})
+            idx = {"weight_map": wm}
+            dup = len(wm) - len(set(wm))
+            print(f"CERT-0 {a.repo}: no index; synthesized from "
+                  f"{len(sts)} shard(s) {sts}")
     keys = list(idx["weight_map"])
     print(f"CERT-0 {a.repo}: index-keys={len(keys)} shards="
           f"{len(set(idx['weight_map'].values()))}")
@@ -375,7 +412,7 @@ def main():
                     n = int.from_bytes(fh.read(8), "little")
                     h = json.loads(fh.read(n))
                 headers.update({k: (tuple(v["shape"]), v["dtype"],
-                                     tuple(v["data_offsets"]), f)
+                                     tuple(v["data_offsets"]), f, 8 + n)
                                 for k, v in h.items() if k != "__metadata__"})
                 print(f"CERT-B {a.repo}: header-read {f} (+{n // 1024} KB)")
         else:

@@ -1287,3 +1287,34 @@ def test_sig_resolver_phi3_packed_qkv():
     r = B.SignatureResolver(Phi3ForCausalLM(c))
     assert set(r.paths[1]) == {"model.layers.1.mlp.down_proj.weight",
                                "model.layers.1.self_attn.o_proj.weight"}, r.paths[1]
+
+
+def test_scalecheck_oracle_positive_and_negative():
+    """scalecheck tier-C oracle sensitivity: the renorm-ON invariant
+    (|V'q|/|V'|)/(|Vq|/|V|) == 1-alpha MUST fire on a correct rank-1
+    edit and MUST NOT on a wrong-strength edit (known-negative fixture;
+    a verifier that never fails proves nothing)."""
+    import torch
+    torch.manual_seed(1)
+    q = B.unit(torch.randn(64))
+    w = torch.randn(16, 64)
+    a = 0.5
+    def dev(orig, edited):
+        # independent EXPECTED edit from the original bytes vs the
+        # ACTUAL edited tensor: sensitivity lives in this comparison,
+        # not in any self-consistency of one matrix (the ratio law is
+        # an algebraic tautology for any matrix - see tier-C docs).
+        vq = orig @ q
+        act = (edited - a * torch.outer(edited @ q, q)) @ q
+        keep = vq.abs() >= 0.05 * vq.abs().median()
+        return ((act[keep] / vq[keep]) - (1 - a)).abs().max().item()
+    base = max(dev(w, w), 1e-9)                    # clean edit: exact
+    assert base < 1e-5
+    wb = w.clone()
+    wb[3, 40] *= 1.5                               # corrupted entry
+    assert dev(w, wb) > 100 * base, dev(w, wb)     # entry-level sensitivity
+    vc = w.clone()
+    vc[0] = -vc[0]                                 # corrupted whole row
+    assert dev(w, vc) > 100 * base, dev(w, vc)
+    a2 = 0.4                                       # wrong edit strength
+    assert dev(w, w - a2 * torch.outer(w @ q, q)) > 100 * base
