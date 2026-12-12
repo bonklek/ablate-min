@@ -53,6 +53,7 @@ bake delta on battery continuations)
 | 19 | audio-conditional (seq2seq) | whisper-tiny.en | coded (decoder-path edits; cross-attn writer reported separately) |
 | 20 | Conv1D writers | gpt2 (137 MB) | coded (module-kind rule: [in,out] storage, residual axis 1, "post" branch; W'q=(1-a)Wq closed-form identity) |
 | 21 | zoo classics | opt-125m / pythia-160m / bloom-560m | coded (OPT+BART: ZERO new grammar - Whisper patterns + decoder root cover them; NeoX/BLOOM: one shared dense grammar, root gpt_neox.layers) |
+| 22 | SSL audio encoder | wav2vec2-base (361 MB) | coded (quad pattern free-ride; FLAT FF rename on 5.27 caught live; family-internal loss deltas only) |
 
 `runbox.sh` is the serial big-host ladder (unit-test gated, every rung
 artifact-guarded with explicit SKIP lines). Small-host policy: model jobs
