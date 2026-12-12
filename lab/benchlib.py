@@ -473,6 +473,9 @@ class SignatureResolver:
                  ({"up_proj", "down_proj"}, "down_proj"),   # Nemotron-H MLP (grounded v5.27.1:759-760)
                  ({"input_linear", "output_linear"},       # IBM FUSED MoE/shared-MLP naming
                   "output_linear"),                         # (granite-4.0-tiny index, tonight)
+                 ({"full", "output"}, "output"),           # RWKV-6/x060 attention writer
+                 ({"key", "value"}, "value",               # RWKV-6 FF writer; EXCLUDES the
+                  {"full"}),                               # attention module (superset sig)
                  ({"w1", "w2", "w3"}, "w2")]   # Falcon-lineage MLP (Falcon-Mamba, Bamba?)
 
     @classmethod
@@ -485,13 +488,16 @@ class SignatureResolver:
             # NO break: one module may host MULTIPLE writers (LLaDA block:
             # attn_out AND ff_out as siblings) - every satisfied pattern
             # contributes; duplicate terminal paths dedupe on insert.
-            for sig, term in cls._PATTERNS:
-                # term may be a Module (dense linears) OR a bare Parameter
-                # (IBM fused output_linear, T5 pruned q/k/v/o, Falcon w2):
-                # the kids set already unions modules+parameters, and the
-                # twin-trap protections live in the patterns themselves.
-                if sig <= kids and (term in getattr(m, "_modules", {})
-                                    or term in getattr(m, "_parameters", {})):
+            for pat in cls._PATTERNS:
+                sig, term = pat[0], pat[1]
+                excl = pat[2] if len(pat) > 2 else frozenset()
+                # Negative patterns: RWKV-6 FF ({key,value}) is a signature
+                # SUBSET of the attention module ({key,value,full,output});
+                # without exclusion the additive walk would edit attention.value
+                # (an input map) as if it were the FF writer.
+                if sig <= kids and excl.isdisjoint(kids) and \
+                   (term in getattr(m, "_modules", {})
+                    or term in getattr(m, "_parameters", {})):
                     p = f"{pre}.{b}." + (qname + "." if qname else "") + term + ".weight"
                     if p not in hits:
                         hits.append(p)
@@ -511,7 +517,9 @@ class SignatureResolver:
                  ("model.transformer.blocks",               # LLaDA/ECCO (index: model.transformer.
                   getattr(getattr(model, "model", None), "transformer", None) and getattr(getattr(getattr(model, "model", None), "transformer", None), "blocks", None)),
                  ("transformer.h",                          # GPT-2 native grammar (c_proj writers)
-                  getattr(getattr(model, "transformer", None), "h", None))]
+                  getattr(getattr(model, "transformer", None), "h", None)),
+                 ("rwkv.blocks",                            # RWKV-6 remote code (mx16 verified:
+                  getattr(getattr(model, "rwkv", None), "blocks", None))]  # rwkv.blocks.{i}.attention
         roots = [(p, m) for p, m in roots if m is not None]
         if not roots:
             raise ValueError("no decoder block container found")

@@ -894,3 +894,33 @@ def test_signature_resolver_fused3d_edit_algebra():
         ratios.append(num / den)
     import statistics
     assert 0.40 < statistics.mean(ratios) < 0.60, ratios
+
+
+def test_signature_resolver_rwkv6_subset_signature():
+    """RWKV-6 (mx16 + header-verified tonight): rwkv.blocks.{i} with
+    attention{time_maa,key,value,full,output} and feed_forward{key,value}.
+    FF pattern {key,value} is a SUBSET of attention's kids - negative
+    pattern must keep attention.output ONLY as attention writer and
+    value ONLY under feed_forward (no attention.value false positive)."""
+    d = 8
+    def blk():
+        b = nn.Module()
+        at = nn.Module()
+        at.time_maa = nn.Module()
+        for n in ("key", "value", "full", "output"):
+            setattr(at, n, nn.Linear(d, d, bias=False))
+        b.attention = at
+        ff = nn.Module()
+        ff.key = nn.Linear(d, 3 * d, bias=False)
+        ff.value = nn.Linear(3 * d, d, bias=False)
+        b.feed_forward = ff
+        return b
+    rw = nn.Module(); rw.blocks = nn.ModuleList([blk(), blk()])
+    rw.embed = nn.Parameter(torch.zeros(4, d))
+    kit = nn.Module(); kit.rwkv = rw
+    kit.config = types.SimpleNamespace(hidden_size=d)
+    r = B.SignatureResolver(kit)
+    for b in (0, 1):
+        assert sorted(r.paths[b]) == sorted([
+            f"rwkv.blocks.{b}.attention.output.weight",
+            f"rwkv.blocks.{b}.feed_forward.value.weight"]), (b, r.paths[b])
