@@ -1,0 +1,8 @@
+Use the get_weather tool for Berlin.
+Call convert_units with value 5 and from miles to kilometers.
+Use the search_tool with query "Qwen 2.5 context length".
+Call calculator with expression 17*23.
+Use list_files on directory /tmp.
+Call translate with text "good morning" and target German.
+Use get_time for Tokyo.
+Call sum_numbers with arguments 3, 4, 5.
