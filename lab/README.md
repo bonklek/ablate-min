@@ -1,0 +1,60 @@
+# lab/ — the v6 robustness engine (Plank A)
+
+The public `ablate.py` is the closed byte hill-climb. Everything in this
+directory is the *engine room* where the follow-on work happens: making
+the same edit algebra safe and architecture-general. It is published for
+reproducibility, not as a polished package.
+
+## What is proven here
+
+- **Parity (CONTRACT-V10):** the three estimator arms — `v7.py` (causal
+  titration), `v8.py` (behavior self-supervised), `v9.py` (rank-k SVD
+  subspace) — bake **bit-exact identical weights** to the `v6` robust
+  core on the shared battery gate (`v6bat3.py`, `p_*.txt` prompt tiers,
+  `parity_check.py`/`parity89.py` harnesses; `refs/*_diag.json` are the
+  verbatim diagnostic rows).
+- **One core, many arms:** the edit algebra (`bake`, direction/subspace
+  probes in `benchlib.py`) never looks at layer names. Architecture
+  knowledge lives ONLY in writer-enumeration resolvers:
+  `DenseResolver`, `MoEResolver` (per-expert + fused stacks),
+  `GenericMambaResolver`, `SignatureResolver` (pattern tables), and
+  `LabEncDec`. `tests_lib.py` (40 pins, fake weights, no model download
+  needed) is the spec.
+- **Bake-vs-hook evidence:** causal `causal_probe` numbers understate
+  what the actual weight bake does on state-space families (~20x on the
+  first green SSM run) — the bake is the causal instrument; hooks are
+  advisory.
+
+## Architecture ladder (probe = resolver audit + hook + identity-dev +
+bake delta on battery continuations)
+
+| Rung | Family | First target | Status |
+|---|---|---|---|
+| 1 | dense | Qwen2.5-0.5B-Instruct | green on hardware |
+| 2 | MoE | OLMoE-1B-7B-Instruct | green on hardware |
+| 3 | MLA | DeepSeek-V2-Lite-Chat | coded, big host |
+| 4 | VLM | Qwen2.5-VL-3B-Instruct | coded, big host |
+| 5 | SSM | Zamba2-1.2B-Instruct-v2 | green (bake >> hook) |
+| 6 | hybrid SSM+attn | Nemotron-H-8B-Base | coded, big host |
+| 7 | MTP + linear-attn | Qwen3.5-0.8B | coded, big host |
+| 7b | encoder-decoder | FLAN-T5-small | coded, big host |
+| 8 | audio-language | granite-4.0-1b-speech | coded, big host |
+| 9 | diffusion text | Dream-v0-Instruct-7B | coded (bidirectional: family-internal deltas only) |
+| 10 | fused hybrid | granite-4.0-tiny-preview | coded, big host |
+
+`runbox.sh` is the serial big-host ladder (unit-test gated, every rung
+artifact-guarded with explicit SKIP lines). Small-host policy: model jobs
+<=6 GB only; anything bigger runs on the big host.
+
+## Cross-family invariants discovered (the interesting part)
+
+- Write weights are always residual-first `[out,in]`; fused expert
+  stacks keep hidden at axis 1.
+- Bias coupling: every writer bias must receive the same projection or
+  the removed direction leaks back.
+- Published configs lie; the safetensors index and loaded shapes are
+  truth (several digests were wrong this way).
+- Native loaders strip multi-token-prediction heads (`mtp.*`) — those
+  edits are silent no-ops; `shared_head` may be tied.
+- Vision/audio towers are input-boundary writers and never join the
+  decoder union; a missing `lm_head` key does not imply tied embeddings.
