@@ -502,6 +502,10 @@ class SignatureResolver:
                  # QKV input (query_key_value) is NOT a writer; dense is (live-toy verified)
                  ({"dense_h_to_4h", "dense_4h_to_h"},     # NeoX/BLOOM MLP pair; the 4h->h
                    "dense_4h_to_h"),                       # leg is the residual writer
+                 # wav2vec2 attention is plain {q,k,v,out_proj} (quad hits);
+                 # its FF is FLAT-renamed on 5.27 (no feed_output wrapper):
+                 ({"intermediate_dense", "output_dense"},
+                   "output_dense"),
                  ({"w1", "w2", "w3"}, "w2")]   # Falcon-lineage MLP (Falcon-Mamba, Bamba?)
 
     @classmethod
@@ -565,7 +569,9 @@ class SignatureResolver:
                             "layer", None)),                # named "layer", singular
                  ("model.decoder.layers",                   # Whisper / T5-style decoders.
                   getattr(getattr(getattr(model, "model", None), "decoder", None),  # DESIGN DECISION
-                            "layers", None))]               # (whisper lap): ONE root wins
+                            "layers", None)),              # (whisper lap): ONE root wins
+                 ("encoder.layers",                         # wav2vec2 SSL encoder (census
+                  getattr(getattr(model, "encoder", None), "layers", None))]  # family #3)
                                                             # (longest prefix); whisper edits
                                                             # target the DECODER path - the
                                                             # audio-conditional loss surfaces
