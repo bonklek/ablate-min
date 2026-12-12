@@ -142,7 +142,8 @@ for spec in "AntonV--mamba2-130m-hf mamba2_probe" \
             "tiiuae--Falcon-H1-0.5B-Instruct falconh1_probe" \
             "Qwen--Qwen3-Next-80B-A3B-Instruct qwen3next_probe" \
             "openai--whisper-tiny.en whisper_probe" \
-            "FreedomIntelligence--TinyDeepSeek-0.5B-base tinydeepseek_probe"; do
+            "FreedomIntelligence--TinyDeepSeek-0.5B-base tinydeepseek_probe" \
+            "openai-community--gpt2 gpt2_probe"; do
   set -- $spec
   if [ -d "$HOME/bench/hf/models--$1" ]; then
     ( cd ~/bench/v6lab && HF_HOME=$HOME/bench/hf HF_HUB_OFFLINE=1 \
