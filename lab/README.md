@@ -48,6 +48,7 @@ bake delta on battery continuations)
 | 15 | encoder-only MLM | bert_uncased_L-6_H-128 | coded (same-position loss; family-internal deltas only) |
 | 16 | modern MLM | ModernBERT-base | coded (`attn.Wo`/`mlp.Wo` on our stack version) |
 | 17 | Falcon-H1 hybrid | Falcon-H1-0.5B-Instruct | coded (all branches enumerated; inactive-branch dilution documented) |
+| 18 | Gated DeltaNet + MoE | Qwen3-Next-80B-A3B-Instruct | pinned on stack, zero new resolver code (artifact 160 GB: big host only) |
 
 `runbox.sh` is the serial big-host ladder (unit-test gated, every rung
 artifact-guarded with explicit SKIP lines). Small-host policy: model jobs

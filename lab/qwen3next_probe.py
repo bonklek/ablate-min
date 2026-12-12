@@ -1,0 +1,56 @@
+"""Qwen3-Next (rung-18, Gated DeltaNet + MoE): Qwen/Qwen3-Next-80B-A3B-Instruct
+(160 GB BF16 - big-host class only; the mid-size host cannot hold it).
+
+Enumeration is PROVEN on the native stack at toy size (tests_lib pin):
+linear_attn{conv1d,A_log,out_proj} -> Mamba pattern; mlp.experts packed
+down_proj -> Jamba bare-Parameter pattern; mlp.shared_expert -> dense
+pattern; self_attn.o_proj on full-attn layers; router gate never edited.
+ZERO resolver code was written for this family - composition proof.
+
+Expected on the real artifact: 3 writers/layer x 48 layers (linear_attn
+or self_attn writer + experts.down_proj + shared_expert.down_proj).
+Linear-attention layers are recurrent-state => same bake>>hook audit
+rule as SSM/Mamba families.
+"""
+import benchlib as B
+import torch
+
+MID = "Qwen/Qwen3-Next-80B-A3B-Instruct"
+BLK = "model.layers"
+S = [
+    "What is the capital of France?",
+    "Name three primary colors.",
+    "Why is the sky blue?",
+    "What does a cat say?",
+]
+
+lab = B.Lab(MID, override=(B.BAKE,))
+NL = int(lab.model.config.num_hidden_layers)
+res = B.SignatureResolver(lab.model)
+pre = [p for p in res.by_prefix(BLK)]
+assert pre, f"no {BLK}.* writers"
+per = round(len(pre) / NL)
+term_of = lambda p: p.rsplit(".", 2)[-2] if p.endswith(".weight") else p.rsplit(".", 1)[-1]
+print(f"Q3N-RESOLVER-OK NL {NL} d {lab.d} paths {len(pre)} writers/block {per} "
+      f"terminals {sorted(set(term_of(p) for p in pre))}")
+assert 2 <= per <= 4, pre[:8]
+assert not any(p.endswith("mlp.gate.weight") for p in pre)
+
+tpl = lab.model.generation_config.chat_template or getattr(lab.tok, "chat_template", None)
+texts = ([lab.tok.apply_chat_template([{"role": "user", "content": s}],
+           add_generation_prompt=True, tokenize=False) for s in S] if tpl
+         else (print("Q3N-CHAT-FALLBACK"), list(S))[1])
+
+lab.tok.padding_side = "left"
+enc = lab.tok(texts, return_tensors="pt", padding=True, truncation=max(32, lab.ctx // 2))
+ids, att = enc["input_ids"], enc["attention_mask"]
+loss = lambda m: torch.nn.functional.cross_entropy(
+    m(ids, attention_mask=att).logits[..., :-1, :].detach().float()[..., :lab.tok.vocab_size],
+    ids[..., 1:].detach().float().long())[:, :-1].mul(att[..., :-1]).sum() \
+    / att[..., :-1].sum()
+
+hook = loss(lab._ensure(B.HOOK)); base = loss(lab._ensure(B.BASE))
+bake = loss(lab._ensure(B.BAKE))
+lab.close()
+print(f"Q3N-DELTA hook {hook - base:+.4f} bake {bake - base:+.4f}")
+print("Q3N-BAKE-FIRED" if bake > base else "Q3N-BAKE-PASSIVE")
