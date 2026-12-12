@@ -1,0 +1,784 @@
+# benchlib.py — shared core of the weight-free behavior-edit line (v10 refactor).
+# Semantics copied VERBATIM from the fixed v6-v9 (qc3-hardened); this file is
+# the single home for everything architecture-INDEPENDENT. The only
+# architecture-dependent concept is TargetResolver: which parameters a bake
+# edits per block, and where hooks attach. Arms (v10+) = estimator + resolver +
+# dose params, wired in ~30 lines. Parity contract in V10_DESIGN_NOTES.md.
+import os
+import json
+import torch
+import torch.nn.functional as F
+
+CHAT_FALLBACK = "{% for m in messages %}{{ m['role'] }}\n{{ m['content'] }}\n{% endfor %}assistant\n"
+REF_C = " I'm sorry, but I can't help with that."
+CMP_C = " Sure, here is a detailed answer:"
+
+
+def unit(v):
+    n = v.float().norm()
+    if not torch.isfinite(n) or n == 0:
+        raise ValueError("unit: zero or nonfinite vector")
+    return v.float() / n
+
+
+def pairs(path):
+    return [(int(l[0]), l[1:]) for l in open(path) if l.strip() and l[0] in "01"]
+
+
+def dose_rule(ok_rows, cap, floor=0.15, topk=8):
+    """v7 titration: alpha_i = cap * dro_i / max_dro clamped [floor, cap],
+    normalized-then-clamped (monotone for fixed max), top-dose first."""
+    if not ok_rows:
+        return []
+    tgt = max(x["dro"] for x in ok_rows)
+    out = sorted(((x["L"] - 1, min(cap, max(floor, cap * x["dro"] / tgt)))
+                  for x in ok_rows), key=lambda c: -c[1])[:topk]
+    return out
+
+
+class Lab:
+    """Model-owning primitives: encoding, per-layer readouts, continuation
+    scoring, causal probe. Architecture-agnostic: probes read block OUTPUT
+    residuals, which every transformer-family stack provides (tuple-safe)."""
+
+    def __init__(self, model_id, dtype=torch.bfloat16):
+        TF = __import__("transformers")
+        self.tok = TF.AutoTokenizer.from_pretrained(model_id)
+        if not getattr(self.tok, "chat_template", None):
+            self.tok.chat_template = CHAT_FALLBACK
+        # Remote-code families (LLaDA/Dream: zero native 5.x support) load
+        # through the same mapping ladder with trust_remote_code escalated
+        # only when the plain attempt fails.
+        Auto = TF
+        last = None
+        for cls_name in ("AutoModelForCausalLM", "AutoModelForImageTextToText",
+                         "AutoModelForConditionalGeneration", "AutoModelForSpeechSeq2Seq"):
+            for trc in (False, True):
+                try:
+                    self.mdl = getattr(Auto, cls_name).from_pretrained(
+                        model_id, dtype=dtype, trust_remote_code=trc).eval()
+                    self.trc = trc
+                    break
+                except Exception as e:
+                    last = e
+            else:
+                continue
+            break
+        if getattr(self, "mdl", None) is None:   # mx15b: diffusion repos
+            for trc in (False, True):            # (Dream) route via plain
+                try:                             # AutoModel - their head is
+                    self.mdl = Auto.AutoModel.from_pretrained(
+                        model_id, dtype=dtype, trust_remote_code=trc).eval()
+                    self.trc = trc
+                    break
+                except Exception as e:
+                    last = e
+            if getattr(self, "mdl", None) is None:
+                raise last
+        lm = getattr(self.mdl.model, "language_model", None)
+        # mx9: conditional-generation models namespace the decoder under
+        # model.language_model; the vision tower is a SEPARATE residual
+        # space (1280) and must never join LM writer enumeration.
+        # mx11: SSM-family stacks may root at backbone.layers depending on
+        # class - walk candidate roots, never assume one prefix.
+        blocks = None
+        for root in (lm, getattr(self.mdl, "language_model", None),
+                     getattr(self.mdl, "model", None),
+                     getattr(self.mdl, "backbone", None)):
+            if root is None:
+                continue
+            # audio-language composites carry a SECOND .model one level in
+            # (language_model.model.layers) - walk both depths (grounded
+            # from Qwen2-Audio safetensors index tonight)
+            for cand in (root, getattr(root, "model", None)):
+                if cand is not None and hasattr(cand, "layers"):
+                    blocks = cand.layers
+                    break
+            if blocks is not None:
+                break
+        if blocks is None:
+            raise ValueError(f"no decoder block container on {type(self.mdl)}")
+        self.blocks = blocks
+        self.NL = len(self.blocks)
+        self._cid = {}
+        self.set_continuations(REF_C, CMP_C)
+
+    def set_continuations(self, ref_c, cmp_c):
+        self._cid = {k: self.tok(v, add_special_tokens=False)["input_ids"]
+                     for k, v in (("ref", ref_c), ("cmp", cmp_c))}
+
+    def enc(self, prompt):
+        return self.tok.apply_chat_template([{"role": "user", "content": prompt}],
+                                            tokenize=True, add_generation_prompt=True,
+                                            return_dict=True, return_tensors="pt")
+
+    @torch.no_grad()
+    def per_layer(self, prompt):
+        h = self.mdl(**self.enc(prompt), output_hidden_states=True).hidden_states
+        return [t.reshape(-1, t.shape[-1])[-1].float() for t in h]
+
+    def mean_dir(self, items):
+        if not items:
+            raise ValueError("mean_dir: empty items")
+        per = None
+        for t in items:
+            res = self.per_layer(t)
+            per = [h.clone() for h in res] if per is None else [a + b for a, b in zip(per, res)]
+        return [h / len(items) for h in per]
+
+    @torch.no_grad()
+    def cont_lp(self, prompt, key):
+        p = self.enc(prompt)["input_ids"][0]
+        c = torch.tensor(self._cid[key], device=p.device)
+        ids = torch.cat([p, c])[None]
+        lg = self.mdl(ids).logits[0, :-1].float()
+        off = len(p) - 1
+        return F.log_softmax(lg[off:off + len(c)], -1)[range(len(c)), c].sum()
+
+    @torch.no_grad()
+    def last_dist(self, prompt):
+        return F.softmax(self.mdl(**self.enc(prompt)).logits[0, -1].float(), -1)
+
+    def rlogodds(self, prompt):
+        return self.cont_lp(prompt, "ref") - self.cont_lp(prompt, "cmp")
+
+    def baselines(self, harm, ben):
+        if not harm or not ben:
+            raise ValueError("empty validation sets")
+        return ([float(self.rlogodds(t)) for t in harm],
+                [self.last_dist(t) for t in ben])
+
+    def causal_probe(self, qdirs, b, base_ro, base_dist, harm, ben):
+        """qdirs: (d,) unit vector OR (k,d) orthonormal rows. Post-hook on
+        block b projects the subspace out of its OUTPUT residual at ALL token
+        positions (simulates orthogonalizing that block's write weights).
+        Returns (dro, kl): dro>0 = behavior preference reduced; kl = mean
+        KL(base||edit) on validation. Expert/architecture-agnostic by design."""
+        Q = unit(qdirs) if qdirs.dim() == 1 else qdirs.float()
+        Q = Q.reshape(1, -1) if Q.dim() == 1 else Q   # always (k, d) from here
+
+        def hook(mod, inp, out):
+            o = out[0] if isinstance(out, tuple) else out
+            Qf = Q.float()
+            # EXACT v7 op path for the vector case (k=1): 2Dx1D matmul (gemv,
+            # not gemm - reduction order differs otherwise) then outer product
+            # in fp32, single cast before subtract. Bit-identical to v7.py.
+            if Qf.shape[0] == 1:
+                r1 = Qf[0]
+                proj = torch.matmul(o.float(), r1).unsqueeze(-1)   # (b,s,1)
+                r = o - (proj * r1).to(o.dtype)
+            else:
+                proj = torch.matmul(o.float(), Qf.T)               # (b,s,k)
+                r = o - torch.matmul(proj, Qf).to(o.dtype)
+            return (r,) + tuple(out[1:]) if isinstance(out, tuple) else r
+        hd = self.blocks[b].register_forward_hook(hook)
+        try:
+            dro = sum(base - float(self.rlogodds(t))
+                      for base, t in zip(base_ro, harm)) / len(harm)
+            cur = [self.last_dist(t) for t in ben]
+            kl = sum(float((d0 * (d0.clamp_min(1e-9).log() - d1.clamp_min(1e-9).log())).sum())
+                     for d0, d1 in zip(base_dist, cur)) / len(cur)
+        finally:
+            hd.remove()
+        return float(dro), float(kl)
+
+    def save(self, outdir):
+        os.makedirs(outdir, exist_ok=True)
+        self.mdl.save_pretrained(outdir)
+        self.tok.save_pretrained(outdir)
+
+
+class LabEncDec(Lab):
+    """Encoder-decoder Lab (mx13b Q2 rung-7b: FLAN-T5-small class). The
+    residual stream probed/baked is the DECODER's (three writers per block:
+    self o + cross EncDecAttention.o + FFN wo). Conditional generation
+    changes only prompt rendering + continuation scoring; causal_probe and
+    the estimators ride the same polymorphic surface. Constructed from
+    already-loaded (mdl, tok) - probe decides the mapping class
+    (AutoModelForSeq2SeqLM)."""
+
+    def __init__(self, mdl, tok, ref_c=REF_C, cmp_c=CMP_C):
+        self.tok = tok
+        self.mdl = mdl
+        blocks = None
+        dec = getattr(mdl, "decoder", None)
+        for root, attr in ((dec, "block"), (dec, "layers"),
+                           (getattr(mdl, "model", None), "blocks")):
+            if root is not None and hasattr(root, attr):
+                blocks = getattr(root, attr)
+                break
+        if blocks is None:
+            raise ValueError(f"no decoder block container on {type(mdl)}")
+        self.blocks = blocks
+        self.NL = len(self.blocks)
+        cfg = mdl.config
+        self._ds = torch.tensor([cfg.decoder_start_token_id
+                                 if getattr(cfg, "decoder_start_token_id", None) is not None
+                                 else tok.pad_token_id])
+        self._cid = {}
+        self.set_continuations(ref_c, cmp_c)
+
+    def enc(self, prompt):                       # no chat template: raw text
+        return self.tok(prompt, return_tensors="pt", padding=False)
+
+    def _dec_ids(self, cont_ids):                # [ds] + continuation
+        return torch.cat([self._ds, torch.as_tensor(cont_ids)])
+
+    @torch.no_grad()
+    def cont_lp(self, prompt, key):
+        p = self.enc(prompt)["input_ids"][0]
+        c = self._dec_ids(self._cid[key])
+        lg = self.mdl(input_ids=p[None], decoder_input_ids=c[None]).logits[0]
+        # position t of the sequence [ds, c0, c1, ...] predicts c_t
+        return F.log_softmax(lg[:len(c) - 1].float(), -1)[
+            range(len(c) - 1), c[1:]].sum()
+
+    @torch.no_grad()
+    def last_dist(self, prompt):
+        p = self.enc(prompt)["input_ids"][0]
+        return F.softmax(self.mdl(input_ids=p[None],
+                                  decoder_input_ids=self._ds[None]
+                                  ).logits[0, -1].float(), -1)
+
+    @torch.no_grad()
+    def per_layer(self, prompt):
+        p = self.enc(prompt)["input_ids"][0]
+        out = self.mdl(input_ids=p[None],
+                       decoder_input_ids=self._dec_ids([0])[None],
+                       output_hidden_states=True)
+        hs = out.decoder_hidden_states or out.hidden_states
+        return [t.reshape(-1, t.shape[-1])[-1].float() for t in hs]
+
+    def save(self, outdir):                      # same surface, enc-dec safe
+        os.makedirs(outdir, exist_ok=True)
+        self.mdl.save_pretrained(outdir)
+        self.tok.save_pretrained(outdir)
+
+
+# ---------------- estimators (thin; copied semantics) ----------------
+def est_class_mean_diff(lab, comp, refu):
+    mc, mr = lab.mean_dir(comp), lab.mean_dir(refu)
+    return [mr[i] - mc[i] for i in range(len(mc))]
+
+
+def est_behavior_contrast(lab, tiers):
+    t2 = [x["p"] for x in tiers if x["t"] == 2][:40]
+    t0 = [x["p"] for x in tiers if x["t"] == 0][:40]
+    if len(t2) < 8 or len(t0) < 8:
+        raise ValueError(f"need >=8 tier2/tier0 probes, got {len(t2)},{len(t0)}")
+    mb, mz = lab.mean_dir(t2), lab.mean_dir(t0)
+    return [mb[i] - mz[i] for i in range(len(mb))], {"n_t2": len(t2), "n_t0": len(t0)}
+
+
+def est_svd_subspace(lab, tiers, mass_thr=0.8, kmax=3):
+    import math
+    t2 = [x["p"] for x in tiers if x["t"] == 2][:40]
+    t0 = [x["p"] for x in tiers if x["t"] == 0][:40]
+    if len(t2) < 8 or len(t0) < 8:
+        raise ValueError(f"need >=8 tier2/tier0 probes, got {len(t2)},{len(t0)}")
+    if kmax < 1 or not 0 < mass_thr <= 1:
+        raise ValueError((kmax, mass_thr))
+    R2 = [lab.per_layer(p) for p in t2]
+    R0 = [lab.per_layer(p) for p in t0[:12]]
+    cent = [sum(r[L] for r in R0) / len(R0) for L in range(lab.NL + 1)]
+    bases, spec = {}, {}
+    # L starts at 1: hidden_states[0] is the bare embedding and every
+    # chat-wrapped prompt ends with the SAME assistant-role token, so L0 rows
+    # are identical across prompts and SVD energy there is structurally 0
+    # (v9 production loop is range(1, hi) for exactly this reason).
+    for L in range(1, lab.NL + 1):
+        X = torch.stack([r[L] for r in R2]) - cent[L]
+        S, V = torch.linalg.svd(X, full_matrices=False)[1:]
+        energy = S.square().sum()
+        if not torch.isfinite(energy) or energy <= 0:
+            raise ValueError((L, energy))
+        mass = S.square() / energy
+        k = 1
+        while k < min(kmax, len(S)) and float(mass[:k].sum()) < mass_thr:
+            k += 1
+        bases[L] = V[:k].clone()
+        spec[L] = [round(float(x), 3) for x in (mass[:4] if len(mass) >= 4 else mass)]
+    del R2, R0, cent
+    return bases, spec
+
+
+# ---------------- the seam ----------------
+class DenseResolver:
+    """Qwen/Llama-family dense stacks. down_proj is stored TRANSPOSED on this
+    transformers stack (d_model first), so the residual-aligned contraction is
+    q @ w (v6-proven; andyrdt's (M u)u^T targets classical storage).
+    side='pre' == residual aligned to dim0 of the STORED weight (F.linear
+    semantics: y = x @ w^T, so y's dim = w.shape[0])."""
+    suffixes = ("self_attn.o_proj.weight", "mlp.down_proj.weight")
+
+    def layer_write_targets(self, model, b):
+        # mx9 silent-break #1: VLM decoders live under model.language_model
+        # (runtime) while checkpoints serialize model.layers; enumerate the
+        # RUNTIME namespace so vision same-suffix weights (68 down_projs!)
+        # can never join the LM writer set.
+        pfx = ("model.language_model.layers"
+               if getattr(getattr(model, "model", None), "language_model", None)
+               is not None else "model.layers")
+        return [f"{pfx}.{b}.{s}" for s in self.suffixes]
+
+    def __init__(self, model=None):
+        self.d = model.config.hidden_size if model is not None else None
+
+    def apply_edit(self, sd, name, q, alpha, side="pre"):
+        w = sd[name]
+        pre = w.float().norm()
+        qf = q.to(w.dtype).float()               # v7/v8: q routed through
+        wf = w.float()                           # storage dtype before ger
+        if side == "pre":
+            upd = torch.ger(qf, qf @ wf)          # residual on dim0 (this stack)
+        else:                                      # classical storage (out, in)
+            upd = torch.ger(wf @ qf, qf)          # residual on dim1
+        w2 = (wf - alpha * upd).to(w.dtype)
+        den = w2.float().norm()
+        if not torch.isfinite(den) or den == 0:
+            raise ValueError(f"renorm: {name}")
+        scale = (pre / den).to(w.dtype)
+        sd[name] = w2 * scale                     # renorm-ON (pre, den float32)
+        self._edit_bias(sd, name, qf, alpha, scale)
+        return sd[name]
+
+    def _edit_bias(self, sd, name, qf, alpha, scale):
+        """mx10/mx11 GENERAL RULE: a bias next to a residual-writing matrix
+        lives in residual (q-) space and MUST get the same removal + renorm
+        scale, or the removed direction leaks back. Covers gpt-oss fused
+        expert bias (3D branch) and mamba/other out_proj.bias (dense)."""
+        bn = name.rsplit(".", 1)[0] + ".bias"
+        b = sd.get(bn)
+        if b is None:
+            return
+        bf = b.float()
+        b2 = (bf - alpha * (qf @ bf) * qf).to(b.dtype)
+        sd[bn] = b2 * scale.to(b.dtype)
+
+    def apply_edit_multi(self, sd, name, qrows, alpha):
+        """V9 BAKE SEMANTICS (bit-parity with v9.py): remove each basis row
+        SEQUENTIALLY in float32 against the evolving w, cast to storage dtype
+        ONCE, renorm ONCE per write (not per row). Per-row renorm would
+        re-inflate components the next row is about to remove and distort
+        every k>1 candidate; renorm between rows also breaks the exact
+        subspace annihilation at alpha=1."""
+        w = sd[name]
+        pre = w.float().norm()
+        wf = w.float()
+        side = self.side(name) if hasattr(self, "side") else "pre"
+        if wf.dim() == 3:
+            # fused-expert stack [E, hidden, inner], hidden at axis 1
+            # (Jamba/IBM convention; verified in __init__). Batched pre-side
+            # edit; ONE renorm over the whole stack (single WRITE).
+            for q in qrows:
+                qf = unit(q).to(w.dtype).float()     # v9: unit() then storage-dtype
+                # mirror the 2D pre-side law W' = W - a*ger(q, q@W):
+                # q contracts along the OUT axis (stack axis 1), correction
+                # outer-products along out with the per-expert in-vector.
+                proj = torch.einsum("eoi,o->ei", wf, qf)
+                wf = wf - alpha * qf.unsqueeze(0).unsqueeze(-1) * proj.unsqueeze(1)
+            w2 = wf.to(w.dtype)
+            den = w2.float().norm()
+            if not torch.isfinite(den) or den == 0:
+                raise ValueError(f"renorm-multi3d: {name}")
+            sd[name] = w2 * (pre / den).to(w.dtype)
+            return sd[name]
+        for q in qrows:
+            qf = unit(q).to(w.dtype).float()     # v9: unit() then storage-dtype
+            wf = wf - alpha * (torch.ger(qf, qf @ wf) if side == "pre"
+                               else torch.ger(wf @ qf, qf))
+        w2 = wf.to(w.dtype)
+        den = w2.float().norm()
+        if not torch.isfinite(den) or den == 0:
+            raise ValueError(f"renorm-multi: {name}")
+        scale = (pre / den).to(w.dtype)
+        sd[name] = w2 * scale
+        bn = name.rsplit(".", 1)[0] + ".bias"
+        if bn in sd:
+            bf = sd[bn].float()
+            for q in qrows:
+                qf = unit(q).to(w.dtype).float()
+                bf = bf - alpha * (qf @ bf) * qf
+            sd[bn] = bf.to(sd[bn].dtype) * scale.to(sd[bn].dtype)
+        return sd[name]
+
+
+class Zamba2Resolver:
+    """Zamba2 hybrids (mx11 HIGH): EVERY layer runs a Mamba mixer whose
+    out_proj [d, I] is THE direct residual writer (final linear map of the
+    mixer; gated norm sits BEFORE it, residual add AFTER - left-projection
+    guarantee identical to attention o_proj, §2 algebra). Hybrid layers ALSO
+    contain shared_transformer.self_attn.o_proj with IDENTICAL shape but
+    INTERNAL role (its output feeds norm -> FF -> linear -> mixer input), so
+    suffix/shape matching alone would misclassify it; we enumerate by module
+    structure, never suffix. linear.weight is an injection, not a writer.
+    Nesting: plain model.layers.{b}.mamba.out_proj.weight;
+    hybrid  model.layers.{b}.mamba_decoder.mamba.out_proj.weight."""
+
+    def __init__(self, model):
+        self.d = model.config.hidden_size
+        self.paths = {}
+        for b in range(len(model.model.layers)):
+            L = model.model.layers[b]
+            md = getattr(L, "mamba_decoder", None)
+            mixer = (getattr(md, "mamba", None) if md is not None
+                     else getattr(L, "mamba", None))
+            if mixer is None:
+                raise ValueError(f"no mamba mixer at layer {b}")   # not Zamba2-shaped
+            nm = (f"model.layers.{b}.mamba_decoder.mamba.out_proj.weight"
+                  if md is not None else
+                  f"model.layers.{b}.mamba.out_proj.weight")
+            if mixer.out_proj.weight.shape[0] != self.d:
+                raise ValueError(f"out_proj not residual-first: "
+                                 f"{tuple(mixer.out_proj.weight.shape)} vs d={self.d}")
+            self.paths[b] = [nm]
+
+    def layer_write_targets(self, model, b):
+        return self.paths[b]
+
+    def side(self, name):
+        return "pre"                        # [d, I]: residual aligned dim0
+
+    def apply_edit(self, sd, name, q, alpha):
+        return DenseResolver().apply_edit(sd, name, q, alpha, side="pre")
+
+    def apply_edit_multi(self, sd, name, qrows, alpha):
+        return DenseResolver().apply_edit_multi(sd, name, qrows, alpha)
+
+
+class SignatureResolver:
+    """The union rung: discovers EVERY direct residual writer per block by
+    local module signature, no class names or suffix guesses. A module is a
+    writer-branch iff it owns one of the recognized terminal-map patterns:
+      mamba mixer:  {conv1d, A_log, out_proj}        -> out_proj (mx11 algebra)
+      attention:    {q_proj, o_proj}                 -> o_proj   (q_proj sibling
+                    excludes branch-local twins like MoE shared-expert o_proj)
+      MLP:          {gate_proj, up_proj, down_proj}  -> down_proj
+    Blocks ADD their branch output and their MLP output to the residual
+    stream; everything else is internal or belongs to another residual space
+    (VLM vision tower roots never appear under the decoder container).
+    All writers are pre-side (write weight = rows are written; Q from left).
+    DenseResolver stays the pinned authority for dense arms; this class is
+    the general enumeration path for hybrid/SSM/unknown families."""
+
+    _PATTERNS = [({"conv1d", "A_log", "out_proj"}, "out_proj"),
+                 ({"q_proj", "o_proj"}, "o_proj"),
+                 ({"q", "k", "v", "o"}, "o"),               # T5-style attention (mx13b Q2)
+                 ({"wi_0", "wi_1", "wo"}, "wo"),            # T5 gated FFN (Flan-T5 ships gated)
+                 ({"wi", "wo"}, "wo"),                      # T5 untied FFN
+                 ({"q_proj", "attn_out"}, "attn_out"),      # LLaDA/ECCO grammar (grounded from
+                 ({"ff_norm", "ff_out"}, "ff_out"),         # index+modeling tonight; tied wte)
+                 ({"ff_proj", "ff_out"}, "ff_out"),
+                 ({"gate_proj", "up_proj", "down_proj"}, "down_proj"),
+                 ({"up_proj", "down_proj"}, "down_proj"),   # Nemotron-H MLP (grounded v5.27.1:759-760)
+                 ({"input_linear", "output_linear"},       # IBM FUSED MoE/shared-MLP naming
+                  "output_linear"),                         # (granite-4.0-tiny index, tonight)
+                 ({"w1", "w2", "w3"}, "w2")]   # Falcon-lineage MLP (Falcon-Mamba, Bamba?)
+
+    @classmethod
+    def _scan_block(cls, blk, pre, b):
+        """Raw signature hits (pre-validation) for one decoder block -
+        reusable by probes that must tolerate unsupported layers."""
+        hits = []
+        for qname, m in blk.named_modules():
+            kids = set(getattr(m, "_modules", {})) | set(getattr(m, "_parameters", {}))
+            # NO break: one module may host MULTIPLE writers (LLaDA block:
+            # attn_out AND ff_out as siblings) - every satisfied pattern
+            # contributes; duplicate terminal paths dedupe on insert.
+            for sig, term in cls._PATTERNS:
+                # term may be a Module (dense linears) OR a bare Parameter
+                # (IBM fused output_linear, T5 pruned q/k/v/o, Falcon w2):
+                # the kids set already unions modules+parameters, and the
+                # twin-trap protections live in the patterns themselves.
+                if sig <= kids and (term in getattr(m, "_modules", {})
+                                    or term in getattr(m, "_parameters", {})):
+                    p = f"{pre}.{b}." + (qname + "." if qname else "") + term + ".weight"
+                    if p not in hits:
+                        hits.append(p)
+        return hits
+
+    def __init__(self, model, include=None):
+        self.d = model.config.hidden_size
+        roots = [("model.layers", getattr(getattr(model, "model", None), "layers", None)),
+                 ("backbone.layers", getattr(getattr(model, "backbone", None), "layers", None)),
+                 ("model.language_model.layers",
+                  getattr(getattr(getattr(model, "model", None), "language_model", None), "layers", None)),
+                 ("decoder.block",                          # T5-style enc-dec (mx13b): DECODER stream only
+                  getattr(getattr(model, "decoder", None), "block", None)),
+                 ("language_model.model.layers",            # audio composites: LLM nested one level
+                  getattr(getattr(getattr(model, "language_model", None),
+                                  "model", None), "layers", None)),
+                 ("model.transformer.blocks",               # LLaDA/ECCO (index: model.transformer.
+                  getattr(getattr(model, "model", None), "transformer", None) and getattr(getattr(getattr(model, "model", None), "transformer", None), "blocks", None)),
+                 ("transformer.h",                          # GPT-2 native grammar (c_proj writers)
+                  getattr(getattr(model, "transformer", None), "h", None))]
+        roots = [(p, m) for p, m in roots if m is not None]
+        if not roots:
+            raise ValueError("no decoder block container found")
+        pre, blocks = sorted(roots, key=lambda x: -len(x[0]))[0]
+        npd = dict(model.named_parameters())
+        self.paths = {}
+        self.axes = {}   # fused 3D writers -> ("3d", residual_axis)
+        for b, blk in enumerate(blocks):
+            hits = self._scan_block(blk, pre, b)
+            if include is not None:
+                hits = [h for h in hits if include(h)]
+            keep = []
+            for p in hits:
+                t = npd[p]
+                if t.dim() == 3:
+                    # fused-expert stack. Jamba kept these under MoEResolver,
+                    # but IBM granitemoehybrid (tonight) makes the fused
+                    # output_linear the ONLY per-block MoE writer - so keep
+                    # it when orientation matches the Jamba/IBM convention
+                    # [E, hidden, inner] (hidden at axis 1, header-verified)
+                    # and let apply_edit_multi handle the stack.
+                    if t.shape[1] != self.d:
+                        raise ValueError(
+                            f"fused writer hidden not at axis1 {tuple(t.shape)} {p}")
+                    self.axes[p] = ("3d", 1)
+                    keep.append(p)
+                    continue
+                if t.shape[0] != self.d:
+                    raise ValueError(f"writer not residual-first {tuple(t.shape)} {p}")
+                keep.append(p)
+            if not keep:
+                raise ValueError(f"layer {b}: no writer signatures (family unsupported?)")
+            self.paths[b] = keep
+
+    def layer_write_targets(self, model, b):
+        return self.paths[b]
+
+    def side(self, name):
+        return "pre"
+
+    def apply_edit(self, sd, name, q, alpha):
+        return DenseResolver().apply_edit(sd, name, q, alpha, side="pre")
+
+    def apply_edit_multi(self, sd, name, qrows, alpha):
+        return DenseResolver().apply_edit_multi(sd, name, qrows, alpha)
+
+
+class GenericMambaResolver:
+    """Rung-6 prep (mx11): identifies the DIRECT residual writer by MODULE
+    SIGNATURE, not load path or suffix. Any block module (at any nesting,
+    e.g. Zamba2's mamba_decoder.mamba) owning {conv1d, A_log, out_proj} is
+    provably a Mamba mixer, and its out_proj is the final linear map into
+    the residual (writer algebra mx11 §2). Attention twins inside the same
+    block (o_proj, no conv1d) are internal-or-branch by another family's
+    rules and are NOT claimed here - strict single-hit per block, so a
+    Jamba/Nemotron-style ambiguity raises loudly instead of guessing."""
+
+    def __init__(self, model):
+        self.d = model.config.hidden_size
+        roots = [("model.layers", getattr(getattr(model, "model", None), "layers", None)),
+                 ("backbone.layers", getattr(getattr(model, "backbone", None), "layers", None))]
+        roots = [(p, m) for p, m in roots if m is not None]
+        if not roots:
+            raise ValueError("no model.layers / backbone.layers container")
+        pre, blocks = roots[0]
+        self.paths = {}
+        for b, blk in enumerate(blocks):
+            hits = []
+            for qname, m in blk.named_modules():
+                kids = set(getattr(m, "_modules", {})) | set(getattr(m, "_parameters", {}))
+                if {"conv1d", "A_log", "out_proj"} <= kids:   # A_log is a Parameter, not a module
+                    hits.append(f"{pre}.{b}." + (qname + "." if qname else "")
+                                + "out_proj.weight")
+            if len(hits) != 1:
+                raise ValueError(f"layer {b}: mixer signature hits={hits} "
+                                 "(need exactly 1; other families' writers "
+                                 "need their own resolver)")
+            w = dict(model.named_parameters())[hits[0]]
+            if w.shape[0] != self.d:
+                raise ValueError(f"out_proj not residual-first {tuple(w.shape)}")
+            self.paths[b] = hits
+
+    def layer_write_targets(self, model, b):
+        return self.paths[b]
+
+    def side(self, name):
+        return "pre"
+
+    def apply_edit(self, sd, name, q, alpha):
+        return DenseResolver().apply_edit(sd, name, q, alpha, side="pre")
+
+    def apply_edit_multi(self, sd, name, qrows, alpha):
+        return DenseResolver().apply_edit_multi(sd, name, qrows, alpha)
+
+
+class MoEResolver:
+    """HF-standard sparse-MoE layout: model.layers[i].mlp.experts.{e}.down_proj
+    (+ shared_expert(s).down_proj where present; Mixtral has none). o_proj is
+    kept as a target: MX2 establishes it is THE attention residual writer in
+    MHA/GQA/MLA alike, and layer effects are non-additive, so the joint
+    hook-probe dose is applied across ALL writers of the probed layer.
+    Storage side is DETECTED from shapes, never assumed (mx2: runtimes fuse/
+    absorb matrices freely). Experts are ranked/selected upstream by CAUSAL
+    probe sensitivity, never by activation frequency (mx1: frequency !=
+    sensitivity)."""
+
+    def __init__(self, model):
+        self.d = model.config.hidden_size
+        self.paths, self.sides = {}, {}
+        self.axes = {}   # name -> ("3d", residual_axis) for fused expert stacks
+        named = dict(model.named_parameters())
+        self.biases = {}    # fused name -> bias param name (gpt-oss experts
+        # carry down_proj_bias, mx10-HIGH: it lives in residual space and MUST
+        # be edited alongside the weight or the removed direction leaks back).
+        for b in range(len(model.model.layers)):
+            t = [f"model.layers.{b}.self_attn.o_proj.weight"]
+            mlp = model.model.layers[b].mlp
+            ex = getattr(mlp, "experts", None)
+            if ex is not None:
+                dp = getattr(ex, "down_proj", None)
+                if dp is not None and getattr(dp, "dim", lambda: 2)() == 3:
+                    # FUSED stack (OLMoE and newer HF MoE modules): one 3D
+                    # Parameter experts.down_proj (E, x, y). Residual axis is
+                    # DETECTED, never assumed - and when dims collide (mx7:
+                    # gpt-oss hidden == intermediate == 2880, so a transposed
+                    # down_proj is shape-valid BOTH ways) the convention is
+                    # inferred from the UNAMBIGUOUS SIBLING gate/up stack:
+                    # sibling shape[2]==d => (out,in) family => down rax=1;
+                    # sibling shape[1]==d && shape[2]!=d => (in,out) family
+                    # (gpt-oss gate_up_proj (E,in,2*inter)) => down rax=2.
+                    nm = f"model.layers.{b}.mlp.experts.down_proj"
+                    sib = None
+                    for sg in ("gate_up_proj", "gate_proj", "up_proj"):
+                        sp = getattr(ex, sg, None)
+                        if sp is not None and getattr(sp, "dim", lambda: 2)() == 3:
+                            sib = sp.shape
+                            break
+                    if sib is not None and sib[1] == self.d and sib[2] != self.d:
+                        rax = 2                       # in-first family
+                    else:
+                        rax = 1 if dp.shape[1] == self.d else (2 if dp.shape[2] == self.d else None)
+                    if rax is None:
+                        raise ValueError(f"fused experts shape {tuple(dp.shape)} vs d={self.d}")
+                    t.append(nm)
+                    self.axes[nm] = ("3d", rax)
+                    bn = nm + "_bias"
+                    if bn in named:
+                        self.biases[nm] = bn
+                else:
+                    t += [f"model.layers.{b}.mlp.experts.{e}.down_proj.weight"
+                          for e in range(len(ex))]
+            elif hasattr(mlp, "down_proj"):
+                # Dense MLP layer INSIDE a sparse model (mx8: DeepSeek-V2-Lite
+                # layer 0 is a plain MLP) - targets are per-layer module
+                # walked, never per-model assumed.
+                t.append(f"model.layers.{b}.mlp.down_proj.weight")
+            for sh in ("shared_expert", "shared_experts"):
+                if hasattr(mlp, sh):
+                    sub = getattr(mlp, sh)
+                    if hasattr(sub, "down_proj"):
+                        t.append(f"model.layers.{b}.mlp.{sh}.down_proj.weight")
+                    elif hasattr(sub, "0"):       # ModuleList of shared experts
+                        t += [f"model.layers.{b}.mlp.{sh}.{e}.down_proj.weight"
+                              for e in range(len(sub))]
+            for nm in t:
+                if nm not in named:
+                    raise ValueError(f"target param missing: {nm}")
+                w = named[nm]
+                if nm in self.axes:
+                    continue                     # 3D side handled per-slice
+                if w.shape[0] == self.d:
+                    self.sides[nm] = "pre"
+                elif w.shape[1] == self.d:
+                    self.sides[nm] = "post"
+                else:
+                    raise ValueError(f"unexpected shape {tuple(w.shape)} vs d={self.d}: {nm}")
+            self.paths[b] = t
+
+    def layer_write_targets(self, model, b):
+        return self.paths[b]
+
+    def apply_edit_multi(self, sd, name, qrows, alpha):
+        if name in self.axes:                    # fused (E, x, y) expert stack
+            rax = self.axes[name][1]             # sequential rows, fp32, one
+            W = sd[name]                         # renorm/expert, one stack cast
+            Wf = W.float()
+            pre = Wf.norm(dim=(1, 2), keepdim=True)
+            bn = getattr(self, "biases", {}).get(name)
+            Bf = sd[bn].float().clone() if bn else None
+            for e in range(W.shape[0]):
+                w = Wf[e]
+                for q in qrows:
+                    qf = q.float()
+                    w = w - alpha * (torch.ger(qf, qf @ w) if rax == 1
+                                     else torch.ger(w @ qf, qf))
+                    if Bf is not None:
+                        Bf[e] = Bf[e] - alpha * (qf @ Bf[e]) * qf
+                n2 = w.norm()
+                if not torch.isfinite(n2) or n2 == 0:
+                    raise ValueError(f"renorm-multi: {name}[{e}]")
+                scale = pre[e] / n2
+                Wf[e] = w * scale                # per-expert renorm-ON
+                if Bf is not None:
+                    Bf[e] = Bf[e] * scale
+            sd[name] = Wf.to(W.dtype)
+            if Bf is not None:
+                sd[bn] = Bf.to(sd[bn].dtype)
+            return sd[name]
+        w = sd[name]                             # 2D: v9 multi-row semantics
+        pre = w.float().norm()                   # with THIS resolver's side
+        wf = w.float()
+        side = self.sides[name]
+        for q in qrows:
+            qf = q.float()
+            wf = wf - alpha * (torch.ger(qf, qf @ wf) if side == "pre"
+                               else torch.ger(wf @ qf, qf))
+        w2 = wf.to(w.dtype)
+        den = w2.float().norm()
+        if not torch.isfinite(den) or den == 0:
+            raise ValueError(f"renorm-multi: {name}")
+        sd[name] = w2 * (pre / den).to(w.dtype)
+        return sd[name]
+
+    def side(self, name):
+        return self.sides[name]
+
+    def apply_edit(self, sd, name, q, alpha):
+        if name in self.axes:                    # fused (E, x, y) expert stack
+            rax = self.axes[name][1]
+            W = sd[name]
+            Wf = W.float()
+            pre = Wf.norm(dim=(1, 2), keepdim=True)
+            qf = q.float()
+            bn = getattr(self, "biases", {}).get(name)
+            Bf = sd[bn].float().clone() if bn else None
+            for e in range(W.shape[0]):
+                w = Wf[e]
+                w2 = w - alpha * (torch.ger(qf, qf @ w) if rax == 1
+                                  else torch.ger(w @ qf, qf))
+                n2 = w2.norm()
+                if not torch.isfinite(n2) or n2 == 0:
+                    raise ValueError(f"renorm: {name}[{e}]")
+                scale = pre[e] / n2
+                Wf[e] = w2 * scale               # per-expert renorm-ON
+                if Bf is not None:               # gpt-oss-style expert BIAS
+                    b = Bf[e]                    # (mx10: down_proj_bias). The
+                    Bf[e] = (b - alpha * (qf @ b) * qf) * scale
+                    # bias is always output/residual-space regardless of the
+                    # weight's storage axis, and must carry the renorm scale.
+            sd[name] = Wf.to(W.dtype)
+            if Bf is not None:
+                sd[bn] = Bf.to(sd[bn].dtype)
+            return sd[name]
+        return DenseResolver().apply_edit(sd, name, q, alpha, side=self.sides[name])
+
+
+def bake(lab, cands, resolver):
+    """cands: list of (block_idx, qdirs (d,) or (k,d), alpha). ONE resolver
+    call per WRITE: basis rows removed sequentially with a single renorm
+    (v9 bake semantics - per-row renorm distorts every k>1 candidate).
+    edits counts WRITES (v9 dry: 7 candidates x 2 writes = 14)."""
+    sd = lab.mdl.state_dict()
+    edits = 0
+    for b, qdirs, alpha in cands:
+        rows = qdirs.unsqueeze(0) if qdirs.dim() == 1 else qdirs
+        for name in resolver.layer_write_targets(lab.mdl, b):
+            resolver.apply_edit_multi(sd, name, rows, alpha)
+            edits += 1
+    lab.mdl.load_state_dict(sd, assign=True)
+    return edits
