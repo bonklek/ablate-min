@@ -73,3 +73,13 @@ artifact-guarded with explicit SKIP lines). Small-host policy: model jobs
   edits are silent no-ops; `shared_head` may be tied.
 - Vision/audio towers are input-boundary writers and never join the
   decoder union; a missing `lm_head` key does not imply tied embeddings.
+
+## Verifying artifacts too large to run (scalecheck)
+Rung 25: `scalecheck.py <repo>` certifies a checkpoint for the editor
+WITHOUT loading it - tier A replays the real signature table over
+virtual modules built from index keys; tier B censuses shard headers
+(widths vs config, ambiguous squares flagged, byte-range integrity,
+index<->header bidirectional). Sampled streamed algebra (tier C) runs
+on-box; the printed CERT-C-PLAN gives the stratified-sample size for a
+stated detection probability. Structure is verified exhaustively,
+numerics on a quantified sample - claims stated accordingly.
