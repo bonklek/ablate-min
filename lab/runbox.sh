@@ -134,4 +134,17 @@ if [ -d "$HOME/bench/hf/models--unsloth--gemma-3-270m-it" ]; then
       TRANSFORMERS_OFFLINE=1 $P gemma_probe.py >> ~/bench/boxlane.log 2>&1 )
   echo "GEM-EXIT $?" >> ~/bench/boxlane.log
 fi
+# rungs 13-17 (mx17-native families, all <=1.1 GB artifacts): staged-offline loop
+for spec in "AntonV--mamba2-130m-hf mamba2_probe" \
+            "ai21labs--Jamba-tiny-dev jamba_probe" \
+            "google--bert_uncased_L-6_H-128_A-2 bert_mlm_probe" \
+            "answerdotai--ModernBERT-base modernbert_probe" \
+            "tiiuae--Falcon-H1-0.5B-Instruct falconh1_probe"; do
+  set -- $spec
+  if [ -d "$HOME/bench/hf/models--$1" ]; then
+    ( cd ~/bench/v6lab && HF_HOME=$HOME/bench/hf HF_HUB_OFFLINE=1 \
+        TRANSFORMERS_OFFLINE=1 $P "$2.py" >> ~/bench/boxlane.log 2>&1 )
+    echo "$2-EXIT $?" >> ~/bench/boxlane.log
+  fi
+done
 echo "BOXLANE-EXIT $?" >> ~/bench/boxlane.log

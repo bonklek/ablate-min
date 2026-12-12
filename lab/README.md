@@ -43,6 +43,11 @@ bake delta on battery continuations)
 | 10 | fused hybrid | granite-4.0-tiny-preview | coded, big host |
 | 11 | recurrent (x060) | rwkv-6-world-1b6 | coded (remote-code load path; negative-pattern pin) |
 | 12 | dense w/ softcap + sliding window | gemma-3-270m-it (ungated mirror) | coded, measurement class |
+| 13 | pure Mamba-2 | mamba2-130m-hf | coded (root `backbone.layers`) |
+| 14 | hybrid MoE (Jamba) | Jamba-tiny-dev | coded (packed experts = bare-Parameter keys) |
+| 15 | encoder-only MLM | bert_uncased_L-6_H-128 | coded (same-position loss; family-internal deltas only) |
+| 16 | modern MLM | ModernBERT-base | coded (`attn.Wo`/`mlp.Wo` on our stack version) |
+| 17 | Falcon-H1 hybrid | Falcon-H1-0.5B-Instruct | coded (all branches enumerated; inactive-branch dilution documented) |
 
 `runbox.sh` is the serial big-host ladder (unit-test gated, every rung
 artifact-guarded with explicit SKIP lines). Small-host policy: model jobs
