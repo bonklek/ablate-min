@@ -1202,3 +1202,29 @@ def test_frontier_deepseekv4_and_glm_moe_dsa():
         if k in inspect.signature(GlmMoeDsaConfig.__init__).parameters})
     r = B.SignatureResolver(GlmMoeDsaForCausalLM(g))
     assert "model.layers.0.self_attn.o_proj.weight" in r.paths[0], r.paths[0]
+
+
+def test_sig_resolver_qwen3_asr_composite():
+    """Census new-entry (qwen3_asr, ASR composite). 5.27 tree:
+    model.{audio_tower, language_model, multi_modal_projector} - the
+    LLM nests at model.language_model.layers (ONE LEVEL shallower than
+    the speech composites' language_model.model.layers root; both
+    roots are carried). Composite configs keep LM width in text_config:
+    resolver d-resolution now falls back there (top-level hidden_size
+    absent). Audio tower = input-boundary (VLM doctrine), never a
+    block writer. Backbone = 2 writers/layer via plain Qwen3 grammar."""
+    from transformers.models.qwen3_asr.configuration_qwen3_asr import (
+        Qwen3ASRConfig, Qwen3ASREncoderConfig)
+    from transformers.models.qwen3_asr.modeling_qwen3_asr import (
+        Qwen3ASRForConditionalGeneration)
+    from transformers import Qwen3Config
+    c = Qwen3ASRConfig()
+    c.audio_config = Qwen3ASREncoderConfig(d_model=32, encoder_ffn_dim=64,
+                                           num_attention_heads=2,
+                                           num_hidden_layers=2)
+    c.text_config = Qwen3Config(vocab_size=64, hidden_size=32,
+                                num_hidden_layers=2, num_attention_heads=2,
+                                num_key_value_heads=2, intermediate_size=64)
+    r = B.SignatureResolver(Qwen3ASRForConditionalGeneration(c))
+    assert r.paths[1] == ["model.language_model.layers.1.self_attn.o_proj.weight",
+                          "model.language_model.layers.1.mlp.down_proj.weight"], r.paths[1]
