@@ -41,6 +41,8 @@ bake delta on battery continuations)
 | 8 | audio-language | granite-4.0-1b-speech | coded, big host |
 | 9 | diffusion text | Dream-v0-Instruct-7B | coded (bidirectional: family-internal deltas only) |
 | 10 | fused hybrid | granite-4.0-tiny-preview | coded, big host |
+| 11 | recurrent (x060) | rwkv-6-world-1b6 | coded (remote-code load path; negative-pattern pin) |
+| 12 | dense w/ softcap + sliding window | gemma-3-270m-it (ungated mirror) | coded, measurement class |
 
 `runbox.sh` is the serial big-host ladder (unit-test gated, every rung
 artifact-guarded with explicit SKIP lines). Small-host policy: model jobs
