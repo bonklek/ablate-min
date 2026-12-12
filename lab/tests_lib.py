@@ -1272,3 +1272,18 @@ def test_qwen3_moe_and_qwen3_5_moe_zero_code():
     assert r.paths[0][0] == "model.layers.0.linear_attn.out_proj.weight", r.paths[0]
     assert any("experts.down_proj" in x for x in r.paths[0])
     assert any("o_proj" in x for x in r.paths[1])          # full-attn layer
+
+
+def test_sig_resolver_phi3_packed_qkv():
+    """Phi-3/4 attention stores PACKED qkv_proj + o_proj; the quad and
+    q_proj patterns cannot fire, so the resolver silently resolved only
+    the MLP leg (V4-style half-resolve). Grounded on the live Phi3 toy:
+    attn kids are exactly {qkv_proj, o_proj}; packed input -> o_proj is
+    the single attention writer (NeoX doctrine, new names)."""
+    from transformers import Phi3Config, Phi3ForCausalLM
+    c = Phi3Config(vocab_size=64, hidden_size=32, num_hidden_layers=2,
+                   num_attention_heads=2, num_key_value_heads=1,
+                   intermediate_size=64, pad_token_id=0, eos_token_id=0)
+    r = B.SignatureResolver(Phi3ForCausalLM(c))
+    assert set(r.paths[1]) == {"model.layers.1.mlp.down_proj.weight",
+                               "model.layers.1.self_attn.o_proj.weight"}, r.paths[1]

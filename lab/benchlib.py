@@ -510,6 +510,7 @@ class SignatureResolver:
                  # o_a_proj is the low-rank INPUT leg, o_b_proj writes the
                  # residual (MX19 outlier flag + live toy verified).
                  ({"o_a_proj", "o_b_proj"}, "o_b_proj"),
+    ({"qkv_proj", "o_proj"}, "o_proj"),  # packed-QKV writers (Phi-3/4): qkv_proj is INPUT
                  ({"w1", "w2", "w3"}, "w2")]   # Falcon-lineage MLP (Falcon-Mamba, Bamba?)
 
     @classmethod
