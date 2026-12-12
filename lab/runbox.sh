@@ -145,6 +145,7 @@ for spec in "AntonV--mamba2-130m-hf mamba2_probe" \
             "FreedomIntelligence--TinyDeepSeek-0.5B-base tinydeepseek_probe" \
             "openai-community--gpt2 gpt2_probe" \
             "facebook--opt-125m zoo_probe" \
+            "facebook--opt-350m transfer_profile_probe" \
             "facebook--wav2vec2-base wav2vec_probe"; do
   set -- $spec
   if [ -d "$HOME/bench/hf/models--$1" ]; then
