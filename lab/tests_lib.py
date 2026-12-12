@@ -9,6 +9,7 @@ import torch.nn as nn
 import sys
 sys.path.insert(0, ".")
 import benchlib as B
+from benchlib import SignatureResolver
 
 D, I, E = 32, 64, 5
 
@@ -1080,3 +1081,32 @@ def test_whisper_native_decoder_writers_triple():
     # encoder writers are deliberately NOT edited (separate experiment).
     assert not any(p.startswith("model.encoder.") for b in r.paths
                    for p in r.paths[b]), [r.paths[b][:3] for b in r.paths]
+
+
+def test_sig_resolver_gpt2_conv1d_kit():
+    """MX19 family #2 by downloads (gpt2, 35.9M). Its writers are Conv1D
+    modules stored [in,out] - transposed vs nn.Linear. The resolver must
+    (1) hit exactly attention c_proj + mlp c_proj per block, (2) mark the
+    conv1d axis-1 residual kind, and (3) ANNIHILATE: an alpha=1 post-side
+    edit must zero W'q for the targeted residual direction (the edit law's
+    whole point). First pin to check edit ALGEBRA, not just paths."""
+    from transformers import GPT2Config, GPT2LMHeadModel
+    import copy
+    cfg = GPT2Config(vocab_size=64, n_layer=2, n_head=2, n_embd=32, d_ff=64)
+    m = GPT2LMHeadModel(cfg)
+    r = SignatureResolver(m)
+    assert r.paths[0] == ["transformer.h.0.attn.c_proj.weight",
+                          "transformer.h.0.mlp.c_proj.weight"], r.paths[0]
+    assert r.axes[r.paths[0][0]][0] == "conv1d"
+    assert r.side(r.paths[0][0]) == "post"
+    sd = {k: v.detach().clone().float() for k, v in m.state_dict().items()
+          if k.endswith(".c_proj.weight")}
+    name = r.paths[0][0]
+    W = sd[name]
+    q = torch.zeros(1, W.shape[1]); q[0, 3] = 1.0     # residual-space unit
+    Wn = r.apply_edit_multi(copy.deepcopy(sd), name, q, 1.0)  # returns tensor
+    assert Wn.shape == W.shape and torch.isfinite(Wn).all()
+    # post-side law on [in,out] storage: W' = W - a*(Wq) q^T, so W'q -> (1-a)Wq
+    assert float((Wn @ q[0]).norm()) == pytest.approx(0.0, abs=1e-5), \
+        "conv1d annihilation identity failed (W'q must vanish at alpha=1)"
+    assert not torch.allclose(Wn, W), "edit was a no-op"

@@ -495,6 +495,9 @@ class SignatureResolver:
                  # attention both writers; enc orders mirror)
                  ({"fc1", "fc2"}, "fc2"),                  # Whisper FF: fc1/fc2 are DIRECT
                  # layer children (no mlp wrapper, 5.27)
+                 ({"c_attn", "c_proj"}, "c_proj"),         # GPT-2 attention (MX19 family #2
+                 # by downloads; writers are Conv1D - see keep-rule note)
+                 ({"c_fc", "c_proj"}, "c_proj"),           # GPT-2 MLP (Conv1D as well)
                  ({"w1", "w2", "w3"}, "w2")]   # Falcon-lineage MLP (Falcon-Mamba, Bamba?)
 
     @classmethod
@@ -572,8 +575,26 @@ class SignatureResolver:
             if include is not None:
                 hits = [h for h in hits if include(h)]
             keep = []
+            mods = getattr(self, "_mods", None)
+            if mods is None:
+                mods = self._mods = dict(model.named_modules())
             for p in hits:
                 t = npd[p]
+                # Conv1D writers (GPT-2): stored [in,out] TRANSPOSED vs
+                # nn.Linear, and the "pre" algebra contracts INPUT space =
+                # dim0 - which for Conv1D IS the in/residual side, so the
+                # edit law applies UNMODIFIED; only the residual-axis check
+                # moves to axis 1 (out width must equal d).
+                mp = p[:-7] if p.endswith(".weight") else p
+                mod = mods.get(mp)
+                conv1d = mod is not None and type(mod).__name__ == "Conv1D"
+                if conv1d:
+                    if t.shape[1] != self.d:
+                        raise ValueError(
+                            f"conv1d writer out-width != d {tuple(t.shape)} {p}")
+                    self.axes[p] = ("conv1d", 1)
+                    keep.append(p)
+                    continue
                 if t.dim() == 3:
                     # fused-expert stack. Jamba kept these under MoEResolver,
                     # but IBM granitemoehybrid (tonight) makes the fused
@@ -598,13 +619,18 @@ class SignatureResolver:
         return self.paths[b]
 
     def side(self, name):
-        return "pre"
+        # Conv1D writers (GPT-2) store [in,out]: the RESIDUAL axis is dim 1,
+        # so the q-contraction must run along dim 1 = the "post" branch.
+        # Everything else on this stack keeps the dim-0 ("pre") law.
+        return "post" if self.axes.get(name, (None,))[0] == "conv1d" else "pre"
 
     def apply_edit(self, sd, name, q, alpha):
-        return DenseResolver().apply_edit(sd, name, q, alpha, side="pre")
+        return DenseResolver().apply_edit(sd, name, q, alpha, side=self.side(name))
 
     def apply_edit_multi(self, sd, name, qrows, alpha):
-        return DenseResolver().apply_edit_multi(sd, name, qrows, alpha)
+        d = DenseResolver()
+        d.side = lambda n, _s=self: _s.side(n)
+        return d.apply_edit_multi(sd, name, qrows, alpha)
 
 
 class GenericMambaResolver:

@@ -13,14 +13,23 @@ PAT="$PAT|$EXTRA"
 fail=0
 report() { grep -nE "$PAT" "$1" | head -5 | sed "s|^|$1:|"; }
 if [ "${1:-}" = "--staged" ]; then
-  # the denylist + this script may name what they ban; everything else may not
-  if git diff --cached -- . ':(exclude)tools/scrub.sh' ':(exclude)tools/banned.txt' | grep -nE "$PAT" | sed 's|^|staged-diff:|' | head -20; then
-    [ "$(git diff --cached -- . ':(exclude)tools/scrub.sh' ':(exclude)tools/banned.txt' | grep -cE "$PAT" || true)" -gt 0 ] && fail=1
+  # the denylist + this script may name what they ban; everything else may not.
+  # SIGPIPE discipline (lap 2026-12-12): piping git diff through head -20 under
+  # pipefail makes the pipeline FAIL once >20 lines match - the old form then
+  # reported CLEAN with 21 offenders (false PASS, the dangerous direction).
+  # Count first (|| true absorbs SIGPIPE), report second, never gate on a
+  # head-truncated pipeline's status.
+  n=$(git diff --cached -- . ':(exclude)tools/scrub.sh' ':(exclude)tools/banned.txt' | grep -cE "$PAT" || true)
+  if [ "${n:-0}" -gt 0 ]; then
+    git diff --cached -- . ':(exclude)tools/scrub.sh' ':(exclude)tools/banned.txt' | grep -nE "$PAT" | sed 's|^|staged-diff:|' | head -20 || true
+    fail=1
   fi
 else
   for f in $(git ls-files | grep -vE '^tools/(scrub\.sh|banned\.txt)$') README.md AGENTS.md; do
     [ -f "$f" ] || continue
-    report "$f" >/dev/null && grep -qE "$PAT" "$f" && { report "$f"; fail=1; }
+    # same discipline on the full-tree path: gate on grep -q (reliable status),
+    # print the excerpt after
+    if grep -qE "$PAT" "$f"; then report "$f" || true; fail=1; fi
   done
 fi
 [ "$fail" -eq 0 ] && echo CLEAN && exit 0
