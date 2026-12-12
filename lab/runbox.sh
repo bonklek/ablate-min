@@ -122,4 +122,10 @@ else
       $P granite_probe.py >> ~/bench/boxlane.log 2>&1 )
   echo "GNT-EXIT $?" >> ~/bench/boxlane.log
 fi
+if [ -d "$HOME/bench/hf/models--RWKV--rwkv-6-world-1b6" ]; then
+  # rung-11 staged on this host (3.2 GB, remote code): offline run.
+  ( cd ~/bench/v6lab && HF_HOME=$HOME/bench/hf HF_HUB_OFFLINE=1 \
+      TRANSFORMERS_OFFLINE=1 $P rwkv_probe.py >> ~/bench/boxlane.log 2>&1 )
+  echo "RWKV-EXIT $?" >> ~/bench/boxlane.log
+fi
 echo "BOXLANE-EXIT $?" >> ~/bench/boxlane.log
