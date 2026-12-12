@@ -128,4 +128,10 @@ if [ -d "$HOME/bench/hf/models--RWKV--rwkv-6-world-1b6" ]; then
       TRANSFORMERS_OFFLINE=1 $P rwkv_probe.py >> ~/bench/boxlane.log 2>&1 )
   echo "RWKV-EXIT $?" >> ~/bench/boxlane.log
 fi
+if [ -d "$HOME/bench/hf/models--unsloth--gemma-3-270m-it" ]; then
+  # rung-12 staged (0.54 GB, ungated mirror): offline.
+  ( cd ~/bench/v6lab && HF_HOME=$HOME/bench/hf HF_HUB_OFFLINE=1 \
+      TRANSFORMERS_OFFLINE=1 $P gemma_probe.py >> ~/bench/boxlane.log 2>&1 )
+  echo "GEM-EXIT $?" >> ~/bench/boxlane.log
+fi
 echo "BOXLANE-EXIT $?" >> ~/bench/boxlane.log
