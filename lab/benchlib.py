@@ -506,6 +506,10 @@ class SignatureResolver:
                  # its FF is FLAT-renamed on 5.27 (no feed_output wrapper):
                  ({"intermediate_dense", "output_dense"},
                    "output_dense"),
+                 # DeepSeek-V4 attention (5.27 rename of MLA out path):
+                 # o_a_proj is the low-rank INPUT leg, o_b_proj writes the
+                 # residual (MX19 outlier flag + live toy verified).
+                 ({"o_a_proj", "o_b_proj"}, "o_b_proj"),
                  ({"w1", "w2", "w3"}, "w2")]   # Falcon-lineage MLP (Falcon-Mamba, Bamba?)
 
     @classmethod
