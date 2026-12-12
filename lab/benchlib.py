@@ -498,6 +498,10 @@ class SignatureResolver:
                  ({"c_attn", "c_proj"}, "c_proj"),         # GPT-2 attention (MX19 family #2
                  # by downloads; writers are Conv1D - see keep-rule note)
                  ({"c_fc", "c_proj"}, "c_proj"),           # GPT-2 MLP (Conv1D as well)
+                 ({"query_key_value", "dense"}, "dense"),  # NeoX/BLOOM attention: packed
+                 # QKV input (query_key_value) is NOT a writer; dense is (live-toy verified)
+                 ({"dense_h_to_4h", "dense_4h_to_h"},     # NeoX/BLOOM MLP pair; the 4h->h
+                   "dense_4h_to_h"),                       # leg is the residual writer
                  ({"w1", "w2", "w3"}, "w2")]   # Falcon-lineage MLP (Falcon-Mamba, Bamba?)
 
     @classmethod
@@ -545,8 +549,13 @@ class SignatureResolver:
                                   "model", None), "layers", None)),
                  ("model.transformer.blocks",               # LLaDA/ECCO (index: model.transformer.
                   getattr(getattr(model, "model", None), "transformer", None) and getattr(getattr(getattr(model, "model", None), "transformer", None), "blocks", None)),
-                 ("transformer.h",                          # GPT-2 native grammar (c_proj writers)
-                  getattr(getattr(model, "transformer", None), "h", None)),
+                 ("transformer.h",                          # GPT-2 native grammar (c_proj
+                  getattr(getattr(model, "transformer", None), "h", None)),   # writers) AND
+                                                             # BLOOM (dense writers; same
+                                                             # path string, verified live)
+                 ("gpt_neox.layers",                        # GPT-NeoX / Pythia (5.27 root
+                  getattr(getattr(model, "gpt_neox", None), "layers", None)), # attr renamed
+                                                             # from legacy "transformer.h"
                  ("rwkv.blocks",                            # RWKV-6 remote code (mx16 verified:
                   getattr(getattr(model, "rwkv", None), "blocks", None)),
                  ("backbone.layers",                        # pure Mamba-2 (5.27 module tree:

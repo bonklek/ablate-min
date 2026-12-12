@@ -1110,3 +1110,41 @@ def test_sig_resolver_gpt2_conv1d_kit():
     assert float((Wn @ q[0]).norm()) == pytest.approx(0.0, abs=1e-5), \
         "conv1d annihilation identity failed (W'q must vanish at alpha=1)"
     assert not torch.allclose(Wn, W), "edit was a no-op"
+
+
+def test_zoo_families_zero_to_minimal_code():
+    """Census lap (MX19 zoo sweep, live-toy verified on 5.27):
+    OPT + BART resolve with ZERO new code (Whisper's {q,k,v,out_proj}
+    and {fc1,fc2} patterns + the model.decoder.layers root cover them -
+    the additive-table design paying rent). NeoX/BLOOM share ONE grammar:
+    packed query_key_value input never a writer; attention dense +
+    MLP dense_4h_to_h are; NeoX root renamed gpt_neox.layers on this
+    stack, BLOOM keeps transformer.h (same path string as GPT-2)."""
+    from transformers import (OPTConfig, OPTForCausalLM, BartConfig,
+        BartForConditionalGeneration, GPTNeoXConfig, GPTNeoXForCausalLM,
+        BloomConfig, BloomForCausalLM)
+    opt = OPTForCausalLM(OPTConfig(vocab_size=64, hidden_size=32, ffn_dim=64,
+        num_hidden_layers=2, num_attention_heads=2, max_position_embeddings=64,
+        pad_token_id=1))
+    r = B.SignatureResolver(opt)
+    assert set(r.paths[0]) == {"model.decoder.layers.0.fc2.weight",
+                               "model.decoder.layers.0.self_attn.out_proj.weight"}
+    bart = BartForConditionalGeneration(BartConfig(
+        vocab_size=64, d_model=32, encoder_layers=2, decoder_layers=2,
+        encoder_attention_heads=2, decoder_attention_heads=2,
+        encoder_ffn_dim=64, decoder_ffn_dim=64, max_position_embeddings=64,
+        decoder_start_token_id=1, pad_token_id=1))
+    r = B.SignatureResolver(bart)
+    assert len(r.paths[0]) == 3 and all("decoder.layers" in p for p in r.paths[0]), \
+        r.paths[0]                                   # self+cross+ff = 3
+    neo = GPTNeoXForCausalLM(GPTNeoXConfig(vocab_size=64, hidden_size=32,
+        num_hidden_layers=2, num_attention_heads=2, intermediate_size=64,
+        use_parallel_residual=True, rotary_pct=0.25, hidden_dropout=0.0))
+    r = B.SignatureResolver(neo)
+    assert set(r.paths[0]) == {"gpt_neox.layers.0.attention.dense.weight",
+                               "gpt_neox.layers.0.mlp.dense_4h_to_h.weight"}, r.paths[0]
+    bl = BloomForCausalLM(BloomConfig(vocab_size=64, hidden_size=32, n_layer=2,
+        n_head=2, intermediate_size=64, hidden_dropout=0.0))
+    r = B.SignatureResolver(bl)
+    assert set(r.paths[0]) == {"transformer.h.0.self_attention.dense.weight",
+                               "transformer.h.0.mlp.dense_4h_to_h.weight"}, r.paths[0]
