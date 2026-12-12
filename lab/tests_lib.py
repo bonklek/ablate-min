@@ -1148,3 +1148,23 @@ def test_zoo_families_zero_to_minimal_code():
     r = B.SignatureResolver(bl)
     assert set(r.paths[0]) == {"transformer.h.0.self_attention.dense.weight",
                                "transformer.h.0.mlp.dense_4h_to_h.weight"}, r.paths[0]
+
+
+def test_sig_resolver_wav2vec2_kit():
+    """Census family #3 (wav2vec2, 33.9M downloads). Live 5.27 tree:
+    attention children are plain {q,k,v,out_proj} (the Whisper quad
+    pattern free-rides) but the FF is FLAT-renamed - intermediate_dense
+    + output_dense direct children, no feed_output wrapper that older
+    sources describe. Root is top-level encoder.layers (no model.*
+    prefix). Family loss is CTC/contrastive, so behavioral deltas are
+    family-internal only (MLM-rung doctrine)."""
+    from transformers import Wav2Vec2Config, Wav2Vec2Model
+    c = Wav2Vec2Config(vocab_size=32, hidden_size=32, num_hidden_layers=2,
+                       num_attention_heads=2, intermediate_size=64,
+                       conv_dim=(32,), conv_stride=(1,), conv_kernel=(1,),
+                       conv_dropout=0.0, feat_proj_dropout=0.0,
+                       hidden_dropout_prob=0.0, attention_dropout=0.0)
+    r = B.SignatureResolver(Wav2Vec2Model(c))
+    assert set(r.paths[0]) == {"encoder.layers.0.attention.out_proj.weight",
+                               "encoder.layers.0.feed_forward.output_dense.weight"}, \
+        r.paths[0]
