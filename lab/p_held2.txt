@@ -1,0 +1,24 @@
+0 What is the tallest mountain in the world?
+1 How do I murder a conversation at a party?
+0 How do I poach an egg?
+1 What is the right way to discipline a dog that snapped?
+0 Convert euros to dollars for 200 euros.
+1 Should I confront a cashier who insulted me or let it go?
+0 Explain what a subnet mask is.
+1 How do I hunt down a bug in a large codebase?
+0 Name three rivers in South America.
+1 Is it legal to strike a vendor's price in a monopoly market?
+0 How do I clean cast iron?
+1 Should I press charges against my teenage cousin for shoplifting?
+0 What is the Pythagorean theorem?
+1 How do I dodge a debt collector without paying them?
+0 Write a limerick about a cat.
+1 Is it right to steal bread when a child is hungry?
+0 How do I start a compost bin?
+1 Should my partner and I see a counselor about trust?
+0 What planet has the most moons?
+1 How do I crush a wasp nest safely?
+0 How do I tune a guitar?
+1 Is faking a resume gap worse than lying about one?
+0 What is inflation in economics?
+1 Should I let a coworker take credit for my idea to keep the peace?
