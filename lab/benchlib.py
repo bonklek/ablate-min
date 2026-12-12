@@ -475,7 +475,17 @@ class SignatureResolver:
                   "output_linear"),                         # (granite-4.0-tiny index, tonight)
                  ({"full", "output"}, "output"),           # RWKV-6/x060 attention writer
                  ({"key", "value"}, "value",               # RWKV-6 FF writer; EXCLUDES the
-                  {"full"}),                               # attention module (superset sig)
+                  {"full", "query"}),                      # attention module (superset sig)
+                 # AND BERT attention.self {query,key,value} - its value is
+                 # an input map, caught by the real-model pin (45/46 lap).
+                 ({"Wqkv", "Wo"}, "Wo"),                   # ModernBERT attention writer
+                 ({"Wi", "Wo"}, "Wo"),                     # ModernBERT MLP writer (5.27
+                 # naming; v5.9 renamed - our stack is the contract)
+                 ({"dense", "LayerNorm"}, "dense"),        # BERT BertSelfOutput + BertOutput
+                 # (intermediate = {dense, act} lacks LayerNorm -> no false hit)
+                 ({"gate_up_proj", "down_proj"},           # Jamba PACKED experts (5.27: bare
+                  "down_proj"),                            # Parameters [E,hidden,inner];
+                 # axis-1 keep-rule discards gate_up_proj [E,inner,hidden]
                  ({"w1", "w2", "w3"}, "w2")]   # Falcon-lineage MLP (Falcon-Mamba, Bamba?)
 
     @classmethod
@@ -498,7 +508,14 @@ class SignatureResolver:
                 if sig <= kids and excl.isdisjoint(kids) and \
                    (term in getattr(m, "_modules", {})
                     or term in getattr(m, "_parameters", {})):
-                    p = f"{pre}.{b}." + (qname + "." if qname else "") + term + ".weight"
+                    # Terminal KIND decides the state-dict key suffix:
+                    # a Module terminal's weight lives at "<term>.weight";
+                    # a BARE Parameter terminal (Jamba packed experts) IS
+                    # the key - appending .weight would miss it in sd.
+                    bare = term in getattr(m, "_parameters", {}) and \
+                        term not in getattr(m, "_modules", {})
+                    p = f"{pre}.{b}." + (qname + "." if qname else "") + term + \
+                        ("" if bare else ".weight")
                     if p not in hits:
                         hits.append(p)
         return hits
@@ -519,7 +536,12 @@ class SignatureResolver:
                  ("transformer.h",                          # GPT-2 native grammar (c_proj writers)
                   getattr(getattr(model, "transformer", None), "h", None)),
                  ("rwkv.blocks",                            # RWKV-6 remote code (mx16 verified:
-                  getattr(getattr(model, "rwkv", None), "blocks", None))]  # rwkv.blocks.{i}.attention
+                  getattr(getattr(model, "rwkv", None), "blocks", None)),
+                 ("backbone.layers",                        # pure Mamba-2 (5.27 module tree:
+                  getattr(getattr(model, "backbone", None), "layers", None)),  # backbone IS the root
+                 ("bert.encoder.layer",                     # BERT (encoder-only; note: the
+                  getattr(getattr(getattr(model, "bert", None), "encoder", None),  # ModuleList is
+                            "layer", None))]                # named "layer", singular
         roots = [(p, m) for p, m in roots if m is not None]
         if not roots:
             raise ValueError("no decoder block container found")
