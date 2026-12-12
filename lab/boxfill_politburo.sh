@@ -14,7 +14,8 @@ PLAN=[("AntonV/mamba2-130m-hf",0.6),("ai21labs/Jamba-tiny-dev",0.7),
       ("openai-community/gpt2",0.2),
       ("facebook/opt-125m",0.3),("EleutherAI/pythia-160m",0.4),
       ("bigscience/bloom-560m",0.7),
-      ("facebook/wav2vec2-base",0.4)]
+      ("facebook/wav2vec2-base",0.4),
+      ("Qwen/Qwen3-ASR-1.7B",4.7)]
 for r,est in PLAN:
     free=shutil.disk_usage('/').free/1e9
     if free < est+25:

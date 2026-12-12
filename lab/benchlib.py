@@ -545,7 +545,10 @@ class SignatureResolver:
         return hits
 
     def __init__(self, model, include=None):
-        self.d = model.config.hidden_size
+        # Composite configs (ASR/VLM classes) keep the LM width in
+        # text_config; top-level hidden_size is absent on those models.
+        cfg = model.config
+        self.d = getattr(cfg, "hidden_size", None) or cfg.text_config.hidden_size
         roots = [("model.layers", getattr(getattr(model, "model", None), "layers", None)),
                  ("backbone.layers", getattr(getattr(model, "backbone", None), "layers", None)),
                  ("model.language_model.layers",
