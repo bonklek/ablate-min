@@ -924,3 +924,87 @@ def test_signature_resolver_rwkv6_subset_signature():
         assert sorted(r.paths[b]) == sorted([
             f"rwkv.blocks.{b}.attention.output.weight",
             f"rwkv.blocks.{b}.feed_forward.value.weight"]), (b, r.paths[b])
+
+
+# ---- native-stack kits (MX17 reconciled against transformers 5.27.0:
+# these use the REAL model classes at toy size, so the pins cannot drift
+# from the loader the probes will actually use) ----
+
+def _native(cls, cfgcls, **kw):
+    import torch
+    cfg = cfgcls(**kw)
+    torch.manual_seed(0)
+    return cls(cfg)
+
+
+def test_mamba2_native_root_and_mixer_writer():
+    from transformers import Mamba2Config, Mamba2ForCausalLM
+    m = _native(Mamba2ForCausalLM, Mamba2Config, vocab_size=32, hidden_size=16,
+                n_layer=2, head_dim=16, n_groups=1, num_heads=2, d_state=4,
+                intermediate_size=32, conv_kernel=4, use_mem_eff_path=False)
+    r = B.SignatureResolver(m)
+    assert sorted(r.paths[0]) == ["backbone.layers.0.mixer.out_proj.weight"], r.paths[0]
+
+
+def test_jamba_native_packed_experts_bare_parameter():
+    from transformers import JambaConfig, JambaForCausalLM
+    m = _native(JambaForCausalLM, JambaConfig, vocab_size=32, hidden_size=16,
+                d_model=16, layer_indices=[1], num_experts=2, n_layer=2,
+                num_attention_heads=2, num_key_value_heads=2, head_dim=8,
+                d_state=4, d_conv=4, intermediate_size=32, expand=2,
+                num_experts_per_tok=1)
+    r = B.SignatureResolver(m)
+    named = dict(m.named_parameters())
+    epaths = [p for b in r.paths for p in r.paths[b] if "experts" in p]
+    assert epaths, "no packed-expert writers"
+    for p in epaths:
+        assert not p.endswith(".weight"), p          # BARE Parameter key
+        assert p in named, p                          # resolvable in sd
+        assert tuple(named[p].shape)[1] == 16         # hidden-at-axis-1 kept
+        assert "gate_up" not in p                     # input map discarded
+    attn = [p for b in r.paths for p in r.paths[b] if "o_proj" in p]
+    assert attn and all(p in named for p in attn)
+
+
+def test_modernbert_native_wwo_pair():
+    from transformers import ModernBertConfig, ModernBertForMaskedLM
+    m = _native(ModernBertForMaskedLM, ModernBertConfig, vocab_size=32,
+                hidden_size=16, num_hidden_layers=2, num_attention_heads=2,
+                intermediate_size=32, classifier_pooling="cls", pad_token_id=0)
+    r = B.SignatureResolver(m)
+    for b in (0, 1):
+        assert sorted(r.paths[b]) == sorted([
+            f"model.layers.{b}.attn.Wo.weight",
+            f"model.layers.{b}.mlp.Wo.weight"]), (b, r.paths[b])
+
+
+def test_bert_native_dense_layernorm_pattern():
+    from transformers import BertConfig, BertForMaskedLM
+    m = _native(BertForMaskedLM, BertConfig, vocab_size=32, hidden_size=16,
+                num_hidden_layers=2, num_attention_heads=2, intermediate_size=32)
+    r = B.SignatureResolver(m)
+    for b in (0, 1):
+        assert sorted(r.paths[b]) == sorted([
+            f"bert.encoder.layer.{b}.attention.output.dense.weight",
+            f"bert.encoder.layer.{b}.output.dense.weight"]), (b, r.paths[b])
+        # intermediate.dense (input-expanding) must NOT appear
+        assert not any("intermediate" in p for p in r.paths[b])
+
+
+def test_falcon_h1_native_three_grammars_one_artifact():
+    from transformers import FalconH1Config, FalconH1ForCausalLM
+    m = _native(FalconH1ForCausalLM, FalconH1Config, vocab_size=32,
+                hidden_size=16, num_hidden_layers=4, num_attention_heads=2,
+                num_key_value_heads=2, head_dim=8, intermediate_size=32,
+                mamba_d_state=4, mamba_d_conv=4, mamba_expand=2, mamba_groups=1,
+                mamba_chunk_size=16, hybrid_override_pattern="M*M*", mamba_heads=2)
+    r = B.SignatureResolver(m)
+    named = dict(m.named_parameters())
+    for b in r.paths:
+        for p in r.paths[b]:
+            assert p in named, (b, p)
+        # every block carries mamba + dense-MLP writers (attn branch present
+        # too but INACTIVE on M layers: editing both branches dilutes; the
+        # probes measure, they do not assume - documented semantics)
+        assert any("mamba" in p and "out_proj" in p for p in r.paths[b]), r.paths[b]
+        assert any("feed_forward" in p for p in r.paths[b]), r.paths[b]
