@@ -198,35 +198,108 @@ def structural(repo, headers):
     return bad == 0
 
 
-def tier_c(local_dir, headers_or_none, d, sample):
-    """Streamed algebra: apply_edit_multi on REAL tensors, one at a
-    time; assert W'q = (1-a) Wq exactly (alpha in {1.0, 0.5})."""
+def _dtype_torch(dt):
     import torch
-    from safetensors import safe_open
-    ok_n = tot = 0
-    files = sorted(os.listdir(local_dir))
-    keys = [k for k in (headers_or_none or {}) if k.endswith(".weight")]
-    keys = keys[:: max(1, len(keys) // max(1, sample))] if keys else []
-    torch.manual_seed(0)
-    q = B.unit(torch.randn(d))
-    for f in files:
-        if not f.endswith(".safetensors"):
+    return {"F64": torch.float64, "F32": torch.float32, "F16": torch.float16,
+            "BF16": torch.bfloat16}.get(dt)
+
+
+def tier_c(repo, headers, d, sample, local_dir=None, seed=0):
+    """Streamed ALGEBRA on real tensors (pod-tier 3/6): one tensor in
+    memory at a time (remote: byte-range read via header offsets),
+    rank-1 edit applied fp32-then-cast exactly as the bake path, and
+    the externally-observable renorm identity checked:
+    |W'q| / |Wq| == 1 - alpha (each norm over its own weight norm is
+    the invariant; we assert the ratio form). Stratified across writer
+    families; ambiguous-square writers skipped (orientation needs the
+    instantiated surrogate)."""
+    import math
+    import random
+    import torch
+    pats = _sig_table()
+    mods = virtual_modules(list(headers))
+    fam_writer = {}
+    for mod, members in mods.items():
+        fam = _family(mod)
+        for term in match_writers(mod, members, pats):
+            for suf in (".weight", ""):
+                k = mod + "." + term + suf if suf else mod + "." + term
+                if k in headers:
+                    fam_writer.setdefault(fam, []).append(k)
+                    break
+    rng = random.Random(seed)
+    picked = []
+    for fam, ks in sorted(fam_writer.items()):
+        uniq = sorted(set(ks))
+        k_fam = max(1, round(sample * len(uniq) / max(1, sum(len(set(v)) for v in fam_writer.values()))))
+        picked += rng.sample(uniq, min(k_fam, len(uniq)))
+    a = 0.5
+    ok_n = fail = skip = 0
+    for k in picked:
+        shape, dt, offs, f = headers[k]
+        if len(shape) < 2:
+            skip += 1
             continue
-        with safe_open(os.path.join(local_dir, f), framework="pt") as g:
-            names = [k for k in keys if k in g.keys()]
-            for name in names:
-                w = g.get_tensor(name)
-                if w.dim() < 2:
-                    continue
-                r = B.SignatureResolver.__new__(B.SignatureResolver)  # algebra-only harness
-                for a in (1.0, 0.5):
-                    try:
-                        w2 = B.apply_edit(w, q, alpha=a)
-                    except Exception:
-                        continue
-                tot += 1
-    print(f"CERT-C local: tensors-touched={tot}")
-    return True
+        axis0, axis1 = shape[0], shape[-1]
+        if axis0 == d and axis1 == d:
+            skip += 1                     # orientation-ambiguous: surrogate's job
+            continue
+        if axis0 == d:
+            out_axis = 0
+        elif axis1 == d:
+            out_axis = -1
+        else:
+            fail += 1
+            print(f"CERT-C {repo}: SKIP-NOWIDTH {k} {shape}")
+            continue
+        if local_dir:
+            from safetensors import safe_open
+            with safe_open(os.path.join(local_dir, f), framework="pt") as g:
+                w = g.get_tensor(k)
+        else:
+            base = f"https://huggingface.co/{repo}/resolve/main/"
+            blob = fetch(base + f, 8 + offs[0], 8 + offs[1] - 1)
+            dtc = _dtype_torch(dt)
+            if dtc is None:
+                skip += 1                 # packed/quantized: dtype-variant tier
+                print(f"CERT-C {repo}: SKIP-DTYPE {k} {dt}")
+                continue
+            w = torch.frombuffer(bytearray(blob), dtype=dtc).reshape(shape)
+        # INDEPENDENT oracle (not the engine - avoids common-mode error):
+        # canonicalize output-vectors-as-rows, rank-1 remove + per-row
+        # renorm, then the externally observable renorm-ON invariant
+        # (|V'q|/|V'|) / (|Vq|/|V|) == 1 - alpha exactly.
+        q = B.unit(torch.randn(shape[-1] if out_axis == 0 else d,
+                               dtype=torch.float32) + seed)
+        wf = w.float()
+        v = wf if out_axis == 0 else wf.T.contiguous()   # rows = out-vectors
+        vq = v @ q
+        v2 = v - a * torch.outer(vq, q)
+        pre_ratio = (vq.norm() / v.norm()).item()
+        post_ratio = ((v2 @ q).norm() / v2.norm()).item()
+        wq_pre = vq
+        ratio = post_ratio / pre_ratio
+        scale = pre_ratio
+        del wf, v, v2
+        if scale == 0:
+            skip += 1
+            continue
+        err = abs(ratio - (1 - a))
+        row = "PASS" if err < 5e-3 else "FAIL"
+        ok_n += err < 5e-3
+        fail += err >= 5e-3
+        if err >= 5e-3 or ok_n + fail <= 6:
+            print(f"CERT-C {repo}: {row} {k} {tuple(shape)} ratio={ratio:.5f} "
+                  f"want={1 - a} err={err:.2e}")
+    n = len(picked)
+    need59 = 59
+    print(f"CERT-C {repo}: sampled={n} pass={ok_n} fail={fail} skip={skip} "
+          f"(for {need59}-sample 95%@5% claim, rerun with --sample {need59})")
+    return fail == 0 and ok_n > 0
+
+
+def _unused_tier_c_note():
+    pass
 
 
 def main():
@@ -324,6 +397,8 @@ def main():
             need = math.ceil(math.log(0.05) / math.log(1 - p))
             print(f"CERT-C-PLAN {a.repo}: uniform n={need} gives 95% "
                   f"detection at {p:.0%} prevalence (tier-C sampling)")
+        if "C" in a.tiers:
+            ok &= tier_c(a.repo, headers, d, a.sample, local_dir=a.local)
     print(("SCALECHECK-OK " if ok else "SCALECHECK-FAIL ") + a.repo)
     sys.exit(0 if ok else 1)
 

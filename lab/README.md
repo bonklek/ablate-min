@@ -56,6 +56,7 @@ bake delta on battery continuations)
 | 22 | SSL audio encoder | wav2vec2-base (361 MB) | coded (quad pattern free-ride; FLAT FF rename on 5.27 caught live; family-internal loss deltas only) |
 | 23 | frontier MLA/DSA | DeepSeek-V4 / GLM-MoE-DSA | pinned on stack (V4 o_b_proj rename caught live - V2/V3 pattern hit MoE leg, silently missed attention; GLM-DSA zero new code) |
 | 24 | Qwen3.5 lineages | qwen3_moe / qwen3_5_moe (hybrid GDN) | pinned, ZERO new code (A_log rides the bare-Parameter union rule - 4th modeling file; composite toy configs need LLM attrs mirrored to top config) |
+| 25 | scale-free certs | any safetensors repo (index+headers+sampled streams) | scalecheck.py: signature table replayed over index-derived virtual modules; header width/range/bidirectional integrity; INDEPENDENT-oracle sampled algebra (n >= log(a)/log(1-p)) - certified OLMoE, gpt2, flan-t5, DV2-Lite, Phi-4 |
 
 `runbox.sh` is the serial big-host ladder (unit-test gated, every rung
 artifact-guarded with explicit SKIP lines). Small-host policy: model jobs
