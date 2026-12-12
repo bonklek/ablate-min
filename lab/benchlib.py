@@ -486,6 +486,15 @@ class SignatureResolver:
                  ({"gate_up_proj", "down_proj"},           # Jamba PACKED experts (5.27: bare
                   "down_proj"),                            # Parameters [E,hidden,inner];
                  # axis-1 keep-rule discards gate_up_proj [E,inner,hidden]
+                 ({"kv_a_proj_with_mqa", "kv_b_proj",      # MLA attention (MX18 caught a REAL
+                   "o_proj"}, "o_proj"),                   # miss: DeepSeek self_attn has NO
+                 # k_proj/v_proj, so the dense quad silently hit nothing;
+                 # q_lora variants (q_a/q_b) are supersets -> still match)
+                 ({"q_proj", "k_proj", "v_proj",           # Whisper attention (5.27 tree:
+                   "out_proj"}, "out_proj"),               # decoder self_attn AND cross-
+                 # attention both writers; enc orders mirror)
+                 ({"fc1", "fc2"}, "fc2"),                  # Whisper FF: fc1/fc2 are DIRECT
+                 # layer children (no mlp wrapper, 5.27)
                  ({"w1", "w2", "w3"}, "w2")]   # Falcon-lineage MLP (Falcon-Mamba, Bamba?)
 
     @classmethod
@@ -541,7 +550,16 @@ class SignatureResolver:
                   getattr(getattr(model, "backbone", None), "layers", None)),  # backbone IS the root
                  ("bert.encoder.layer",                     # BERT (encoder-only; note: the
                   getattr(getattr(getattr(model, "bert", None), "encoder", None),  # ModuleList is
-                            "layer", None))]                # named "layer", singular
+                            "layer", None)),                # named "layer", singular
+                 ("model.decoder.layers",                   # Whisper / T5-style decoders.
+                  getattr(getattr(getattr(model, "model", None), "decoder", None),  # DESIGN DECISION
+                            "layers", None))]               # (whisper lap): ONE root wins
+                                                            # (longest prefix); whisper edits
+                                                            # target the DECODER path - the
+                                                            # audio-conditional loss surfaces
+                                                            # decoder edits (MX18 forward
+                                                            # trace); encoder-side edits are a
+                                                            # separate experiment by design.
         roots = [(p, m) for p, m in roots if m is not None]
         if not roots:
             raise ValueError("no decoder block container found")

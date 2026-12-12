@@ -33,6 +33,7 @@ bake delta on battery continuations)
 | 1 | dense | Qwen2.5-0.5B-Instruct | green on hardware |
 | 2 | MoE | OLMoE-1B-7B-Instruct | green on hardware |
 | 3 | MLA | DeepSeek-V2-Lite-Chat | coded, big host |
+| 3b | MLA (small) | TinyDeepSeek-0.5B-base | coded (MLA pattern fixed a real silent miss) |
 | 4 | VLM | Qwen2.5-VL-3B-Instruct | coded, big host |
 | 5 | SSM | Zamba2-1.2B-Instruct-v2 | green (bake >> hook) |
 | 6 | hybrid SSM+attn | Nemotron-H-8B-Base | coded, big host |
@@ -49,6 +50,7 @@ bake delta on battery continuations)
 | 16 | modern MLM | ModernBERT-base | coded (`attn.Wo`/`mlp.Wo` on our stack version) |
 | 17 | Falcon-H1 hybrid | Falcon-H1-0.5B-Instruct | coded (all branches enumerated; inactive-branch dilution documented) |
 | 18 | Gated DeltaNet + MoE | Qwen3-Next-80B-A3B-Instruct | pinned on stack, zero new resolver code (artifact 160 GB: big host only) |
+| 19 | audio-conditional (seq2seq) | whisper-tiny.en | coded (decoder-path edits; cross-attn writer reported separately) |
 
 `runbox.sh` is the serial big-host ladder (unit-test gated, every rung
 artifact-guarded with explicit SKIP lines). Small-host policy: model jobs

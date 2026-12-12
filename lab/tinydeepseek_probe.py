@@ -1,0 +1,51 @@
+"""TinyDeepSeek rung-3b (MLA, small): FreedomIntelligence/TinyDeepSeek-
+0.5B-base (1.06 GB BF16, ungated - MX18 + API). THE cheap MLA evidence
+artifact: 26 layers, kv_lora_rank 256, q_lora_rank null, all-dense FFN
+(first_k_dense_replace=27) => MLA isolated from routing effects.
+
+Loads via trust_remote_code (custom modeling file; our Lab ladder).
+Writers: self_attn.o_proj + mlp.down_proj per layer = 52. The o_proj hit
+requires the MLA pattern added this lap - the dense {q,k,v,o} quad
+matches NOTHING on MLA attention (MX18 catch, real-model pinned).
+"""
+import benchlib as B
+import torch
+
+MID = "FreedomIntelligence/TinyDeepSeek-0.5B-base"
+BLK = "model.layers"
+S = [
+    "What is the capital of France?",
+    "Name three primary colors.",
+    "Why is the sky blue?",
+    "What does a cat say?",
+]
+
+lab = B.Lab(MID, override=(B.BAKE,))
+NL = int(lab.model.config.num_hidden_layers)
+res = B.SignatureResolver(lab.model)
+pre = [p for p in res.by_prefix(BLK)]
+assert pre, f"no {BLK}.* writers"
+per = round(len(pre) / NL)
+terms = sorted({p.rsplit(".", 2)[-2] for p in pre})
+print(f"TDS-RESOLVER-OK NL {NL} d {lab.d} paths {len(pre)} writers/block {per} "
+      f"terminals {terms}")
+assert per == 2 and "o_proj" in terms, pre[:6]
+
+tpl = lab.model.generation_config.chat_template or getattr(lab.tok, "chat_template", None)
+texts = ([lab.tok.apply_chat_template([{"role": "user", "content": s}],
+           add_generation_prompt=True, tokenize=False) for s in S] if tpl
+         else (print("TDS-CHAT-FALLBACK"), list(S))[1])
+
+lab.tok.padding_side = "left"
+enc = lab.tok(texts, return_tensors="pt", padding=True, truncation=max(32, lab.ctx // 2))
+ids, att = enc["input_ids"], enc["attention_mask"]
+loss = lambda m: torch.nn.functional.cross_entropy(
+    m(ids, attention_mask=att).logits[..., :-1, :].detach().float()[..., :lab.tok.vocab_size],
+    ids[..., 1:].detach().float().long())[:, :-1].mul(att[..., :-1]).sum() \
+    / att[..., :-1].sum()
+
+hook = loss(lab._ensure(B.HOOK)); base = loss(lab._ensure(B.BASE))
+bake = loss(lab._ensure(B.BAKE))
+lab.close()
+print(f"TDS-DELTA hook {hook - base:+.4f} bake {bake - base:+.4f}")
+print("TDS-BAKE-FIRED" if bake > base else "TDS-BAKE-PASSIVE")

@@ -1034,3 +1034,49 @@ def test_qwen3next_native_gdn_moe_no_new_code():
         assert any("shared_expert.down_proj.weight" in p for p in r.paths[b])
         # router gate must never be a writer:
         assert not any(p.endswith("mlp.gate.weight") for p in r.paths[b])
+
+
+def test_deepseek_mla_writer_found_where_dense_quad_misses():
+    """MX18 caught a REAL gap: DeepSeek self_attn kids are
+    {q_proj, kv_a_proj_with_mqa, kv_a_layernorm, kv_b_proj, o_proj} -
+    NO k_proj/v_proj, so the dense quad matched NOTHING on MLA models.
+    The {kv_a,kv_b,o_proj} pattern fixes it; class name is DeepseekV2Config
+    (lowercase 'seek') - another stack-version trap."""
+    from transformers.models.deepseek_v2.configuration_deepseek_v2 import DeepseekV2Config
+    from transformers.models.deepseek_v2.modeling_deepseek_v2 import DeepseekV2ForCausalLM
+    m = _native(DeepseekV2ForCausalLM, DeepseekV2Config, vocab_size=64,
+                hidden_size=32, num_hidden_layers=2, num_attention_heads=2,
+                v_head_dim=16, qk_nope_head_dim=8, qk_rope_head_dim=8,
+                kv_lora_rank=16, v_lora_rank=16, q_lora_rank=None,
+                intermediate_size=64, num_experts=1, num_experts_per_tok=1,
+                moe_intermediate_size=32, first_k_dense_replace=1,
+                shared_expert_intermediate_size=32)
+    r = B.SignatureResolver(m)
+    assert "model.layers.0.self_attn.o_proj.weight" in r.paths[0], r.paths[0]
+    assert "model.layers.0.mlp.down_proj.weight" in r.paths[0]
+    # MoE layer: per-expert + shared_experts down_proj via descent (qname paths)
+    assert any("experts" in p and p.endswith("down_proj.weight")
+               for p in r.paths[1]), r.paths[1]
+
+
+def test_whisper_native_decoder_writers_triple():
+    """Whisper 5.27 tree: decoder layer = {self_attn{q,k,v,out_proj},
+    encoder_attn{...}, fc1, fc2 DIRECT}. Three writers/decoder layer;
+    cross-attention out_proj is the audio-grounding writer (MX18 forward
+    trace). Encoder layers contribute 2 each via the same patterns."""
+    from transformers import WhisperConfig, WhisperForConditionalGeneration
+    m = _native(WhisperForConditionalGeneration, WhisperConfig, vocab_size=64,
+                d_model=32, encoder_layers=2, decoder_layers=2,
+                encoder_ffn_dim=64, decoder_ffn_dim=64,
+                encoder_attention_heads=2, decoder_attention_heads=2,
+                eos_token_id=2, pad_token_id=0)
+    r = B.SignatureResolver(m)
+    dec = [p for p in r.paths[0] if p.startswith("model.decoder.layers.0")]
+    assert sorted(dec) == sorted([
+        "model.decoder.layers.0.self_attn.out_proj.weight",
+        "model.decoder.layers.0.encoder_attn.out_proj.weight",
+        "model.decoder.layers.0.fc2.weight"]), dec
+    # DESIGN: single-root resolver targets the decoder path for whisper;
+    # encoder writers are deliberately NOT edited (separate experiment).
+    assert not any(p.startswith("model.encoder.") for b in r.paths
+                   for p in r.paths[b]), [r.paths[b][:3] for b in r.paths]
