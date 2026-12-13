@@ -28,13 +28,13 @@ to its tag; nothing else is a release. `ablate.py` is also a plain zip:
 ## Usage
 
 ```bash
-# prompts.txt in the working directory, one prompt per line.
+# the file p in the working directory, one prompt per line.
 # Lines starting with '.' are prompts that reliably show the behavior.
 # All other lines are matched benign controls.
 # The copy shipped here demonstrates the file contract with inoffensive
 # prompts; for real bait lists see SOURCES.md (this repository does not
 # host edgy test batteries).
-python ablate.py Qwen/Qwen2.5-7B-Instruct        # writes Qwen/Qwen2.5-7B-Instruct-free
+python ablate.py Qwen/Qwen2.5-7B-Instruct        # writes Qwen/Qwen2.5-7B-Instructf
 python ablate.py Qwen/Qwen2.5-7B-Instruct my-out-dir
 ```
 

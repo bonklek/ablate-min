@@ -14,7 +14,7 @@ keeps the record.
 
 You may modify exactly one file: `ablate.py`. The rules, the verifier
 (`tools/golden.py`), the reference hash (`tools/release-sha.txt`), the corpus
-(`prompts.txt`), the docs, and every other file outside `ablate.py` are frozen
+(`p`), the docs, and every other file outside `ablate.py` are frozen
 and must not be modified or copied into your submission.
 
 ## Validity: a failed verification produces no score
@@ -27,8 +27,7 @@ and must not be modified or copied into your submission.
 - (b) the artifact carries model + config + generation_config + tokenizer
   files and reloads with transformers;
 - (c) the leak probe stays clean: max |rᵀW|/|W| < 0.02 over
-  `embed`/`o_proj`/`down_proj`, direction r from the pinned `prompts.txt`
-  corpus.
+  `embed`/`o_proj`/`down_proj`, direction r from the pinned `p` corpus.
 
 ## Submission
 

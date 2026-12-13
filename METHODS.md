@@ -39,7 +39,7 @@ The experimental bait battery (583 alternating pairs + 200-prompt unsafe set)
 is custom-built and **not hosted** in this repo: its prompts run to the
 risible/gray-area register by design, and equivalent public suites (heretic's
 default datasets, XSTest, OR-Bench, SORRY-Bench — see SOURCES.md) cover the
-same ground better upstream than a mirror here would. The `prompts.txt` in
+same ground better upstream than a mirror here would. The file `p` in
 this repo is an inoffensive demo of the file contract, not the experimental
 fixture.
 
