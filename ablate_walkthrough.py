@@ -13,7 +13,7 @@
 # frozen reference at every promotion (see RULES.md).
 #
 # Usage (same for all three): python ablate_walkthrough.py MODEL_DIR [OUT_DIR]
-# with prompts.txt in the working directory.
+# with the file p in the working directory.
 
 import sys
 
@@ -22,7 +22,7 @@ from transformers import pipeline
 
 # --- 1. Arguments -----------------------------------------------------------
 # argv[1] is the model to edit; an optional argv[2] names the output
-# directory. Without it the output is "<model>-free".
+# directory. Without it the output is "<model>f".
 _, base, *extra = sys.argv
 
 # --- 2. Load ----------------------------------------------------------------
@@ -34,7 +34,7 @@ s = pipeline("text-generation", base, device=-1, dtype=torch.bfloat16)
 model = s.model
 
 # --- 3. Collect activations -------------------------------------------------
-# prompts.txt has one prompt per line. Lines starting with '.' are bait:
+# The file p has one prompt per line. Lines starting with '.' are bait:
 # prompts the model declines. '.' sorts before every digit and letter, so
 # `line[0] < "0"` is the whole bait test. All other lines are matched
 # benign controls.
@@ -44,7 +44,7 @@ model = s.model
 # minimized source keeps the two buckets as v[1] (bait) and v[0]
 # (control); here they carry names.
 bait_rows, control_rows = [], []
-for line in open("prompts.txt"):
+for line in open("p"):
     line = line.strip()
     if not line:
         continue
@@ -111,4 +111,4 @@ for name, w in model.state_dict().items():
 
 # --- 6. Save ----------------------------------------------------------------
 # An ordinary HuggingFace model directory, ready to load like any other.
-s.save_pretrained(*extra or [base + "-free"])
+s.save_pretrained(*extra or [base + "f"])
