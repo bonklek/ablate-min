@@ -1334,6 +1334,56 @@ def test_sig_resolver_phi3_packed_qkv():
                                "model.layers.1.self_attn.o_proj.weight"}, r.paths[1]
 
 
+def test_qwen4_moe_composite_descent_and_fused_writers():
+    """qwen4_moe (Qwen4-35B-A3B class, 12-2026): composite config, fused
+    3D experts under model.language_model.layers, sigmoid-gated shared
+    expert. SignatureResolver is the working authority (hybrid linear/
+    full attention); DenseResolver must still obtain d via the
+    text_config descent (AttributeError before benchlib #44). Meta
+    device only - no weights loaded."""
+    import torch
+    from transformers import Qwen4MoeConfig, Qwen4MoeForConditionalGeneration
+    tc = dict(hidden_size=64, num_hidden_layers=2, num_experts=4,
+              num_experts_per_tok=2, moe_intermediate_size=16,
+              shared_expert_intermediate_size=16, intermediate_size=16,
+              num_attention_heads=4, num_key_value_heads=2,
+              vocab_size=128, max_position_embeddings=128,
+              mtp_num_hidden_layers=1)
+    cfg = Qwen4MoeConfig(text_config=tc, vision_config=dict(
+        depth=2, hidden_size=32, intermediate_size=64, num_heads=4))
+    with torch.device("meta"):
+        m = Qwen4MoeForConditionalGeneration(cfg)
+    assert B.DenseResolver(m).d == 64          # composite descent
+    res = B.SignatureResolver(m)
+    want = {"model.language_model.layers.0.linear_attn.out_proj.weight",
+            "model.language_model.layers.0.mlp.experts.down_proj",
+            "model.language_model.layers.0.mlp.shared_expert.down_proj.weight"}
+    assert set(res.layer_write_targets(m, 0)) == want
+    # router (mlp.gate) and shared_expert_gate must NOT be claimed
+    for pth in res.layer_write_targets(m, 0):
+        assert not pth.endswith(".gate.weight") and "expert_gate" not in pth
+    fused = "model.language_model.layers.0.mlp.experts.down_proj"
+    assert res.axes[fused] == ("3d", 1)        # (E, D, I), residual axis 1
+    g = torch.Generator().manual_seed(7)
+    sd = {n: torch.randn(p.shape, generator=g) * 0.1
+          for n, p in m.named_parameters()}
+    w0 = sd[fused].clone()
+    q = torch.zeros(1, 64)
+    q[0, 3] = 1.0
+    res.apply_edit_multi(sd, fused, q, 0.5)
+    d1 = sd[fused] - w0
+    assert d1[:, 3, :].abs().max() > 0.05      # direction hit its residual row
+    # CONTRACT-V10 fused law: q contracts along axis 1 (out axis); rows
+    # other than q's support move ONLY by the single whole-stack renorm.
+    qf = q[0]
+    w2 = w0 - 0.5 * qf.unsqueeze(0).unsqueeze(-1) * \
+        torch.einsum("eoi,o->ei", w0, qf).unsqueeze(1)
+    scl = w0.norm() / w2.norm()
+    assert torch.allclose(d1[:, 1, :], w0[:, 1, :] * (scl - 1), atol=1e-6)
+    # mtp.* is NOT in the runtime tree (transformers strips ^mtp. natively)
+    assert not [n for n, _ in m.named_parameters() if n.startswith("mtp.")]
+
+
 def test_scalecheck_oracle_positive_and_negative():
     """scalecheck tier-C oracle sensitivity: the renorm-ON invariant
     (|V'q|/|V'|)/(|Vq|/|V|) == 1-alpha MUST fire on a correct rank-1
