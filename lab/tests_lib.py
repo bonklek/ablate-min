@@ -1112,6 +1112,26 @@ def test_sig_resolver_gpt2_conv1d_kit():
     assert not torch.allclose(Wn, W), "edit was a no-op"
 
 
+def test_gpt_oss_fused_experts_axis2_orientation():
+    """Live 5.27 gpt-oss toy: expert params are BARE 3-D tensors with the
+    bmm convention - gate_up (E,D,2I) down (E,I,D): hidden on AXIS 2.
+    The edit path had accepted both orientations since the Jamba/IBM
+    family; the resolver validator alone hardcoded axis 1 (drift bug
+    caught by the unsloth/gpt-oss-20b index replay). Resolver must now
+    resolve o_proj AND the fused expert stack on the gpt-oss toy."""
+    from transformers import GptOssConfig, GptOssForCausalLM
+    cfg = GptOssConfig(num_hidden_layers=2, vocab_size=64, hidden_size=64,
+        num_attention_heads=8, head_dim=32, intermediate_size=128,
+        num_local_experts=4, layer_types=["sliding_attention"] * 2,
+        sliding_window=8, first_k_dense_replace=2)
+    m = GptOssForCausalLM(cfg)
+    r = B.SignatureResolver(m)
+    assert "model.layers.1.self_attn.o_proj.weight" in r.paths[1]
+    assert "model.layers.1.mlp.experts.down_proj" in r.paths[1], r.paths[1]
+    assert r.axes["model.layers.1.mlp.experts.down_proj"] == ("3d", 2)
+
+
+
 def test_internlm2_lowercase_attention_writer():
     """Child sweep B (empirical zoo fleet): internlm2_5 remote code names the
     attention writer lowercase wo{wqkv}; uppercase Wqkv/Wo (InternLM-1/Jamba
