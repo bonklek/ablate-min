@@ -47,9 +47,11 @@ sd0 = dict(sd)
 targets = [res.paths[3][0], res.paths[3][1], res.paths[3][2]]   # all three writers, one block
 n = 0
 for nm in targets:
-    w = sd0[nm].float()
-    q, _ = torch.linalg.qr((r.unsqueeze(0) @ w[:, :min(32, w.shape[1])]).T)
-    res.apply_edit_multi(sd, nm, q.T[:4], 0.5)
+    # single-direction edit along the ESTIMATED contrast (the pinned
+    # v9 semantics). An earlier rank-1 QR subspace trick produced Q of
+    # the slice length (32), not d, and died in apply_edit_multi on
+    # non-square writers - box lane 2026-12-12 (ED-PROBE-EXIT 1).
+    res.apply_edit_multi(sd, nm, B.unit(r).unsqueeze(0), 0.5)
     n += 1
 lab.mdl.load_state_dict(sd, assign=True)
 devs = []

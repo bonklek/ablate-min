@@ -14,7 +14,11 @@ os.environ.setdefault("HF_HUB_OFFLINE", "1")
 import benchlib as B
 
 lab = B.Lab("ibm-granite/granite-4.0-1b-speech")
-d = lab.mdl.config.hidden_size
+_cfg = lab.mdl.config
+# composite (speech/VL) configs do not hoist hidden_size to the top
+# config (GraniteSpeechConfig AttributeError, box 2026-12-12); mirror
+# the benchlib resolver's documented text_config fallback here.
+d = getattr(_cfg, "hidden_size", None) or _cfg.text_config.hidden_size
 res = B.SignatureResolver(lab.mdl)
 
 npaths = sorted({h.split(".layers.")[0] for paths in res.paths.values() for h in paths})
