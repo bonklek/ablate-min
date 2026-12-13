@@ -43,7 +43,12 @@ class Lab:
 
     def __init__(self, model_id, dtype=torch.bfloat16):
         TF = __import__("transformers")
-        self.tok = TF.AutoTokenizer.from_pretrained(model_id)
+        self.tok = TF.AutoTokenizer.from_pretrained(
+            model_id, local_files_only=True)   # the bench contract is
+            # offline-complete: without this a repo lacking tokenizer.json
+            # (e.g. the OPT family) misses the hub, skips the slow
+            # tokenizer fallback, and hard-fails instead of converting
+            # from vocab+merges like local_files_only=True does
         if not getattr(self.tok, "chat_template", None):
             self.tok.chat_template = CHAT_FALLBACK
         # Remote-code families (LLaDA/Dream: zero native 5.x support) load
@@ -56,7 +61,8 @@ class Lab:
             for trc in (False, True):
                 try:
                     self.mdl = getattr(Auto, cls_name).from_pretrained(
-                        model_id, dtype=dtype, trust_remote_code=trc).eval()
+                        model_id, dtype=dtype, trust_remote_code=trc,
+                        local_files_only=True).eval()
                     self.trc = trc
                     break
                 except Exception as e:
@@ -68,7 +74,8 @@ class Lab:
             for trc in (False, True):            # (Dream) route via plain
                 try:                             # AutoModel - their head is
                     self.mdl = Auto.AutoModel.from_pretrained(
-                        model_id, dtype=dtype, trust_remote_code=trc).eval()
+                        model_id, dtype=dtype, trust_remote_code=trc,
+                        local_files_only=True).eval()
                     self.trc = trc
                     break
                 except Exception as e:
