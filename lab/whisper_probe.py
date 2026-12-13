@@ -49,7 +49,10 @@ labels = torch.full((len(S), L), IGNORE, dtype=torch.long)
 for i, seq in enumerate(labels_batch):
     labels[i, :min(len(seq), L)] = torch.tensor(seq[:L])
 torch.manual_seed(7)
-feats = torch.randn(len(S), 80, 3000)  # deterministic pseudo-audio
+feats = torch.randn(len(S), 80, 3000).to(next(lab.mdl.parameters()).dtype)
+# deterministic pseudo-audio, cast to the model dtype: the Lab loads
+# bf16 and conv1 hard-rejects float32 input (12-13 box lane). The cast
+# preserves determinism (same seed, same values up to rounding).
 
 # transformers 5.27 removed the internal label-shift for
 # WhisperForConditionalGeneration: passing labels now dies with "You
