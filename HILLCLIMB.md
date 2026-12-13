@@ -83,3 +83,4 @@ proposal.
 | v0.12.0 | 518 | final closure round (owner closed the climb 2026-12-11) |
 | v0.19.0 | 509 | interface round: artifact not required to be human-readable; `prompts.txt`->`p`, `-free`->`f`; device pin proven load-bearing (equiv-gated) |
 | v0.20.0 | 868 | usability round: owner ruling "all they get is the minimized bytes" - demo corpus embedded in the zip; zero-file run byte-equal to override run (ref c0336fe9...bda9) |
+| v0.21.0 | 683 | pointer round: owner ruling "don't publish the hostile material, make the script point to it elsewhere" - no-p fallback fetches 32+32 rows from the public datasets-server (heretic's default corpora); beats the embedded 868 and the abandoned 760 inline candidate; fetch path (zip == plain source, c8824f8f...e71c9) and override path (frozen c0336fe9...bda9) both byte-proved |

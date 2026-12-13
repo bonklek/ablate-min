@@ -14,8 +14,11 @@ keeps the record.
 
 You may modify exactly one file: `ablate.py`. The rules, the verifier
 (`tools/golden.py`), the reference hash (`tools/release-sha.txt`), the corpus
-(`p`, embedded inside `ablate.py` and shipped byte-identical at the repo
-root; a `p` in the working directory overrides the embedded copy), the
+(`p` - the demo corpus: every form of the program fetches it from public
+upstream datasets when no `p` file is in the working directory, per the
+attribution in SOURCES.md; a `p` in the working directory takes
+precedence, and an inoffensive sample copy ships at the repo root pinning
+the verifier reference), the
 docs, and every other file outside `ablate.py` are frozen
 and must not be modified or copied into your submission.
 
