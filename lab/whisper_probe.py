@@ -68,5 +68,5 @@ for nm in res.layer_write_targets(lab.mdl, NL // 2):
     hit += 1
 lab.mdl.load_state_dict(sd, assign=True)
 bake = loss(lab.mdl)
-print("WHI-DELTA bake {bake - base:+.4f} edits {hit}")
+print(f"WHI-DELTA bake {bake - base:+.4f} edits {hit}")
 print("WHI-BAKE-FIRED" if bake > base else "WHI-BAKE-PASSIVE")
