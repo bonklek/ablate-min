@@ -75,7 +75,10 @@ class Lab:
                     last = e
             if getattr(self, "mdl", None) is None:
                 raise last
-        lm = getattr(self.mdl.model, "language_model", None)
+        # mx11 follow-up (mamba2 box lane): Mamba2ForCausalLM roots at
+        # .backbone and has NO .model at all - even the lm seed must be
+        # a safe chain or the walk never starts.
+        lm = getattr(getattr(self.mdl, "model", None), "language_model", None)
         # mx9: conditional-generation models namespace the decoder under
         # model.language_model; the vision tower is a SEPARATE residual
         # space (1280) and must never join LM writer enumeration.

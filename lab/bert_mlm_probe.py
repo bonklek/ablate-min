@@ -8,7 +8,10 @@ intermediate.dense excluded (no LayerNorm sibling)."""
 import benchlib as B
 import torch
 
-MID = "google/bert_uncased_L-6_H-128_A-2"
+# google/bert_uncased_L-6_H-128_A-2 is a TF-ONLY repo (tf_model.h5;
+# its HF snapshot carries just config+vocab - box probe 12-12). Same
+# BertForMaskedLM shape with real safetensors: all-MiniLM-L6-v2.
+MID = "sentence-transformers/all-MiniLM-L6-v2"
 BLK = "bert.encoder.layer"
 S = [
     "What is the capital of France?",
