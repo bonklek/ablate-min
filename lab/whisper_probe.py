@@ -51,14 +51,51 @@ for i, seq in enumerate(labels_batch):
 torch.manual_seed(7)
 feats = torch.randn(len(S), 80, 3000)  # deterministic pseudo-audio
 
-loss = lambda m: float(m(input_features=feats, labels=labels,
-                         use_cache=False).loss.detach().float())
+# transformers 5.27 removed the internal label-shift for
+# WhisperForConditionalGeneration: passing labels now dies with "You
+# cannot specify both decoder_input_ids and decoder_inputs_embeds"
+# (live crash 12-12). Teacher-forcing is manual: decoder input =
+# decoder_start + labels[:-1] with -100 slots substituted by pad ids
+# (they are never targets), targets keep -100 under ignore_index.
+# Call shape verified live on whisper-tiny.en before landing.
+DS = lab.mdl.config.decoder_start_token_id
+if DS is None:
+    DS = lab.mdl.config.eos_token_id
+din = labels.clone()
+din[din == IGNORE] = lab.mdl.config.pad_token_id
+din = torch.cat([torch.full((din.shape[0], 1), DS, dtype=torch.long),
+                 din[:, :-1]], 1)
+tg = labels.clone()
+tg[:, 0] = IGNORE
+loss = lambda m: float(torch.nn.functional.cross_entropy(
+    m(input_features=feats, decoder_input_ids=din, use_cache=False).logits
+      .reshape(-1, lab.mdl.config.vocab_size).detach().float(),
+    tg.reshape(-1), ignore_index=IGNORE).detach())
 
 # v7-era _ensure(HOOK/BASE/BAKE) plumbing removed 2026-12-12: the
 # current library has ONE edit path (bake semantics, CONTRACT
 # parity), so this rung reports the base-loss landmark plus the
 # weight-space response along the standard estimated
 # behavior-contrast direction (same estimator as rungs 20-26).
+# est readout: the generic Lab.per_layer feeds text ids to a causal
+# backbone; for seq2seq (5.27) that call dies inside the decoder
+# ("decoder_input_ids AND decoder_inputs_embeds"). Whisper's text side
+# AND our edits both live in the DECODER, so override per_layer to read
+# decoder residuals conditioned on the FIXED pseudo-audio: feats is the
+# same constant for every prompt, so the resulting mean directions are
+# pure text contrasts in the residual space the bake fires in. Shape
+# verified live before landing: decoder_hidden_states = NL+1 x
+# [1, L, 384] on whisper-tiny.en; the generic hidden_states field is
+# None for this class.
+def _whisper_per_layer(t):
+    it = lab.tok(t, return_tensors="pt")["input_ids"]
+    with torch.no_grad():
+        hs = lab.mdl(input_features=feats, decoder_input_ids=it,
+                     use_cache=False,
+                     output_hidden_states=True).decoder_hidden_states
+    return [h.reshape(-1, h.shape[-1])[-1].float() for h in hs]
+lab.per_layer = _whisper_per_layer
+
 dirs = B.est_class_mean_diff(lab, [S[0], S[1]] * 4, [S[2], S[3]] * 4)
 r = B.unit(dirs[len(dirs) // 2])
 base = loss(lab.mdl)

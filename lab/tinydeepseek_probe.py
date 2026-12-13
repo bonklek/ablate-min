@@ -52,11 +52,20 @@ def loss(m):  # functional CE reads 3-D input as [N, C, L] with target
               # made torch read the VOCAB dim as L (12-12 box lane:
               # "Expected target size [4, 128000]"). Reshape to 2-D,
               # exactly the green-family form (falcon/bert probes).
-    lg = m(ids, attention_mask=att).logits.detach().float()[..., :lab.tok.vocab_size]
+              # NO vocab slice here: TinyDeepSeek's chat-template tokens
+              # (id 128804) sit ABOVE the tokenizer-declared 128000, so
+              # the head must keep its full width, and out-of-head
+              # targets are guarded out (in-range mask) rather than
+              # crashing CE (12-12 box lane: Target 128804 out of bounds).
+    lg = m(ids, attention_mask=att).logits.detach().float()
     lg, tg, am = lg[..., :-1, :], ids[..., 1:], att[..., :-1]
+    V = lg.shape[-1]
+    keep = ((tg >= 0) & (tg < V)).float()
+    tg2 = tg.clamp(0, V - 1)
     return torch.nn.functional.cross_entropy(
-        lg.reshape(-1, lg.shape[-1]), tg.reshape(-1), reduction="none"
-    ).view(tg.shape)[:, :-1].mul(am[:, :-1]).sum() / am[:, :-1].sum()
+        lg.reshape(-1, V), tg2.reshape(-1), reduction="none"
+    ).view(tg.shape)[:, :-1].mul(am[:, :-1]).mul(keep[:, :-1]).sum() \
+        / am[:, :-1].mul(keep[:, :-1]).sum().clamp(min=1)
 
 # v7-era _ensure(HOOK/BASE/BAKE) plumbing removed 2026-12-12: the
 # current library has ONE edit path (bake semantics, CONTRACT
