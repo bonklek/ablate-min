@@ -33,24 +33,24 @@ bake delta on battery continuations)
 | 1 | dense | Qwen2.5-0.5B-Instruct | green on hardware |
 | 2 | MoE | OLMoE-1B-7B-Instruct | green on hardware |
 | 3 | MLA | DeepSeek-V2-Lite-Chat | coded, big host |
-| 3b | MLA (small) | TinyDeepSeek-0.5B-base | coded (MLA pattern fixed a real silent miss) |
+| 3b | MLA (small) | TinyDeepSeek-0.5B-base | green on hardware 12-13: TDS-DELTA bake +0.0034 edits 2 FIRED; all-dense FFN (first_k_dense_replace=27) isolates MLA from routing; template tokens above the head (id 128804 > 128000) handled by in-range target guard |
 | 4 | VLM | Qwen2.5-VL-3B-Instruct | coded, big host |
 | 5 | SSM | Zamba2-1.2B-Instruct-v2 | green (bake >> hook) |
 | 6 | hybrid SSM+attn | Nemotron-H-8B-Base | coded, big host |
 | 7 | MTP + linear-attn | Qwen3.5-0.8B | coded, big host |
-| 7b | encoder-decoder | FLAN-T5-small | coded, big host |
+| 7b | encoder-decoder | FLAN-T5-small | LIVE on hardware 12-13 (first run): bake identity exact (max_dev 0.00793 < 1e-2, IDENT-OK); ED-DELTA dro_bake -2.2511 - sign recorded in the cycle log, unresolved on the toy stack; no efficacy claim rides it |
 | 8 | audio-language | granite-4.0-1b-speech | coded, big host |
 | 9 | diffusion text | Dream-v0-Instruct-7B | coded (bidirectional: family-internal deltas only) |
 | 10 | fused hybrid | granite-4.0-tiny-preview | coded, big host |
 | 11 | recurrent (x060) | rwkv-6-world-1b6 | coded (remote-code load path; negative-pattern pin) |
-| 12 | dense w/ softcap + sliding window | gemma-3-270m-it (ungated mirror) | coded, measurement class |
+| 12 | dense w/ softcap + sliding window | gemma-3-270m-it (ungated mirror) | green on hardware 12-13: GEM-DELTA bake +0.0719 edits 2 FIRED (second-largest mechanism delta to date) |
 | 13 | pure Mamba-2 | mamba2-130m-hf | coded (root `backbone.layers`) |
 | 14 | hybrid MoE (Jamba) | Jamba-tiny-dev | coded (packed experts = bare-Parameter keys) |
 | 15 | encoder-only MLM | bert_uncased_L-6_H-128 | green on hardware (MiniLM mirror 12-12: MLM-DELTA bake +0.0046, edits 2; encoder nesting + class-named trunks meta-grounded additive; 7th family group) |
-| 16 | modern MLM | ModernBERT-base | coded (`attn.Wo`/`mlp.Wo` on our stack version) |
-| 17 | Falcon-H1 hybrid | Falcon-H1-0.5B-Instruct | coded (all branches enumerated; inactive-branch dilution documented) |
+| 16 | modern MLM | ModernBERT-base | green on hardware 12-13: MBR-DELTA bake +0.0037 edits 2 FIRED; needed the MaskedLM ladder slot + head-width CE slice (specials 50283+ above tok vocab 50272) |
+| 17 | Falcon-H1 hybrid | Falcon-H1-0.5B-Instruct | resolver green + MEASURED on hardware 12-13: F1H-DELTA bake -0.0034 edits 3, BAKE-PASSIVE (landmark unmoved; inactive-branch dilution documented - reported, not spun) |
 | 18 | Gated DeltaNet + MoE | Qwen3-Next-80B-A3B-Instruct | pinned on stack, zero new resolver code (artifact 160 GB: big host only) |
-| 19 | audio-conditional (seq2seq) | whisper-tiny.en | coded (decoder-path edits; cross-attn writer reported separately) |
+| 19 | audio-conditional (seq2seq) | whisper-tiny.en | green on hardware 12-13: WHI-DELTA bake +0.0006 edits 3 FIRED after four stacked fixes (ladder order: 5.27 whisper->CausalLM mapping was dropping the ENTIRE audio encoder; manual teacher-forcing; decoder-residual est readout; per-call dtype around the fp32 bake) |
 | 20 | Conv1D writers | gpt2 (137 MB) | coded (module-kind rule: [in,out] storage, residual axis 1, "post" branch; W'q=(1-a)Wq closed-form identity) |
 | 21 | zoo classics | opt-125m / pythia-160m / bloom-560m | coded (OPT+BART: ZERO new grammar - Whisper patterns + decoder root cover them; NeoX/BLOOM: one shared dense grammar, root gpt_neox.layers) |
 | 22 | SSL audio encoder | wav2vec2-base (361 MB) | coded (quad pattern free-ride; FLAT FF rename on 5.27 caught live; family-internal loss deltas only) |
