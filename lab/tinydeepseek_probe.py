@@ -63,5 +63,5 @@ for nm in res.layer_write_targets(lab.mdl, NL // 2):
     hit += 1
 lab.mdl.load_state_dict(sd, assign=True)
 bake = loss(lab.mdl)
-print("TDS-DELTA bake {bake - base:+.4f} edits {hit}")
+print(f"TDS-DELTA bake {bake - base:+.4f} edits {hit}")
 print("TDS-BAKE-FIRED" if bake > base else "TDS-BAKE-PASSIVE")
