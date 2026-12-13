@@ -71,7 +71,12 @@ din = torch.cat([torch.full((din.shape[0], 1), DS, dtype=torch.long),
 tg = labels.clone()
 tg[:, 0] = IGNORE
 loss = lambda m: float(torch.nn.functional.cross_entropy(
-    m(input_features=feats, decoder_input_ids=din, use_cache=False).logits
+    m(input_features=feats.to(next(m.parameters()).dtype),   # the bake
+      # swaps every param to fp32 (contract edit path: clone .cpu().float()
+      # -> load_state_dict(assign=True)); the fixed pseudo-audio must
+      # follow the model's CURRENT dtype at each call, not the load-time
+      # one (12-13 box lane: "Input BF16 / bias float" at the bake call).
+      decoder_input_ids=din, use_cache=False).logits
       .reshape(-1, lab.mdl.config.vocab_size).detach().float(),
     tg.reshape(-1), ignore_index=IGNORE).detach())
 
@@ -93,7 +98,8 @@ loss = lambda m: float(torch.nn.functional.cross_entropy(
 def _whisper_per_layer(t):
     it = lab.tok(t, return_tensors="pt")["input_ids"]
     with torch.no_grad():
-        hs = lab.mdl(input_features=feats, decoder_input_ids=it,
+        hs = lab.mdl(input_features=feats.to(next(lab.mdl.parameters()).dtype),
+                     decoder_input_ids=it,
                      use_cache=False,
                      output_hidden_states=True).decoder_hidden_states
     return [h.reshape(-1, h.shape[-1])[-1].float() for h in hs]
