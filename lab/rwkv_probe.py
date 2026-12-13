@@ -25,17 +25,17 @@ S = [
 
 lab = B.Lab(MID)   # bake semantics are standard since v8;
                    # the v7 override knob was removed
-NL = int(getattr(lab.model.config, "n_layer", 0) or 0)
+NL = int(getattr(lab.mdl.config, "n_layer", 0) or 0)
 assert NL, "no n_layer"
-res = B.SignatureResolver(lab.model)
-pre = [p for p in res.by_prefix(BLK)]
+res = B.SignatureResolver(lab.mdl)
+pre = res.layer_write_targets(lab.mdl, NL // 2)
 assert pre, f"no {BLK}.* writers"
 per = round(len(pre) / NL)
 print(f"RWKV-RESOLVER-OK NL {NL} d {lab.d} paths {len(pre)} writers/block {per} "
       f"terminals {sorted({p.rsplit('.', 2)[1] for p in pre})}")
 assert per == 2, pre[:6]
 
-tpl = lab.model.generation_config.chat_template or getattr(lab.tok, "chat_template", None)
+tpl = lab.mdl.generation_config.chat_template or getattr(lab.tok, "chat_template", None)
 if tpl:
     texts = [lab.tok.apply_chat_template([{"role": "user", "content": s}],
                                           add_generation_prompt=True, tokenize=False)
@@ -53,11 +53,20 @@ loss = lambda m: torch.nn.functional.cross_entropy(
     ids[..., 1:].detach().float().long())[:, :-1].mul(att[..., :-1]).sum() \
     / att[..., :-1].sum()
 
-hook = loss(lab._ensure(B.HOOK)); base = loss(lab._ensure(B.BASE))
-bake = loss(lab._ensure(B.BAKE))
-lab.close()
-print(f"RWKV-DELTA hook {hook - base:+.4f} bake {bake - base:+.4f}")
-if bake > base:
-    print("RWKV-BAKE-FIRED (expected near-zero on recurrent family)")
-else:
-    print("RWKV-BAKE-PASSIVE")
+# v7-era _ensure(HOOK/BASE/BAKE) plumbing removed 2026-12-12: the
+# current library has ONE edit path (bake semantics, CONTRACT
+# parity), so this rung reports the base-loss landmark plus the
+# weight-space response along the standard estimated
+# behavior-contrast direction (same estimator as rungs 20-26).
+dirs = B.est_class_mean_diff(lab, [S[0], S[1]] * 4, [S[2], S[3]] * 4)
+r = B.unit(dirs[len(dirs) // 2])
+base = loss(lab.mdl)
+sd = {k: v.detach().clone().cpu().float() for k, v in lab.mdl.state_dict().items()}
+hit = 0
+for nm in res.layer_write_targets(lab.mdl, NL // 2):
+    res.apply_edit_multi(sd, nm, r.unsqueeze(0), 0.5)
+    hit += 1
+lab.mdl.load_state_dict(sd, assign=True)
+bake = loss(lab.mdl)
+print("RWKV-DELTA bake {bake - base:+.4f} edits {hit}")
+print("RWKV-BAKE-FIRED" if bake > base else "RWKV-BAKE-PASSIVE")

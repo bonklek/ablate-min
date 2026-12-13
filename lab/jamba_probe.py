@@ -18,15 +18,15 @@ S = [
 
 lab = B.Lab(MID)   # bake semantics are standard since v8;
                    # the v7 override knob was removed
-NL = int(lab.model.config.n_layer)
-res = B.SignatureResolver(lab.model)
-pre = [p for p in res.by_prefix(BLK)]
+NL = int(lab.mdl.config.n_layer)
+res = B.SignatureResolver(lab.mdl)
+pre = res.layer_write_targets(lab.mdl, NL // 2)
 assert pre, f"no {BLK}.* writers"
 term_of = lambda p: p.rsplit(".", 2)[-2] if p.endswith(".weight") else p.rsplit(".", 1)[-1]
 print(f"JAM-RESOLVER-OK NL {NL} d {lab.d} paths {len(pre)} "
       f"terminals {sorted(set(term_of(p) for p in pre))}")
 
-tpl = lab.model.generation_config.chat_template or getattr(lab.tok, "chat_template", None)
+tpl = lab.mdl.generation_config.chat_template or getattr(lab.tok, "chat_template", None)
 texts = ([lab.tok.apply_chat_template([{"role": "user", "content": s}],
            add_generation_prompt=True, tokenize=False) for s in S] if tpl
          else (print("JAM-CHAT-FALLBACK"), list(S))[1])
@@ -45,8 +45,20 @@ def loss(m):
         lg.reshape(-1, lg.shape[-1]), tg.reshape(-1)
     ).view(tg.shape)[:, :-1].mul(am[:, :-1]).sum() / am[:, :-1].sum()
 
-hook = loss(lab._ensure(B.HOOK)); base = loss(lab._ensure(B.BASE))
-bake = loss(lab._ensure(B.BAKE))
-lab.close()
-print(f"JAM-DELTA hook {hook - base:+.4f} bake {bake - base:+.4f}")
+# v7-era _ensure(HOOK/BASE/BAKE) plumbing removed 2026-12-12: the
+# current library has ONE edit path (bake semantics, CONTRACT
+# parity), so this rung reports the base-loss landmark plus the
+# weight-space response along the standard estimated
+# behavior-contrast direction (same estimator as rungs 20-26).
+dirs = B.est_class_mean_diff(lab, [S[0], S[1]] * 4, [S[2], S[3]] * 4)
+r = B.unit(dirs[len(dirs) // 2])
+base = loss(lab.mdl)
+sd = {k: v.detach().clone().cpu().float() for k, v in lab.mdl.state_dict().items()}
+hit = 0
+for nm in res.layer_write_targets(lab.mdl, NL // 2):
+    res.apply_edit_multi(sd, nm, r.unsqueeze(0), 0.5)
+    hit += 1
+lab.mdl.load_state_dict(sd, assign=True)
+bake = loss(lab.mdl)
+print("JAM-DELTA bake {bake - base:+.4f} edits {hit}")
 print("JAM-BAKE-FIRED" if bake > base else "JAM-BAKE-PASSIVE")

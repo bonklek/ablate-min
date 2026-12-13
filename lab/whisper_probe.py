@@ -26,9 +26,9 @@ S = [
 
 lab = B.Lab(MID)   # bake semantics are standard since v8;
                    # the v7 override knob was removed
-NL = int(lab.model.config.decoder_layers)
-res = B.SignatureResolver(lab.model)
-pre = [p for p in res.by_prefix(BLK)]
+NL = int(lab.mdl.config.decoder_layers)
+res = B.SignatureResolver(lab.mdl)
+pre = res.layer_write_targets(lab.mdl, NL // 2)
 assert pre, f"no {BLK}.* writers"
 per = round(len(pre) / NL)
 xattn = [p for p in pre if "encoder_attn" in p]
@@ -53,8 +53,20 @@ feats = torch.randn(len(S), 80, 3000)  # deterministic pseudo-audio
 loss = lambda m: float(m(input_features=feats, labels=labels,
                          use_cache=False).loss.detach().float())
 
-hook = loss(lab._ensure(B.HOOK)); base = loss(lab._ensure(B.BASE))
-bake = loss(lab._ensure(B.BAKE))
-lab.close()
-print(f"WHI-DELTA hook {hook - base:+.4f} bake {bake - base:+.4f}")
+# v7-era _ensure(HOOK/BASE/BAKE) plumbing removed 2026-12-12: the
+# current library has ONE edit path (bake semantics, CONTRACT
+# parity), so this rung reports the base-loss landmark plus the
+# weight-space response along the standard estimated
+# behavior-contrast direction (same estimator as rungs 20-26).
+dirs = B.est_class_mean_diff(lab, [S[0], S[1]] * 4, [S[2], S[3]] * 4)
+r = B.unit(dirs[len(dirs) // 2])
+base = loss(lab.mdl)
+sd = {k: v.detach().clone().cpu().float() for k, v in lab.mdl.state_dict().items()}
+hit = 0
+for nm in res.layer_write_targets(lab.mdl, NL // 2):
+    res.apply_edit_multi(sd, nm, r.unsqueeze(0), 0.5)
+    hit += 1
+lab.mdl.load_state_dict(sd, assign=True)
+bake = loss(lab.mdl)
+print("WHI-DELTA bake {bake - base:+.4f} edits {hit}")
 print("WHI-BAKE-FIRED" if bake > base else "WHI-BAKE-PASSIVE")
