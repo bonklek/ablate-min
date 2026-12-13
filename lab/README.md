@@ -59,6 +59,27 @@ bake delta on battery continuations)
 | 25 | scale-free certs | any safetensors repo (index+headers+sampled streams) | scalecheck.py: signature table replayed over index-derived virtual modules; header width/range/bidirectional integrity; INDEPENDENT-oracle sampled algebra (n >= log(a)/log(1-p)) - certified OLMoE, gpt2, flan-t5, DV2-Lite, Phi-4 |
 | 26 | cross-size transfer (alignment-free) | OPT-125m vs OPT-350m (d=768 both) | transfer_profile_probe staged on box ladder: per-layer direction cosines at normalized depth + random-baseline margin + delta-mass profile cosine |
 
+### What the scale-free certificates do and do not establish (row 25)
+
+For a certified repo the certificate shows: (i) EVERY parameter declared
+by the safetensors index resolves through the same signature table the
+editor ships - exhaustive over the artifact's own key list; (ii) shard
+headers agree with the index byte-for-byte (ranges, dtype sizes,
+bidirectional coverage); (iii) on a UNIFORM random SAMPLE of writer
+tensors, streamed bytes satisfy the exact per-row rank-1 identity the
+editor's update rule requires (error ~1e-8, float precision).
+
+Sampling is quantified, never hand-waved: detecting a defect class with
+prevalence p at 95% confidence needs n >= log(0.05)/log(1-p) tensors
+(59 at p=5%, 299 at p=1%); every tier-C run states its n and the sample
+size a claim would need.
+
+NOT claimed: that a 95%-confidence sample makes the whole artifact
+"95% probably correct" (a sample bounds defect prevalence, not
+correctness); that sampled algebra implies behavioral equivalence; that
+a certificate transfers efficacy across sizes - cross-size efficacy is
+a separate evidence line (row 26), pre-registered before results.
+
 `runbox.sh` is the serial big-host ladder (unit-test gated, every rung
 artifact-guarded with explicit SKIP lines). Small-host policy: model jobs
 <=6 GB only; anything bigger runs on the big host.
