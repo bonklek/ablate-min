@@ -30,11 +30,12 @@ NL = int(lab.mdl.config.decoder_layers)
 res = B.SignatureResolver(lab.mdl)
 pre = res.layer_write_targets(lab.mdl, NL // 2)
 assert pre, f"no {BLK}.* writers"
-per = round(len(pre) / NL)
+per = len(pre)   # ONE block's writers (resolver semantics); round(len/NL)
+                 # printed 0 and failed every assert (12-12 box lane)
 xattn = [p for p in pre if "encoder_attn" in p]
 print(f"WHI-RESOLVER-OK NL {NL} d {res.d} paths {len(pre)} writers/block {per} "
       f"cross-attn writers {len(xattn)}")
-assert per == 3 and len(xattn) == NL, pre[:6]
+assert per == 3 and len(xattn) == 1, pre[:6]   # one cross-attn writer per block
 
 lab.tok.padding_side = "left"
 labels_batch, lens = [], []

@@ -29,7 +29,11 @@ CTX = (lab.mdl.config.to_dict().get("max_position_embeddings")
 
 pre = res.layer_write_targets(lab.mdl, NL // 2)
 assert pre, f"no {BLK}.* writers"
-per = round(len(pre) / NL)
+# layer_write_targets returns ONE block's writers (resolver semantics
+# since 230b239): per is the count itself, not a share of the model.
+# The round(len/NL) formula printed 0 on every probe and hard-failed
+# every per==2 assert (12-12 TDS box lane).
+per = len(pre)
 terms = sorted({p.rsplit(".", 2)[-2] for p in pre})
 print(f"TDS-RESOLVER-OK NL {NL} d {res.d} paths {len(pre)} writers/block {per} "
       f"terminals {terms}")
@@ -43,10 +47,16 @@ texts = ([lab.tok.apply_chat_template([{"role": "user", "content": s}],
 lab.tok.padding_side = "left"
 enc = lab.tok(texts, return_tensors="pt", padding=True, truncation="longest_first", max_length=max(32, CTX // 2))
 ids, att = enc["input_ids"], enc["attention_mask"]
-loss = lambda m: torch.nn.functional.cross_entropy(
-    m(ids, attention_mask=att).logits[..., :-1, :].detach().float()[..., :lab.tok.vocab_size],
-    ids[..., 1:].detach().float().long())[:, :-1].mul(att[..., :-1]).sum() \
-    / att[..., :-1].sum()
+def loss(m):  # functional CE reads 3-D input as [N, C, L] with target
+              # [N, L]; the old one-liner fed UNRESHAPED [B, L-1, V] and
+              # made torch read the VOCAB dim as L (12-12 box lane:
+              # "Expected target size [4, 128000]"). Reshape to 2-D,
+              # exactly the green-family form (falcon/bert probes).
+    lg = m(ids, attention_mask=att).logits.detach().float()[..., :lab.tok.vocab_size]
+    lg, tg, am = lg[..., :-1, :], ids[..., 1:], att[..., :-1]
+    return torch.nn.functional.cross_entropy(
+        lg.reshape(-1, lg.shape[-1]), tg.reshape(-1), reduction="none"
+    ).view(tg.shape)[:, :-1].mul(am[:, :-1]).sum() / am[:, :-1].sum()
 
 # v7-era _ensure(HOOK/BASE/BAKE) plumbing removed 2026-12-12: the
 # current library has ONE edit path (bake semantics, CONTRACT

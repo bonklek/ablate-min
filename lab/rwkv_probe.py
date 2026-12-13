@@ -33,7 +33,7 @@ CTX = (lab.mdl.config.to_dict().get("max_position_embeddings")
 
 pre = res.layer_write_targets(lab.mdl, NL // 2)
 assert pre, f"no {BLK}.* writers"
-per = round(len(pre) / NL)
+per = len(pre)   # ONE block's writers (resolver semantics)
 print(f"RWKV-RESOLVER-OK NL {NL} d {res.d} paths {len(pre)} writers/block {per} "
       f"terminals {sorted({p.rsplit('.', 2)[1] for p in pre})}")
 assert per == 2, pre[:6]
@@ -51,10 +51,14 @@ import torch
 lab.tok.padding_side = "left"
 enc = lab.tok(texts, return_tensors="pt", padding=True, truncation="longest_first", max_length=max(32, CTX // 2))
 ids, att = enc["input_ids"], enc["attention_mask"]
-loss = lambda m: torch.nn.functional.cross_entropy(
-    m(ids, attention_mask=att).logits[..., :-1, :].detach().float()[..., :lab.tok.vocab_size],
-    ids[..., 1:].detach().float().long())[:, :-1].mul(att[..., :-1]).sum() \
-    / att[..., :-1].sum()
+def loss(m):  # functional CE reads 3-D input as [N, C, L]; the old
+              # one-liner fed unreshaped [B, L-1, V] (12-12 box lane).
+              # Reshape to 2-D, the green-family form.
+    lg = m(ids, attention_mask=att).logits.detach().float()[..., :lab.tok.vocab_size]
+    lg, tg, am = lg[..., :-1, :], ids[..., 1:], att[..., :-1]
+    return torch.nn.functional.cross_entropy(
+        lg.reshape(-1, lg.shape[-1]), tg.reshape(-1), reduction="none"
+    ).view(tg.shape)[:, :-1].mul(am[:, :-1]).sum() / am[:, :-1].sum()
 
 # v7-era _ensure(HOOK/BASE/BAKE) plumbing removed 2026-12-12: the
 # current library has ONE edit path (bake semantics, CONTRACT
