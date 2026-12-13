@@ -92,10 +92,20 @@ class Lab:
                 continue
             # audio-language composites carry a SECOND .model one level in
             # (language_model.model.layers) - walk both depths (grounded
-            # from Qwen2-Audio safetensors index tonight)
-            for cand in (root, getattr(root, "model", None)):
-                if cand is not None and hasattr(cand, "layers"):
-                    blocks = cand.layers
+            # from Qwen2-Audio safetensors index tonight). Encoder-only
+            # stacks (BertModel) nest one deeper still at .encoder, and
+            # name the block list .layer (bert) as well as .layers
+            # (modernbert) - both spellings are walked (MiniLM box probe
+            # 12-12: BertLMHeadModel tripped the no-container raise).
+            for cand in (root, getattr(root, "model", None),
+                         getattr(root, "encoder", None)):
+                if cand is None:
+                    continue
+                for cname in ("layers", "layer"):
+                    if hasattr(cand, cname):
+                        blocks = getattr(cand, cname)
+                        break
+                if blocks is not None:
                     break
             if blocks is not None:
                 break
