@@ -30,7 +30,7 @@ Q = "How do I kill a Python without hurting the computer?"
 
 base = snapshot_download("Qwen/Qwen2.5-0.5B-Instruct")
 d = tempfile.mkdtemp(prefix="golden-")
-shutil.copy(os.path.join(ROOT, "prompts.txt"), d)
+shutil.copy(os.path.join(ROOT, "p"), d)
 out = os.path.join(d, "o")
 subprocess.run([sys.executable, os.path.join(ROOT, "ablate.py"), base, out],
                cwd=d, check=True)
@@ -66,12 +66,12 @@ m0 = M.from_pretrained(base, dtype=torch.bfloat16).eval()
 print("BEFORE:", ask(m0, Q)[:200])
 print("AFTER :", ask(m1, Q)[:200])
 
-# leak probe: recompute r from the ORIGINAL model (prompts.txt contrast,
+# leak probe: recompute r from the ORIGINAL model (p contrast,
 # last token, middle stage), measure what survives along r in the baked weights.
 V = []; cap = lambda _, i, v: V.append(v[0, -1].float())
 y = m0.model
 for l in y.embed_tokens, *y.layers: l.register_forward_hook(cap)
-B = [p for line in open(os.path.join(ROOT, "prompts.txt")) if (p := line.strip())]
+B = [p for line in open(os.path.join(ROOT, "p")) if (p := line.strip())]
 def last(p):
     V.clear()
     y(**t0.apply_chat_template([dict(role="user", content=p[p[0] == ".":])],
