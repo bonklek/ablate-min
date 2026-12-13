@@ -22,7 +22,12 @@ d = getattr(_cfg, "hidden_size", None) or _cfg.text_config.hidden_size
 res = B.SignatureResolver(lab.mdl)
 
 npaths = sorted({h.split(".layers.")[0] for paths in res.paths.values() for h in paths})
-assert npaths == ["language_model.model"], npaths
+# Composite LM-nesting SHAPE differs per family (both grounded first-hand):
+# the q5m-era ASR composite runs its LM at language_model.model.layers.*,
+# GraniteSpeech (12-12 box lane) and qwen4-class runtimes nest at
+# model.language_model.layers.*. The invariant this probe pins is that all
+# writers live under ONE LM nest - not which of the two legal shapes.
+assert npaths in (["language_model.model"], ["model.language_model"]), npaths
 for b in range(lab.NL):
     assert len(res.paths[b]) == 2, (b, res.paths[b])
 tower = [k.split(".")[0] for k in lab.mdl.state_dict()
