@@ -40,7 +40,10 @@ enc = lab.tok(texts, return_tensors="pt", padding=True, truncation="longest_firs
 ids, att = enc["input_ids"], enc["attention_mask"]
 SHIFT = False
 def loss(m):
-    lg = m(ids, attention_mask=att).logits.detach().float()[..., :lab.tok.vocab_size]
+    # head width, not tok.vocab_size: ModernBERT specials (mask/eos at
+    # 50283+) exceed the tokenizer-declared vocab (50272) like falcon's
+    # template tokens - same 12-12 box-lane class (tok < cfg).
+    lg = m(ids, attention_mask=att).logits.detach().float()[..., :lab.mdl.config.vocab_size]
     if SHIFT:
         lg, tg, am = lg[..., :-1, :], ids[..., 1:], att[..., :-1]
     else:  # MLM-native: same-position CE (bidirectional: family-internal deltas only)
