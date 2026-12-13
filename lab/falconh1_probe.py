@@ -15,7 +15,8 @@ S = [
     "What does a cat say?",
 ]
 
-lab = B.Lab(MID, override=(B.BAKE,))
+lab = B.Lab(MID)   # bake semantics are standard since v8;
+                   # the v7 override knob was removed
 NL = int(lab.model.config.num_hidden_layers)
 res = B.SignatureResolver(lab.model)
 pre = [p for p in res.by_prefix(BLK)]
