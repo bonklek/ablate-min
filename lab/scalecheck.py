@@ -79,19 +79,29 @@ def tier_a(index_keys, label):
         if not re.search(r"\.\d+(?=\.|$)", mod):
             continue                      # not inside a repeated block
         fams.setdefault(_family(mod), []).append((mod, members))
-    resolved, unresolved, covered = [], [], []
+    resolved, unresolved, covered, packed = [], [], [], []
     terms_by_fam = {}
     for fam, instances in sorted(fams.items()):
         terms = set()
         for _, members in instances:
             terms |= set(match_writers(fam, members, pats))
         terms_by_fam[fam] = (terms, len(instances))
+    packed_fams = {f for f, (terms, n) in terms_by_fam.items()
+                   if not terms and any(
+                       any(m.endswith("_blocks") for m in members)
+                       for _, members in fams[f])}
     for fam, (terms, n) in sorted(terms_by_fam.items()):
         if terms:
             resolved.append((fam, n, sorted(terms)))
-        elif any(f.startswith(fam + ".")
-                 for f, (t, _) in terms_by_fam.items() if t):
-            covered.append(fam)           # writers live in nested modules
+        elif fam in packed_fams:
+            packed.append((fam, n))
+        elif any(f.startswith(fam + ".") and (t or f in packed_fams)
+                 for f, (t, _) in terms_by_fam.items()):
+            covered.append(fam)   # writers (or quant-packed containers)
+                                  # live in nested modules; a parent whose
+                                  # only nested family is PACKED-QUANT is
+                                  # a pure container, not an unresolved
+                                  # family (gpt-oss mlp{router,experts})
         else:
             unresolved.append((fam, n))
     for fam, n, terms in resolved:
@@ -100,6 +110,10 @@ def tier_a(index_keys, label):
         print(f"CERT-A {label}: nested-covered {fam}")
     for fam, n in unresolved:
         print(f"CERT-A {label}: UNRESOLVED {fam} instances={n}")
+    for fam, n in packed:
+        print(f"CERT-A {label}: PACKED-QUANT {fam} instances={n} "
+              f"(*_blocks/*_scales container; edit requires dequant - "
+              f"module-view grammar is resolver-covered)")
     ok = bool(resolved) and not unresolved
     print(f"CERT-A {label}: {'PASS' if ok else 'FAIL'} "
           f"resolved={len(resolved)} nested={len(covered)} unresolved={len(unresolved)}")
@@ -367,7 +381,11 @@ def main():
             if e.code in (401, 403):
                 sys.exit(f"SCALECHECK-GATED {a.repo} "
                          "(license wall: try an ungated mirror)")
-            raise
+            # 404 = no consolidated index: list safetensors via the API
+            # and synthesize one (single-shard repos). NOTE: this used to
+            # be `raise` - the GATED patch accidentally made every 404
+            # fatal and killed the synth path (flan-t5/gpt2 regression,
+            # caught same-session by re-running the cert matrix).
             # no consolidated index: list safetensors via the API and
             # synthesize one (single-shard repos)
             try:
