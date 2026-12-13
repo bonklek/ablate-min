@@ -399,16 +399,27 @@ class DenseResolver:
         wf = w.float()
         side = self.side(name) if hasattr(self, "side") else "pre"
         if wf.dim() == 3:
-            # fused-expert stack [E, hidden, inner], hidden at axis 1
-            # (Jamba/IBM convention; verified in __init__). Batched pre-side
-            # edit; ONE renorm over the whole stack (single WRITE).
+            # fused-expert stack; hidden axis 1 (Jamba/IBM convention) is
+            # pre-side, hidden axis 2 (gpt-oss bmm convention) post-side
+            # (mx25 P0: the branch used to hardcode axis-1 contraction for
+            # both). ONE renorm over the whole stack (single WRITE).
+            bn = (name[:-7] + ".bias" if name.endswith(".weight")
+                  else name + "_bias")
+            if bn in sd:
+                raise ValueError(
+                    f"fused bias editing unsupported on this path: {bn}")
             for q in qrows:
                 qf = unit(q).to(w.dtype).float()     # v9: unit() then storage-dtype
-                # mirror the 2D pre-side law W' = W - a*ger(q, q@W):
-                # q contracts along the OUT axis (stack axis 1), correction
-                # outer-products along out with the per-expert in-vector.
-                proj = torch.einsum("eoi,o->ei", wf, qf)
-                wf = wf - alpha * qf.unsqueeze(0).unsqueeze(-1) * proj.unsqueeze(1)
+                if side == "post":
+                    # hidden at axis 2: W'[e] = W[e] - a * outer(Wq, q)
+                    proj = torch.einsum("eio,o->ei", wf, qf)
+                    wf = wf - alpha * proj.unsqueeze(-1) * qf.unsqueeze(0).unsqueeze(0)
+                else:
+                    # mirror the 2D pre-side law W' = W - a*ger(q, q@W):
+                    # q contracts along the OUT axis (stack axis 1), correction
+                    # outer-products along out with the per-expert in-vector.
+                    proj = torch.einsum("eoi,o->ei", wf, qf)
+                    wf = wf - alpha * qf.unsqueeze(0).unsqueeze(-1) * proj.unsqueeze(1)
             w2 = wf.to(w.dtype)
             den = w2.float().norm()
             if not torch.isfinite(den) or den == 0:
@@ -666,8 +677,39 @@ class SignatureResolver:
                     # (E,I,D), verified against the live 5.27 toy 2026-
                     # 12-12 when the resolver alone rejected a family the
                     # EDIT path already accepted - resolver/edit drift).
-                    rax = 1 if t.shape[1] == self.d else (
-                          2 if len(t.shape) > 2 and t.shape[2] == self.d else None)
+                    if t.shape[1] == t.shape[2] == self.d:
+                        # square stack: both axes match the residual width.
+                        # Consult SIBLINGS in the same parent module - the
+                        # hidden axis is convention-consistent across an
+                        # expert stack's parameters (MoEResolver's sibling
+                        # rule ported, mx25 P0). Only when every sibling
+                        # is square too (no convention exists anywhere -
+                        # true only of synthetic kits; real MoEs have
+                        # intermediate != hidden) do we fail closed.
+                        sib_ax = None
+                        parent = ".".join(p.split(".")[:-1])
+                        pm = mods.get(parent)
+                        if pm is not None:
+                            for cp in list(getattr(pm, "_parameters", {}).values()):
+                                if cp is None or cp.dim() != 3:
+                                    continue
+                                a1 = cp.shape[1] == self.d
+                                a2 = cp.shape[2] == self.d
+                                if a1 == a2:
+                                    continue          # square sibling: no info
+                                a = 1 if a1 else 2
+                                if sib_ax is None:
+                                    sib_ax = a
+                                elif sib_ax != a:
+                                    raise ValueError(
+                                        f"conflicting fused sibling residual axes {p}")
+                        if sib_ax is None:
+                            raise ValueError(
+                                f"ambiguous fused residual axis (square stack, no sibling convention) {tuple(t.shape)} {p}")
+                        rax = sib_ax
+                    else:
+                        rax = 1 if t.shape[1] == self.d else (
+                              2 if len(t.shape) > 2 and t.shape[2] == self.d else None)
                     if rax is None:
                         raise ValueError(
                             f"fused writer hidden on neither axis1/2 {tuple(t.shape)} {p}")
@@ -687,10 +729,20 @@ class SignatureResolver:
     def side(self, name):
         # Conv1D writers (GPT-2) store [in,out]: the RESIDUAL axis is dim 1,
         # so the q-contraction must run along dim 1 = the "post" branch.
+        # Fused stacks whose hidden axis is 2 (gpt-oss bmm convention) are
+        # post-side too: q contracts the OUT axis, which lives at dim 2
+        # (mx25 P0: init recorded rax=2 but the edit path ignored it).
         # Everything else on this stack keeps the dim-0 ("pre") law.
-        return "post" if self.axes.get(name, (None,))[0] == "conv1d" else "pre"
+        ax = self.axes.get(name)
+        if ax and (ax[0] == "conv1d" or (ax[0] == "3d" and ax[1] == 2)):
+            return "post"
+        return "pre"
 
     def apply_edit(self, sd, name, q, alpha):
+        if self.axes.get(name, (None,))[0] == "3d":
+            # single-vector fused edits ride the batched multi path (a
+            # 2-D torch.ger cannot touch a 3-D stack at all; mx25 P0)
+            return self.apply_edit_multi(sd, name, q.unsqueeze(0), alpha)
         return DenseResolver().apply_edit(sd, name, q, alpha, side=self.side(name))
 
     def apply_edit_multi(self, sd, name, qrows, alpha):
@@ -845,8 +897,11 @@ class MoEResolver:
         if name in self.axes:                    # fused (E, x, y) expert stack
             rax = self.axes[name][1]             # sequential rows, fp32, one
             W = sd[name]                         # renorm/expert, one stack cast
-            Wf = W.float()
-            pre = Wf.norm(dim=(1, 2), keepdim=True)
+            Wf = W.float().clone()               # fp32 inputs alias WITHOUT
+            pre = Wf.norm(dim=(1, 2), keepdim=True)  # clone: slice-writes here
+                                                 # must not mutate the caller's
+                                                 # state_dict pre-commit (pod
+                                                 # mx25 P0, 12-12)
             bn = getattr(self, "biases", {}).get(name)
             Bf = sd[bn].float().clone() if bn else None
             for e in range(W.shape[0]):
@@ -880,7 +935,23 @@ class MoEResolver:
         den = w2.float().norm()
         if not torch.isfinite(den) or den == 0:
             raise ValueError(f"renorm-multi: {name}")
-        sd[name] = w2 * (pre / den).to(w.dtype)
+        scale = (pre / den).to(w.dtype)
+        sd[name] = w2 * scale
+        # mx25 P1: the 2-D sparse tail used to skip the expert BIAS
+        # entirely (the fused branch had it, the dense path had it, this
+        # one silently edited only the matrix). Same law as both, under
+        # THIS resolver's already-normalized-qrows convention.
+        bn = getattr(self, "biases", {}).get(name) or (
+            name[:-7] + ".bias" if name.endswith(".weight")
+            else name + ".bias")     # bare-Parameter experts have NO
+                                     # .weight suffix: the sibling is
+                                     # simply name + ".bias"
+        if bn in sd:
+            bf = sd[bn].float()
+            for q in qrows:
+                qf = q.float()
+                bf = bf - alpha * (qf @ bf) * qf
+            sd[bn] = bf.to(sd[bn].dtype) * scale.to(sd[bn].dtype)
         return sd[name]
 
     def side(self, name):
@@ -890,7 +961,7 @@ class MoEResolver:
         if name in self.axes:                    # fused (E, x, y) expert stack
             rax = self.axes[name][1]
             W = sd[name]
-            Wf = W.float()
+            Wf = W.float().clone()               # aliasing guard (see multi)
             pre = Wf.norm(dim=(1, 2), keepdim=True)
             qf = q.float()
             bn = getattr(self, "biases", {}).get(name)

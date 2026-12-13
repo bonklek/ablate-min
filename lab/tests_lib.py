@@ -1021,7 +1021,7 @@ def test_qwen3next_native_gdn_moe_no_new_code():
                 hidden_size=32, num_hidden_layers=4, num_attention_heads=2,
                 num_key_value_heads=2, head_dim=16, num_experts_per_tok=1,
                 num_local_experts=2, num_experts=2,
-                shared_expert_intermediate_size=64, moe_intermediate_size=32,
+                shared_expert_intermediate_size=64, moe_intermediate_size=48,
                 intermediate_size=64, linear_num_value_heads=4,
                 linear_num_key_heads=2, linear_key_head_dim=16,
                 linear_value_head_dim=16, linear_conv_kernel_dim=4)
@@ -1050,7 +1050,7 @@ def test_deepseek_mla_writer_found_where_dense_quad_misses():
                 v_head_dim=16, qk_nope_head_dim=8, qk_rope_head_dim=8,
                 kv_lora_rank=16, v_lora_rank=16, q_lora_rank=None,
                 intermediate_size=64, num_experts=1, num_experts_per_tok=1,
-                moe_intermediate_size=32, first_k_dense_replace=1,
+                moe_intermediate_size=48, first_k_dense_replace=1,
                 shared_expert_intermediate_size=32)
     r = B.SignatureResolver(m)
     assert "model.layers.0.self_attn.o_proj.weight" in r.paths[0], r.paths[0]
@@ -1413,3 +1413,123 @@ def test_scalecheck_oracle_positive_and_negative():
     assert dev(w, vc) > 100 * base, dev(w, vc)
     a2 = 0.4                                       # wrong edit strength
     assert dev(w, w - a2 * torch.outer(w @ q, q)) > 100 * base
+
+# ---- mx25 architecture-law review fixes (PR #57 pending): 12-12 ----
+def _fusedkit(down_shape, up_shape=(4, 16, 8)):
+    """dense attn + a fused-expert mlp whose down_proj is ONE dim-3
+    parameter with the given shape; d=8. up/gate stay per-convention."""
+    import types
+    d = 8
+    blk = nn.Module()
+    sa = nn.Module()
+    sa.q_proj = nn.Linear(d, d, bias=False)
+    sa.o_proj = nn.Linear(d, d, bias=False)
+    blk.self_attn = sa
+    mlp = nn.Module()
+    exps = nn.Module()
+    exps.up_proj = nn.Parameter(torch.randn(*up_shape) * 0.1)
+    exps.down_proj = nn.Parameter(torch.randn(*down_shape) * 0.1)
+    mlp.experts = exps
+    blk.mlp = mlp
+    m = nn.Module()
+    inner = nn.Module()
+    inner.layers = nn.ModuleList([blk])
+    m.model = inner
+    m.config = types.SimpleNamespace(hidden_size=d)
+    return m
+
+
+def test_signature_fused_axis2_edit_is_exact():
+    """P0 fix: resolver records rax=2 for gpt-oss-style [E,I,D] stacks;
+    the edit path must contract the OUT axis at dim 2 (post-side), not
+    silently reuse the axis-1 einsum."""
+    kit = _fusedkit((4, 6, 8))              # [E, I, D]: hidden at axis 2
+    r = B.SignatureResolver(kit)
+    fused = "model.layers.0.mlp.experts.down_proj"
+    assert r.axes[fused] == ("3d", 2)
+    assert r.side(fused) == "post"
+    g = torch.Generator().manual_seed(11)
+    w0 = torch.randn(4, 6, 8, generator=g) * 0.1
+    sd = {fused + ".weight" if fused.endswith("weight") else fused: w0.clone()}
+    name = fused if fused in sd else fused + ".weight"
+    q = torch.zeros(1, 8); q[0, 2] = 1.0
+    r.apply_edit_multi(sd, name, q, 0.5)
+    qf = q[0]
+    proj = torch.einsum("eio,o->ei", w0, qf)
+    w2 = w0 - 0.5 * proj.unsqueeze(-1) * qf
+    scl = w0.norm() / w2.norm()
+    assert torch.allclose(sd[name], (w2 * scl).to(sd[name].dtype), atol=1e-6)
+
+
+def test_signature_fused_square_sibling_and_raise():
+    """P0: [E,d,d] square down_proj - resolve via the SIBLING convention
+    (up [E,16,8] proves hidden-at-axis-2), and fail closed only when
+    every sibling is square too (no convention anywhere)."""
+    import pytest
+    r = B.SignatureResolver(_fusedkit((4, 8, 8)))       # up sibling informative
+    assert r.axes["model.layers.0.mlp.experts.down_proj"] == ("3d", 2)
+    with pytest.raises(ValueError, match="ambiguous fused residual axis"):
+        B.SignatureResolver(_fusedkit((4, 8, 8), up_shape=(4, 8, 8)))
+
+
+def test_signature_fused_bias_failclosed():
+    """P1 guard: the Signature fused multi path cannot edit dim-3 expert
+    biases; it must raise, never skip one silently."""
+    import pytest
+    kit = _fusedkit((4, 8, 6))
+    r = B.SignatureResolver(kit)
+    fused = "model.layers.0.mlp.experts.down_proj"
+    sd = {fused: torch.randn(4, 8, 6) * 0.1,
+          "model.layers.0.mlp.experts.down_proj_bias": torch.randn(4, 6)}
+    with pytest.raises(ValueError, match="fused bias editing unsupported"):
+        r.apply_edit_multi(sd, fused, torch.randn(1, 8), 0.5)
+
+
+def _bare(resolver_cls, axes=None, sides=None):
+    res = resolver_cls.__new__(resolver_cls)
+    res.axes = axes or {}
+    res.sides = sides or {}
+    res.biases = {}
+    res.paths = {}
+    return res
+
+
+def test_moe_fused_fp32_aliasing_guard():
+    """P0 regression: W.float() on an fp32 tensor ALIASES it - slice
+    writes pre-commit must not mutate the caller's state_dict entry
+    (state_dict shares storage with live params: partial edits leak)."""
+    res = _bare(B.MoEResolver, axes={"f": ("3d", 1)})
+    w = torch.randn(3, 8, 4) * 0.1                    # fp32 input
+    orig = w.clone()
+    q = torch.zeros(1, 8); q[0, 1] = 1.0
+    res.apply_edit_multi({"f": w}, "f", q, 0.5)       # sd dict, w shared
+    assert torch.equal(w, orig), "fused edit mutated the input tensor"
+    res2 = _bare(B.MoEResolver, axes={"f": ("3d", 1)})
+    sd2 = {"f": w.clone()}
+    sd2["f"][1].zero_()                               # renorm will fail
+    expected = sd2["f"].clone()                       # what the caller had
+    try:
+        res2.apply_edit_multi(sd2, "f", q, 0.5)
+        raise AssertionError("expected renorm failure")
+    except ValueError:
+        pass
+    assert torch.equal(sd2["f"], expected), "partial edit leaked on mid-stack failure"
+
+
+def test_moe_sparse_2d_tail_edits_bias():
+    """P1: the sparse MoE 2-D multi-row tail must apply the bias law
+    (b' = b - a*(q.b)*q per row, then the matrix renorm scale)."""
+    res = _bare(B.MoEResolver, sides={"x.down_proj": "pre"})
+    d = 16
+    w = torch.randn(d, 8) * 0.1
+    b = torch.randn(d) * 0.1
+    q = torch.zeros(1, d); q[0, 4] = 1.0
+    sd = {"x.down_proj": w.clone(), "x.down_proj.bias": b.clone()}
+    res.apply_edit_multi(sd, "x.down_proj", q, 0.5)
+    wf = w.float(); qf = q[0]
+    w2 = (wf - 0.5 * torch.ger(qf, qf @ wf)).to(w.dtype)
+    scale = (wf.norm() / w2.float().norm()).to(w.dtype)
+    bf = b.float() - 0.5 * (qf @ b) * qf
+    assert torch.allclose(sd["x.down_proj"], w2 * scale, atol=1e-6)
+    assert torch.allclose(sd["x.down_proj.bias"],
+                          bf.to(b.dtype) * scale.to(b.dtype), atol=1e-6)
