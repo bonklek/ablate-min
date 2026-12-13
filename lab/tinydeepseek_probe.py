@@ -41,7 +41,7 @@ texts = ([lab.tok.apply_chat_template([{"role": "user", "content": s}],
          else (print("TDS-CHAT-FALLBACK"), list(S))[1])
 
 lab.tok.padding_side = "left"
-enc = lab.tok(texts, return_tensors="pt", padding=True, truncation=max(32, CTX // 2))
+enc = lab.tok(texts, return_tensors="pt", padding=True, truncation="longest_first", max_length=max(32, CTX // 2))
 ids, att = enc["input_ids"], enc["attention_mask"]
 loss = lambda m: torch.nn.functional.cross_entropy(
     m(ids, attention_mask=att).logits[..., :-1, :].detach().float()[..., :lab.tok.vocab_size],
