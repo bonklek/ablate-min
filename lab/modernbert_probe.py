@@ -45,7 +45,7 @@ def loss(m):
     else:  # MLM-native: same-position CE (bidirectional: family-internal deltas only)
         lg, tg, am = lg, ids, att
     return torch.nn.functional.cross_entropy(
-        lg.reshape(-1, lg.shape[-1]), tg.reshape(-1)
+        lg.reshape(-1, lg.shape[-1]), tg.reshape(-1), reduction="none"
     ).view(tg.shape)[:, :-1].mul(am[:, :-1]).sum() / am[:, :-1].sum()
 
 # v7-era _ensure(HOOK/BASE/BAKE) plumbing removed 2026-12-12: the
