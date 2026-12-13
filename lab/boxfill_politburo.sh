@@ -32,7 +32,7 @@ for r,est in PLAN:
     print('FILL-OK',r,'free_now',round(shutil.disk_usage('/').free/1e9),flush=True)
 PY
 for p in mamba2_probe jamba_probe bert_mlm_probe modernbert_probe falconh1_probe whisper_probe tinydeepseek_probe; do
-  ( cd ~/bench/v6lab && HF_HOME=$HOME/bench/hf HF_HUB_OFFLINE=1 \
+  ( cd ~/bench/v6lab && HF_HOME=$HOME/.cache/huggingface HF_HUB_OFFLINE=1 \
       TRANSFORMERS_OFFLINE=1 $BENCH_PY $p.py >> ~/bench/boxlane.log 2>&1 )
   log "FILL-$p-EXIT $?"
 done

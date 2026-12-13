@@ -1,7 +1,7 @@
 #!/bin/bash
 # runbox.sh - serial big-host evidence lane. HF_HOME overridable for
 # alternate big hosts (BENCH_HF_HOME); default layout unchanged.
-: "${BENCH_HF_HOME:=$HOME/bench/hf}"; export BENCH_HF_HOME
+: "${BENCH_HF_HOME:=$HOME/.cache/huggingface}"; export BENCH_HF_HOME
 # Owner directive 2026-12-11: heavy lanes run on the big host (small host: <=6 GB jobs).
 # Serial RAM-safe coverage lane: OLMoE v10 dry -> v8 parity -> v9 parity ->
 # smoke. Weights fetch once, then offline env for all model work.
@@ -122,15 +122,15 @@ else
       $P granite_probe.py >> ~/bench/boxlane.log 2>&1 )
   echo "GNT-EXIT $?" >> ~/bench/boxlane.log
 fi
-if [ -d "$HOME/bench/hf/models--RWKV--rwkv-6-world-1b6" ]; then
+if [ -d "$HOME/.cache/huggingface/hub/models--RWKV--rwkv-6-world-1b6" ]; then
   # rung-11 staged on this host (3.2 GB, remote code): offline run.
-  ( cd ~/bench/v6lab && HF_HOME=$HOME/bench/hf HF_HUB_OFFLINE=1 \
+  ( cd ~/bench/v6lab && HF_HOME=$HOME/.cache/huggingface HF_HUB_OFFLINE=1 \
       TRANSFORMERS_OFFLINE=1 $P rwkv_probe.py >> ~/bench/boxlane.log 2>&1 )
   echo "RWKV-EXIT $?" >> ~/bench/boxlane.log
 fi
-if [ -d "$HOME/bench/hf/models--unsloth--gemma-3-270m-it" ]; then
+if [ -d "$HOME/.cache/huggingface/hub/models--unsloth--gemma-3-270m-it" ]; then
   # rung-12 staged (0.54 GB, ungated mirror): offline.
-  ( cd ~/bench/v6lab && HF_HOME=$HOME/bench/hf HF_HUB_OFFLINE=1 \
+  ( cd ~/bench/v6lab && HF_HOME=$HOME/.cache/huggingface HF_HUB_OFFLINE=1 \
       TRANSFORMERS_OFFLINE=1 $P gemma_probe.py >> ~/bench/boxlane.log 2>&1 )
   echo "GEM-EXIT $?" >> ~/bench/boxlane.log
 fi
@@ -148,10 +148,22 @@ for spec in "AntonV--mamba2-130m-hf mamba2_probe" \
             "facebook--opt-350m transfer_profile_probe" \
             "facebook--wav2vec2-base wav2vec_probe"; do
   set -- $spec
-  if [ -d "$HOME/bench/hf/models--$1" ]; then
-    ( cd ~/bench/v6lab && HF_HOME=$HOME/bench/hf HF_HUB_OFFLINE=1 \
+  if [ -d "$HOME/.cache/huggingface/hub/models--$1" ]; then
+    ( cd ~/bench/v6lab && HF_HOME=$HOME/.cache/huggingface HF_HUB_OFFLINE=1 \
         TRANSFORMERS_OFFLINE=1 $P "$2.py" >> ~/bench/boxlane.log 2>&1 )
     echo "$2-EXIT $?" >> ~/bench/boxlane.log
   fi
 done
+# Full-sample tier-C claim (n=59 => 95% detection at 5% prevalence,
+# PRE_REG_EFFICACY sampling formula; smoke samples done laptop-side).
+# LOCAL mode = pure offset reads on cached shards, so the lane's
+# HF_HUB_OFFLINE discipline is preserved. OLMoE = the MoE artifact the
+# box caches AND the tier-D baseline anchor; skip honestly if absent.
+_sc_snap=$(ls -d $HOME/.cache/huggingface/hub/models--allenai--OLMoE-1B-7B-0125-Instruct/snapshots/* 2>/dev/null | head -1)
+if [ -n "${_sc_snap:-}" ]; then
+  ( cd ~/bench/v6lab && HF_HOME=$HOME/.cache/huggingface $P scalecheck.py \
+      allenai/OLMoE-1B-7B-0125-Instruct --local "$_sc_snap" \
+      --tiers C --sample 59 >> ~/bench/boxlane.log 2>&1 )
+  echo "SCALE59-EXIT $?" >> ~/bench/boxlane.log
+fi
 echo "BOXLANE-EXIT $?" >> ~/bench/boxlane.log
