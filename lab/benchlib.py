@@ -63,9 +63,19 @@ class Lab:
         # CausalLM: MiniLM's green rung resolves to BertLMHeadModel via
         # the causal mapping and stays byte-identical; only repos where
         # CausalLM fails (ModernBERT, ELECTRA-class) see the new slot.
-        for cls_name in ("AutoModelForCausalLM", "AutoModelForMaskedLM",
+        # 12-13 whisper box lane: transformers 5.27 added a CausalLM
+        # auto-mapping for whisper, so the old CausalLM-first ladder
+        # loaded WhisperForCausalLM for whisper-tiny.en and DROPPED THE
+        # WHOLE AUDIO ENCODER (22 UNEXPECTED model.encoder.* keys in the
+        # load report; every input_features call then died in the
+        # decoder arg check). SpeechSeq2Seq now leads: repos with a real
+        # speech-seq2seq head keep it; every other family falls through
+        # unchanged (T5/BERT/Mamba classes have no SpeechSeq2Seq mapping;
+        # granite-speech routes via ConditionalGeneration as before).
+        for cls_name in ("AutoModelForSpeechSeq2Seq",
+                         "AutoModelForCausalLM", "AutoModelForMaskedLM",
                          "AutoModelForImageTextToText",
-                         "AutoModelForConditionalGeneration", "AutoModelForSpeechSeq2Seq"):
+                         "AutoModelForConditionalGeneration"):
             for trc in (False, True):
                 try:
                     self.mdl = getattr(Auto, cls_name).from_pretrained(
