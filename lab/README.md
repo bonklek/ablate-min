@@ -46,7 +46,7 @@ bake delta on battery continuations)
 | 12 | dense w/ softcap + sliding window | gemma-3-270m-it (ungated mirror) | coded, measurement class |
 | 13 | pure Mamba-2 | mamba2-130m-hf | coded (root `backbone.layers`) |
 | 14 | hybrid MoE (Jamba) | Jamba-tiny-dev | coded (packed experts = bare-Parameter keys) |
-| 15 | encoder-only MLM | bert_uncased_L-6_H-128 | coded (same-position loss; family-internal deltas only) |
+| 15 | encoder-only MLM | bert_uncased_L-6_H-128 | green on hardware (MiniLM mirror 12-12: MLM-DELTA bake +0.0046, edits 2; encoder nesting + class-named trunks meta-grounded additive; 7th family group) |
 | 16 | modern MLM | ModernBERT-base | coded (`attn.Wo`/`mlp.Wo` on our stack version) |
 | 17 | Falcon-H1 hybrid | Falcon-H1-0.5B-Instruct | coded (all branches enumerated; inactive-branch dilution documented) |
 | 18 | Gated DeltaNet + MoE | Qwen3-Next-80B-A3B-Instruct | pinned on stack, zero new resolver code (artifact 160 GB: big host only) |
@@ -57,7 +57,7 @@ bake delta on battery continuations)
 | 23 | frontier MLA/DSA | DeepSeek-V4 / GLM-MoE-DSA | pinned on stack (V4 o_b_proj rename caught live - V2/V3 pattern hit MoE leg, silently missed attention; GLM-DSA zero new code) |
 | 24 | Qwen3.5 lineages | qwen3_moe / qwen3_5_moe (hybrid GDN) | pinned, ZERO new code (A_log rides the bare-Parameter union rule - 4th modeling file; composite toy configs need LLM attrs mirrored to top config) |
 | 25 | scale-free certs | any safetensors repo (index+headers+sampled streams) | scalecheck.py: signature table replayed over index-derived virtual modules; header width/range/bidirectional integrity; INDEPENDENT-oracle sampled algebra (n >= log(a)/log(1-p)) - certified OLMoE, gpt2, flan-t5, DV2-Lite, Phi-4 |
-| 26 | cross-size transfer (alignment-free) | OPT-125m vs OPT-350m (d=768 both) | transfer_profile_probe staged on box ladder: per-layer direction cosines at normalized depth + random-baseline margin + delta-mass profile cosine |
+| 26 | cross-size transfer (alignment-free) | OPT-125m vs OPT-350m (d=768 both) | OPT-125m GREEN on hardware 12-12: OPT-DELTA bake +0.0881 (largest mechanism delta to date), IDENT-OK 3.3e-4, 8th family group. Transfer pair: TP-PROF +0.9895 (shape-only agreement); 350m counterfact NOT-ELIGIBLE (anchor premise error, PRE_REG addendum - not re-picked). Blind cross-size target = first >=24B artifact (Qwen3-30B-A3B lane running). |
 
 ### What the scale-free certificates do and do not establish (row 25)
 
