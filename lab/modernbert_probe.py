@@ -26,7 +26,11 @@ term_of = lambda p: p.rsplit(".", 2)[-2] if p.endswith(".weight") else p.rsplit(
 print(f"MBR-RESOLVER-OK NL {NL} d {res.d} paths {len(pre)} "
       f"terminals {sorted(set(term_of(p) for p in pre))}")
 
-tpl = getattr(lab.mdl.generation_config, "chat_template", None) or getattr(lab.tok, "chat_template", None)
+# MLM-native classes (ModernBertForMaskedLM) carry no generation_config
+# attribute at all - the old direct access raised AttributeError before
+# the getattr default could save it (12-12 box lane). Walk it safely.
+tpl = getattr(getattr(lab.mdl, "generation_config", None), "chat_template", None) \
+    or getattr(lab.tok, "chat_template", None)
 texts = ([lab.tok.apply_chat_template([{"role": "user", "content": s}],
            add_generation_prompt=True, tokenize=False) for s in S] if tpl
          else (print("MBR-CHAT-FALLBACK"), list(S))[1])

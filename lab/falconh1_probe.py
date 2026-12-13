@@ -38,7 +38,12 @@ enc = lab.tok(texts, return_tensors="pt", padding=True, truncation="longest_firs
 ids, att = enc["input_ids"], enc["attention_mask"]
 SHIFT = True
 def loss(m):
-    lg = m(ids, attention_mask=att).logits.detach().float()[..., :lab.tok.vocab_size]
+    # slice by the HEAD width (config), never tok.vocab_size: falcon-h1
+    # reports vocab_size 32768 but its chat template emits token id
+    # 32768 and the head is 32784 wide (12-12 box meta-grounded) - the
+    # old slice put that target out of bounds. Models with tok==cfg
+    # vocab are byte-identical under either slice.
+    lg = m(ids, attention_mask=att).logits.detach().float()[..., :lab.mdl.config.vocab_size]
     if SHIFT:
         lg, tg, am = lg[..., :-1, :], ids[..., 1:], att[..., :-1]
     else:  # MLM-native: same-position CE (bidirectional: family-internal deltas only)

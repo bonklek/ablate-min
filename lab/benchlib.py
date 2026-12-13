@@ -56,7 +56,15 @@ class Lab:
         # only when the plain attempt fails.
         Auto = TF
         last = None
-        for cls_name in ("AutoModelForCausalLM", "AutoModelForImageTextToText",
+        # 12-12 modernbert box lane: MLM-native encoder repos (ModernBERT)
+        # have NO causal head, so the old ladder fell through every head
+        # class into the diffusion AutoModel fallback and died later at
+        # the block walk with a headless model. MaskedLM joins AFTER
+        # CausalLM: MiniLM's green rung resolves to BertLMHeadModel via
+        # the causal mapping and stays byte-identical; only repos where
+        # CausalLM fails (ModernBERT, ELECTRA-class) see the new slot.
+        for cls_name in ("AutoModelForCausalLM", "AutoModelForMaskedLM",
+                         "AutoModelForImageTextToText",
                          "AutoModelForConditionalGeneration", "AutoModelForSpeechSeq2Seq"):
             for trc in (False, True):
                 try:
