@@ -53,23 +53,29 @@ def main():
     ls, lb = load_lab(small), load_lab(big)
     if ls is None or lb is None:
         print("TP-SKIP missing artifact(s); run after boxfill fetches")
-        return 0
+        return 2
     here = os.path.dirname(os.path.abspath(__file__))
     tiers = json.load(open(os.path.join(here, "tiers_local.json")))
     ds, meta = B.est_behavior_contrast(ls, tiers)
     db, _ = B.est_behavior_contrast(lb, tiers)
     print(f"TP-META small={meta}")
-    n = min(len(ds), len(db), 12)
-    idxs = [round(j * (len(db) - 1) / (n - 1)) for j in range(n)]
+    # mx26 review fixes: (1) BOTH profiles depth-resampled (was big-only,
+    # pairing small index j against deep big layers); (2) index 0 (embedding
+    # tier) excluded from both - it can be structurally zero and the library
+    # already excludes it in est_svd_subspace; (3) random baseline is SIGNED
+    # like the observed statistic, not abs() vs signed.
+    n = min(len(ds) - 1, len(db) - 1, 12)
+    si = [1 + round(j * (len(ds) - 2) / (n - 1)) for j in range(n)]
+    bi = [1 + round(j * (len(db) - 2) / (n - 1)) for j in range(n)]
     torch.manual_seed(0)
     cos_pairs, rnd_pairs = [], []
     for j in range(n):
-        a, b = B.unit(ds[j].flatten()), B.unit(db[idxs[j]].flatten())
+        a, b = B.unit(ds[si[j]].flatten()), B.unit(db[bi[j]].flatten())
         if a.numel() != b.numel():
-            print(f"TP-COS layer {j}~{idxs[j]}: SKIP dim {a.numel()} {b.numel()}")
+            print(f"TP-COS layer {si[j]}~{bi[j]}: SKIP dim {a.numel()} {b.numel()}")
             continue
         c = float(a @ b)
-        r = [abs(float(a @ B.unit(torch.randn(a.numel())))) for _ in range(8)]
+        r = [float(a @ B.unit(torch.randn(a.numel()))) for _ in range(8)]
         cos_pairs.append(c)
         rnd_pairs.append(sum(r) / len(r))
         print(f"TP-COS {j}~{idxs[j]}: cos={c:+.4f} rand|.|={rnd_pairs[-1]:.4f}")
@@ -84,7 +90,10 @@ def main():
         mr = sum(rnd_pairs) / len(rnd_pairs)
         print(f"TP-VERDICT mean cos={mc:+.4f} rand-baseline={mr:.4f} "
               f"margin={mc - mr:+.4f} pairs={len(cos_pairs)}")
-    return 0
+        return 0
+    # mx26 review: no usable comparisons is NOT a success; only the
+    # artifact-bound TP-VERDICT path may exit 0
+    return 2
 
 
 if __name__ == "__main__":
