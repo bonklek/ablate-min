@@ -322,7 +322,15 @@ class DenseResolver:
         return [f"{pfx}.{b}.{s}" for s in self.suffixes]
 
     def __init__(self, model=None):
-        self.d = model.config.hidden_size if model is not None else None
+        # Composite configs (qwen4_moe/VLM/ASR class): LM width lives in
+        # text_config; SignatureResolver already descended (rule #4) -
+        # Dense/MoE now follow. Grounded on the qwen4_moe meta toy 12-12.
+        if model is None:
+            self.d = None
+        else:
+            cfg = model.config
+            self.d = getattr(cfg, "hidden_size", None) \
+                or cfg.text_config.hidden_size
 
     def apply_edit(self, sd, name, q, alpha, side="pre"):
         w = sd[name]
@@ -727,16 +735,24 @@ class MoEResolver:
     sensitivity)."""
 
     def __init__(self, model):
-        self.d = model.config.hidden_size
+        # Composite descent (qwen4_moe): width in text_config, layers may
+        # hide under model.language_model (rule #4, meta-toy grounded).
+        cfg = model.config
+        self.d = getattr(cfg, "hidden_size", None) \
+            or cfg.text_config.hidden_size
+        lm = getattr(getattr(model, "model", None), "language_model", None)
+        self._layers = (lm if lm is not None else model.model).layers
+        self.pfx = "model.language_model.layers" if lm is not None \
+            else "model.layers"
         self.paths, self.sides = {}, {}
         self.axes = {}   # name -> ("3d", residual_axis) for fused expert stacks
         named = dict(model.named_parameters())
         self.biases = {}    # fused name -> bias param name (gpt-oss experts
         # carry down_proj_bias, mx10-HIGH: it lives in residual space and MUST
         # be edited alongside the weight or the removed direction leaks back).
-        for b in range(len(model.model.layers)):
-            t = [f"model.layers.{b}.self_attn.o_proj.weight"]
-            mlp = model.model.layers[b].mlp
+        for b in range(len(self._layers)):
+            t = [f"{self.pfx}.{b}.self_attn.o_proj.weight"]
+            mlp = self._layers[b].mlp
             ex = getattr(mlp, "experts", None)
             if ex is not None:
                 dp = getattr(ex, "down_proj", None)
@@ -750,7 +766,7 @@ class MoEResolver:
                     # sibling shape[2]==d => (out,in) family => down rax=1;
                     # sibling shape[1]==d && shape[2]!=d => (in,out) family
                     # (gpt-oss gate_up_proj (E,in,2*inter)) => down rax=2.
-                    nm = f"model.layers.{b}.mlp.experts.down_proj"
+                    nm = f"{self.pfx}.{b}.mlp.experts.down_proj"
                     sib = None
                     for sg in ("gate_up_proj", "gate_proj", "up_proj"):
                         sp = getattr(ex, sg, None)
@@ -769,20 +785,20 @@ class MoEResolver:
                     if bn in named:
                         self.biases[nm] = bn
                 else:
-                    t += [f"model.layers.{b}.mlp.experts.{e}.down_proj.weight"
+                    t += [f"{self.pfx}.{b}.mlp.experts.{e}.down_proj.weight"
                           for e in range(len(ex))]
             elif hasattr(mlp, "down_proj"):
                 # Dense MLP layer INSIDE a sparse model (mx8: DeepSeek-V2-Lite
                 # layer 0 is a plain MLP) - targets are per-layer module
                 # walked, never per-model assumed.
-                t.append(f"model.layers.{b}.mlp.down_proj.weight")
+                t.append(f"{self.pfx}.{b}.mlp.down_proj.weight")
             for sh in ("shared_expert", "shared_experts"):
                 if hasattr(mlp, sh):
                     sub = getattr(mlp, sh)
                     if hasattr(sub, "down_proj"):
-                        t.append(f"model.layers.{b}.mlp.{sh}.down_proj.weight")
+                        t.append(f"{self.pfx}.{b}.mlp.{sh}.down_proj.weight")
                     elif hasattr(sub, "0"):       # ModuleList of shared experts
-                        t += [f"model.layers.{b}.mlp.{sh}.{e}.down_proj.weight"
+                        t += [f"{self.pfx}.{b}.mlp.{sh}.{e}.down_proj.weight"
                               for e in range(len(sub))]
             for nm in t:
                 if nm not in named:
