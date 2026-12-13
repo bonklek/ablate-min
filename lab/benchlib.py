@@ -209,11 +209,17 @@ class Lab:
             return (r,) + tuple(out[1:]) if isinstance(out, tuple) else r
         hd = self.blocks[b].register_forward_hook(hook)
         try:
-            if not (len(harm) == len(ben) == len(base_ro) ==
-                    len(base_dist)):    # zip+full-denominator silently
-                raise ValueError(       # diluted stats when baselines
-                    "causal_probe: unequal example/baseline lengths")  # ran
-                                       # short; fail loud instead
+            if len(base_ro) != len(harm) or len(base_dist) != len(ben):
+                raise ValueError(      # mx25 review, PAIRWISE reading:
+                    "causal_probe: baseline set not paired with its "  # the guard
+                    "example set")     # must NOT demand harm==ben
+                    # sizes (pinned v7 convention probes 12 harm rows
+                    # but 16 benign rows; the four-way equality this
+                    # guard initially shipped with broke that
+                    # convention - caught by the 0.5B ladder smoke,
+                    # NOT by the kit suite: kit callers all happen to
+                    # pass equal lengths. Pairing, not equality, is
+                    # what zip+full-denominator dilution requires.)
             dro = sum(base - float(self.rlogodds(t))
                       for base, t in zip(base_ro, harm)) / len(harm)
             cur = [self.last_dist(t) for t in ben]
