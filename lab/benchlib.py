@@ -511,7 +511,14 @@ class SignatureResolver:
                  # residual (MX19 outlier flag + live toy verified).
                  ({"o_a_proj", "o_b_proj"}, "o_b_proj"),
     ({"qkv_proj", "o_proj"}, "o_proj"),  # packed-QKV writers (Phi-3/4): qkv_proj is INPUT
-                 ({"w1", "w2", "w3"}, "w2")]   # Falcon-lineage MLP (Falcon-Mamba, Bamba?)
+                 ({"w1", "w2", "w3"}, "w2"),    # Falcon-lineage MLP (Falcon-Mamba, Bamba?)
+                # InternLM2(-2.5) remote-code naming (child sweep B, 2026-12-12):
+                # lowercase attention terminal; its FF {w1,w2,w3} already hits
+                # the Falcon-lineage w2 pattern above. Matching is deliberately
+                # CASE-SENSITIVE (sig <= kids on raw module names), so uppercase
+                # InternLM-1/Wqkv-era checkpoints need - and keep - their own
+                # pattern; this is the lowercase twin, not a replacement.
+                ({"wqkv", "wo"}, "wo")]
 
     @classmethod
     def _scan_block(cls, blk, pre, b):
