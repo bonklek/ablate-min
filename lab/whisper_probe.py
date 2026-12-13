@@ -32,7 +32,7 @@ pre = res.layer_write_targets(lab.mdl, NL // 2)
 assert pre, f"no {BLK}.* writers"
 per = round(len(pre) / NL)
 xattn = [p for p in pre if "encoder_attn" in p]
-print(f"WHI-RESOLVER-OK NL {NL} d {lab.d} paths {len(pre)} writers/block {per} "
+print(f"WHI-RESOLVER-OK NL {NL} d {res.d} paths {len(pre)} writers/block {per} "
       f"cross-attn writers {len(xattn)}")
 assert per == 3 and len(xattn) == NL, pre[:6]
 
