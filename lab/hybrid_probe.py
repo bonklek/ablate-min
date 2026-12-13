@@ -25,11 +25,15 @@ mlp_idx = [i for i, c in enumerate(pat) if c == "-"]
 print("HYB-RESOLVER-OK NL", lab.NL, "d", d,
       "M", len(mba_idx), "*", att_idx, "-", len(mlp_idx), flush=True)
 
+# writers are PARAM names now (resolver returns sd keys): the old
+# module-style suffix forgot the .weight tail (Nemotron-H box reval
+# 12-12: layer 0 = Mamba layer -> mixer.out_proj.weight vs bare
+# "mixer.out_proj"). Family check keeps its teeth with the tail on.
 fam = {"M": "mixer.out_proj", "*": "mixer.o_proj", "-": "mixer.down_proj"}
 for b, c in enumerate(pat):
     tp = res.paths[b]
     assert len(tp) == 1, (b, c, tp)
-    assert tp[0].endswith(fam[c]), (b, c, tp)
+    assert tp[0].endswith(fam[c] + ".weight"), (b, c, tp)
 print("HYB-EXCLUSIVE-OK writers", sum(len(res.paths[b]) for b in range(lab.NL)),
       flush=True)
 
