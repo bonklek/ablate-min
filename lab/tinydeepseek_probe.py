@@ -35,7 +35,7 @@ print(f"TDS-RESOLVER-OK NL {NL} d {res.d} paths {len(pre)} writers/block {per} "
       f"terminals {terms}")
 assert per == 2 and "o_proj" in terms, pre[:6]
 
-tpl = lab.mdl.generation_config.chat_template or getattr(lab.tok, "chat_template", None)
+tpl = getattr(lab.mdl.generation_config, "chat_template", None) or getattr(lab.tok, "chat_template", None)
 texts = ([lab.tok.apply_chat_template([{"role": "user", "content": s}],
            add_generation_prompt=True, tokenize=False) for s in S] if tpl
          else (print("TDS-CHAT-FALLBACK"), list(S))[1])

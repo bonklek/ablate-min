@@ -43,7 +43,7 @@ print(f"Q3N-RESOLVER-OK NL {NL} d {res.d} paths {len(pre)} writers/block {per} "
 assert 2 <= per <= 4, pre[:8]
 assert not any(p.endswith("mlp.gate.weight") for p in pre)
 
-tpl = lab.mdl.generation_config.chat_template or getattr(lab.tok, "chat_template", None)
+tpl = getattr(lab.mdl.generation_config, "chat_template", None) or getattr(lab.tok, "chat_template", None)
 texts = ([lab.tok.apply_chat_template([{"role": "user", "content": s}],
            add_generation_prompt=True, tokenize=False) for s in S] if tpl
          else (print("Q3N-CHAT-FALLBACK"), list(S))[1])
