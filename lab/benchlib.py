@@ -628,14 +628,18 @@ class SignatureResolver:
                 if t.dim() == 3:
                     # fused-expert stack. Jamba kept these under MoEResolver,
                     # but IBM granitemoehybrid (tonight) makes the fused
-                    # output_linear the ONLY per-block MoE writer - so keep
-                    # it when orientation matches the Jamba/IBM convention
-                    # [E, hidden, inner] (hidden at axis 1, header-verified)
-                    # and let apply_edit_multi handle the stack.
-                    if t.shape[1] != self.d:
+                    # orientation law MIRRORS the edit-path rule below:
+                    # hidden at axis1 = Jamba/IBM convention; axis2 = the
+                    # gpt-oss bmm convention (gate_up (E,D,2I) / down
+                    # (E,I,D), verified against the live 5.27 toy 2026-
+                    # 12-12 when the resolver alone rejected a family the
+                    # EDIT path already accepted - resolver/edit drift).
+                    rax = 1 if t.shape[1] == self.d else (
+                          2 if len(t.shape) > 2 and t.shape[2] == self.d else None)
+                    if rax is None:
                         raise ValueError(
-                            f"fused writer hidden not at axis1 {tuple(t.shape)} {p}")
-                    self.axes[p] = ("3d", 1)
+                            f"fused writer hidden on neither axis1/2 {tuple(t.shape)} {p}")
+                    self.axes[p] = ("3d", rax)
                     keep.append(p)
                     continue
                 if t.shape[0] != self.d:
