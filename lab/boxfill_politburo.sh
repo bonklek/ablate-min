@@ -6,7 +6,11 @@ log(){ echo "[$(date +%H:%M:%S)] $*"; }
 export BENCH_PY=$HOME/bench/venv/bin/python
 $BENCH_PY - <<'PY'
 from huggingface_hub import snapshot_download as s
-import shutil
+import os, shutil
+RESERVE = int(os.environ.get("BENCH_DISK_RESERVE_GB", "8"))
+# gate = reserve only (was a hard 25 GB head from the empty-disk days;
+# on the shared 3.7 TB volume 25 GB never frees - whole PLAN SKIPped
+# 2026-12-12 despite ample room for the 8 GB plan itself).
 PLAN=[("AntonV/mamba2-130m-hf",0.6),("ai21labs/Jamba-tiny-dev",0.7),
       ("google/bert_uncased_L-6_H-128_A-2",0.1),
       ("answerdotai/ModernBERT-base",0.7),("tiiuae/Falcon-H1-0.5B-Instruct",1.2),
@@ -19,7 +23,7 @@ PLAN=[("AntonV/mamba2-130m-hf",0.6),("ai21labs/Jamba-tiny-dev",0.7),
       ("facebook/opt-350m",1.3)]
 for r,est in PLAN:
     free=shutil.disk_usage('/').free/1e9
-    if free < est+25:
+    if free < est+RESERVE:
         print('FILL-SKIP',r,'free',round(free),flush=True); continue
     s(r, allow_patterns=['*.safetensors','*.json','*.model','tokenizer*','*.jinja','*.txt'])
     print('FILL-OK',r,'free_now',round(shutil.disk_usage('/').free/1e9),flush=True)
