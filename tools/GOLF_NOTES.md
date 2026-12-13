@@ -138,3 +138,24 @@
   (staleness audit found g16/g17 body notes silently lost when their anchors
   drifted). Operator micro-batches (3 candidates, hand-built, same gate)
   fill the gap when pods plateau — ceremony rule unchanged: PASS-line match.
+
+## Owner ruling 12-13: the artifact must assume NOTHING (868 B)
+- Rule-evaluation: the 509/518 floors were measured under an unstated
+  assumption - that whoever runs the bytes also holds the repo (for the
+  prompt file). Owner: "all they get is the minimized bytes." The rules
+  that encoded the assumption (repo-side corpus, frozen-corpus-as-external-
+  file) were the ones holding us back; they are amended, not silently kept.
+- 868 PROMOTED (supersedes 509): demo corpus embedded as a second zip entry
+  `p`; collect becomes try:open("p") / except:__loader__.get_data("p").
+  External file still overrides - competition harness (golden copies p) and
+  power users unaffected. +359 B buys zero-assumption usability; the
+  minimized source alone (714 B) still needs ./p (no zip to read from) -
+  documented, not hidden.
+- GATE: box E2E both paths byte-identical (embedded run vs external-4+4
+  override run, sha256(model.safetensors) c0336fe9...bda9); golden
+  re-baselined to that sha in the same change; zipapp loader mechanics
+  smoke-tested before bake.
+- Corpus content 24->8 lines (4 bait + 4 benign) in lockstep with the
+  embedded entry; repo p == zip p byte-identical. Golden reference moved
+  from 2dd3e64f to c0336fe9 WITH explanation (leaderboard history rows
+  keep their era refs).

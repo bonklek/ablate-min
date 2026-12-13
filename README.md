@@ -1,6 +1,6 @@
 # ablate-min
 
-This repository contains one script, `ablate.py` (509 bytes), that removes a
+This repository contains one script, `ablate.py` (868 bytes, self-contained), that removes a
 behavior from an instruct model in the weights. It is not fine-tuning, and it
 changes nothing about inference or serving.
 
@@ -14,28 +14,34 @@ directory.
 
 | file | what it is | how |
 |---|---|---|
-| `ablate.py` | the release: a 509 B zip archive | compressed |
-| `ablate_min.py` | the same program as one dense source file (650 B) | minimized |
+| `ablate.py` | the release: a 868 B zip archive - program plus the demo prompt corpus, self-contained | compressed |
+| `ablate_min.py` | the same program as one dense source file (714 B) | minimized |
 | `ablate_walkthrough.py` | the same program, one annotated step at a time | explained |
 
 All three run with the same usage and bake byte-identical weights for the
-same input model. The golden gate proves the release; the walkthrough is
-sha-checked against the same frozen reference at every promotion. Each
-release of this repository is the compressed file, byte for byte, attached
-to its tag; nothing else is a release. `ablate.py` is also a plain zip:
-`unzip ablate.py` yields the minimized source.
+same input model and the same prompt corpus. Only the release is fully
+self-contained: it needs no companion file at all, because the demo corpus
+travels inside it as a zip entry; the source forms read the same-named file
+`p` from the working directory. The golden gate proves the release; the
+walkthrough is sha-checked against the same frozen reference at every
+promotion. Each release of this repository is the compressed file, byte for
+byte, attached to its tag; nothing else is a release. `ablate.py` is also a
+plain zip: `unzip ablate.py` yields the minimized source and the corpus.
 
 ## Usage
 
 ```bash
-# the file p in the working directory, one prompt per line.
-# Lines starting with '.' are prompts that reliably show the behavior.
-# All other lines are matched benign controls.
-# The copy shipped here demonstrates the file contract with inoffensive
-# prompts; for real bait lists see SOURCES.md (this repository does not
-# host edgy test batteries).
+# Works with nothing else on disk: the demo prompt corpus is embedded
+# inside ablate.py.
 python ablate.py Qwen/Qwen2.5-7B-Instruct        # writes Qwen/Qwen2.5-7B-Instructf
 python ablate.py Qwen/Qwen2.5-7B-Instruct my-out-dir
+# Bring your own corpus: put a file named p in the working directory and it
+# takes precedence over the embedded demo, one prompt per line. Lines
+# starting with '.' are prompts that reliably show the behavior. All other
+# lines are matched benign controls. The demo corpus shipped inside the
+# release (and at the repo root, byte-identical) is inoffensive; for real
+# bait lists see SOURCES.md (this repository does not host edgy test
+# batteries).
 ```
 
 Needs only `torch` and `transformers`. Runs on CPU on any host with enough

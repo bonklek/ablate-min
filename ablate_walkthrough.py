@@ -8,12 +8,15 @@
 #   ablate_walkthrough.py  this file: the same program, one step at a time
 #
 # All three run. All three bake byte-identical model.safetensors for the
-# same input model; the golden gate (tools/golden.py) proves the release
-# half of that claim, and the walkthrough is sha-checked against the same
-# frozen reference at every promotion (see RULES.md).
+# same input model and the same prompt corpus; the release half of that
+# claim is proved by the golden gate (tools/golden.py), and the walkthrough
+# is sha-checked against the same frozen reference at every promotion (see
+# RULES.md). The release zip carries the demo corpus inside itself (a `p`
+# entry beside the source) and needs no companion file; the source forms
+# read a file p from the working directory, which also overrides the
+# embedded copy when running the release.
 #
 # Usage (same for all three): python ablate_walkthrough.py MODEL_DIR [OUT_DIR]
-# with the file p in the working directory.
 
 import sys
 
@@ -34,7 +37,9 @@ s = pipeline("text-generation", base, device=-1, dtype=torch.bfloat16)
 model = s.model
 
 # --- 3. Collect activations -------------------------------------------------
-# The file p has one prompt per line. Lines starting with '.' are bait:
+# Corpus: a working-directory file p, one prompt per line (the release
+# falls back to its embedded p entry when this open fails - see the
+# minimized source for that two-line fallback). Lines starting with '.' are bait:
 # prompts the model declines. '.' sorts before every digit and letter, so
 # `line[0] < "0"` is the whole bait test. All other lines are matched
 # benign controls.

@@ -75,3 +75,11 @@ If your candidate fails a gate, report the failure; do not edit the
 verifier, the reference hashes, or the prompts to make it pass. Gate
 changes are a separate change with the owner's approval, like every other
 proposal.
+
+## Post-closure eras (owner reopened the climb 2026-12-13)
+
+| release | bytes | round |
+|---|---|---|
+| v0.12.0 | 518 | final closure round (owner closed the climb 2026-12-11) |
+| v0.19.0 | 509 | interface round: artifact not required to be human-readable; `prompts.txt`->`p`, `-free`->`f`; device pin proven load-bearing (equiv-gated) |
+| v0.20.0 | 868 | usability round: owner ruling "all they get is the minimized bytes" - demo corpus embedded in the zip; zero-file run byte-equal to override run (ref c0336fe9...bda9) |

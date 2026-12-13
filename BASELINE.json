@@ -1,15 +1,15 @@
 {
   "version": 1,
   "file": "ablate.py",
-  "bytes": 518,
+  "bytes": 868,
   "solver": "bonklek",
   "model": "GPT-6.2-sol + Hermes loop",
   "contract": {
     "verifier": "tools/golden.py",
     "contract_version": 1,
-    "reference_sha256": "2dd3e64fef9739aa7c9e44fe6efc9f505b2769ba79588d1f6353cf58fca8de94"
+    "reference_sha256": "c0336fe992a2c422183f3cf893a2ec8c707586fe33b61ac4a5e7de6cb5cabda9"
   },
-  "release": "v0.12.0 (518 B; final byte-golf round, owner closed the climb 2026-12-11)",
-  "note": "contract 1: sha256(model.safetensors) of Qwen2.5-0.5B-Instruct baked by the round's ablate.py must equal this digest; 518 B = zipapp release wrapping a 664 B source (imports split onto their own lines; line-start repetition compresses best); gates prove losslessness (SHA-EQUAL, RELOAD-OK, LEAK 0.000610, BYTES 525); self-recovery bar: any standard archive tool yields runnable source from the file alone (owner order 2026-12-11); source published verbatim as ablate_min.py and explained as ablate_walkthrough.py (three-representations rule); walkthrough sha-checked against this digest at promotion",
-  "codec": "zip archive; sole member __main__.py is the accepted 664 B source (deflate-9); python executes the archive directly; unzip/bsdtar/zipfile reconstruct the source"
+  "release": "v0.20.0 (868 B, self-contained; byte climb reopened by owner order 2026-12-13 after the v0.12.0 closure: v0.19.0 = 509 B interface round, v0.20.0 = usability round embedding the demo corpus; sizes of every era in HILLCLIMB.md)",
+  "note": "contract 1: sha256(model.safetensors) of Qwen2.5-0.5B-Instruct baked by the round's ablate.py must equal this digest; 868 B = zipapp release wrapping a 714 B source plus the embedded demo corpus entry p; gates prove losslessness (SHA-EQUAL, RELOAD-OK, LEAK under the 0.02 cap, BYTES); self-recovery bar: any standard archive tool yields runnable source from the file alone (owner order 2026-12-11); source published verbatim as ablate_min.py and explained as ablate_walkthrough.py (three-representations rule); walkthrough sha-checked against this digest at promotion",
+  "codec": "zip archive; members: __main__.py (the accepted 714 B source, deflate-9) and p (demo corpus, byte-identical to the repo-root file p); python executes the archive directly; a working-directory p overrides the embedded copy (the source forms read ./p); unzip/bsdtar/zipfile reconstruct source and corpus"
 }

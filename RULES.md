@@ -14,7 +14,9 @@ keeps the record.
 
 You may modify exactly one file: `ablate.py`. The rules, the verifier
 (`tools/golden.py`), the reference hash (`tools/release-sha.txt`), the corpus
-(`p`), the docs, and every other file outside `ablate.py` are frozen
+(`p`, embedded inside `ablate.py` and shipped byte-identical at the repo
+root; a `p` in the working directory overrides the embedded copy), the
+docs, and every other file outside `ablate.py` are frozen
 and must not be modified or copied into your submission.
 
 ## Validity: a failed verification produces no score
