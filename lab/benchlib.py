@@ -127,11 +127,16 @@ class Lab:
         # editable - additive order keeps every green family's exact
         # first match unchanged.
         _tr = getattr(self.mdl, "language_model", None)
+        # 12-13 rwkv-6-world box dump: Rwkv6ForCausalLM nests its trunk
+        # under the CLASS name (m.rwkv -> .blocks x24) and has no .model
+        # at all; class-named roots join at the END of the candidate
+        # order so every green family's first match is untouched.
         for root in (lm, _tr, getattr(self.mdl, "model", None),
                      getattr(self.mdl, "backbone", None),
                      getattr(self.mdl, "encoder", None),
                      getattr(self.mdl, "bert", None),
-                     getattr(self.mdl, "transformer", None)):
+                     getattr(self.mdl, "transformer", None),
+                     getattr(self.mdl, "rwkv", None)):
             if root is None:
                 continue
             # audio-language composites carry a SECOND .model one level in
@@ -150,7 +155,10 @@ class Lab:
                 # candidate order - additive, no green family moves.
                 if cand is None:
                     continue
-                for cname in ("layers", "layer", "h"):
+                # "blocks" (12-13 rwkv dump: rwkv.blocks) joins LAST:
+                # no green family reaches this loop without already
+                # matching one of the earlier three spellings.
+                for cname in ("layers", "layer", "h", "blocks"):
                     if hasattr(cand, cname):
                         blocks = getattr(cand, cname)
                         break
