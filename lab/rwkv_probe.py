@@ -71,5 +71,5 @@ for nm in res.layer_write_targets(lab.mdl, NL // 2):
     hit += 1
 lab.mdl.load_state_dict(sd, assign=True)
 bake = loss(lab.mdl)
-print("RWKV-DELTA bake {bake - base:+.4f} edits {hit}")
+print(f"RWKV-DELTA bake {bake - base:+.4f} edits {hit}")
 print("RWKV-BAKE-FIRED" if bake > base else "RWKV-BAKE-PASSIVE")
