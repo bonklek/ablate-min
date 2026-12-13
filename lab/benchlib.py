@@ -43,12 +43,20 @@ class Lab:
 
     def __init__(self, model_id, dtype=torch.bfloat16):
         TF = __import__("transformers")
-        self.tok = TF.AutoTokenizer.from_pretrained(
-            model_id, local_files_only=True)   # the bench contract is
+        try:
+            self.tok = TF.AutoTokenizer.from_pretrained(
+                model_id, local_files_only=True)   # the bench contract is
             # offline-complete: without this a repo lacking tokenizer.json
             # (e.g. the OPT family) misses the hub, skips the slow
             # tokenizer fallback, and hard-fails instead of converting
             # from vocab+merges like local_files_only=True does
+        except ValueError:
+            # Custom-tokenizer families (RWKV world, LLaDA-style) carry an
+            # auto_map; escalate trust exactly like the MODEL ladder does,
+            # still offline-complete - the code executes from the already
+            # -verified local snapshot, never fetched fresh.
+            self.tok = TF.AutoTokenizer.from_pretrained(
+                model_id, local_files_only=True, trust_remote_code=True)
         if not getattr(self.tok, "chat_template", None):
             self.tok.chat_template = CHAT_FALLBACK
         # Remote-code families (LLaDA/Dream: zero native 5.x support) load
