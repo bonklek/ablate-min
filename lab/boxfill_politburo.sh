@@ -25,7 +25,10 @@ for r,est in PLAN:
     free=shutil.disk_usage('/').free/1e9
     if free < est+RESERVE:
         print('FILL-SKIP',r,'free',round(free),flush=True); continue
-    s(r, allow_patterns=['*.safetensors','*.json','*.model','tokenizer*','*.jinja','*.txt'])
+    # '*.py' carries remote-code configs (configuration_nemotron_h.py):
+# an incomplete snapshot + local_files_only = IncompleteSnapshotError
+# killed HYB despite cached weights (box lane 2026-12-12).
+s(r, allow_patterns=['*.safetensors','*.json','*.model','*.py','tokenizer*','*.jinja','*.txt'])
     print('FILL-OK',r,'free_now',round(shutil.disk_usage('/').free/1e9),flush=True)
 PY
 for p in mamba2_probe jamba_probe bert_mlm_probe modernbert_probe falconh1_probe whisper_probe tinydeepseek_probe; do

@@ -51,9 +51,11 @@ sd0, n = dict(sd), 0
 for b in edits:
     nm = res.layer_write_targets(lab.mdl, b)[0]
     w = sd0[nm].float()
-    q, _ = torch.linalg.qr((r.unsqueeze(0) @ w[:, :min(64, w.shape[1])]).T)
-    q = q.T[:8]                                   # (8, d) orthonormal rows
-    res.apply_edit_multi(sd, nm, q, 0.5)          # in-place, v9 semantics
+    # rank-1 QR of a slice yielded Q of slice-length (64), not d, and
+    # died in apply_edit_multi - same class as ED-PROBE-EXIT 1
+    # (bench3 box lane 2026-12-12). Pinned semantics are a single
+    # unit direction; v8 bake is the only edit path.
+    res.apply_edit_multi(sd, nm, B.unit(r).unsqueeze(0), 0.5)
     n += 1
 lab.mdl.load_state_dict(sd, assign=True)
 devs = []

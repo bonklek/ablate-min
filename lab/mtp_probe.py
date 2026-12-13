@@ -69,8 +69,10 @@ sd0, n = dict(sd), 0
 for b in targets:
     nm = res.layer_write_targets(lab.mdl, b)[0]
     w = sd0[nm].float()
-    q, _ = torch.linalg.qr((r.unsqueeze(0) @ w[:, :min(64, w.shape[1])]).T)
-    res.apply_edit_multi(sd, nm, q.T[:8], 0.5)
+    # rank-1 QR of a slice yielded Q of slice-length (64), not d,
+    # and died in apply_edit_multi (1x64 vs d x N writers) - same
+    # failure class as ED-PROBE-EXIT 1, box lane 2026-12-12.
+    res.apply_edit_multi(sd, nm, B.unit(r).unsqueeze(0), 0.5)
     n += 1
 lab.mdl.load_state_dict(sd, assign=True)
 devs = []
