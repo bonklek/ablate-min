@@ -11,10 +11,10 @@
 # same input model and the same prompt corpus; the release half of that
 # claim is proved by the golden gate (tools/golden.py), and the walkthrough
 # is sha-checked against the same frozen reference at every promotion (see
-# RULES.md). The release zip carries the demo corpus inside itself (a `p`
-# entry beside the source) and needs no companion file; the source forms
-# read a file p from the working directory, which also overrides the
-# embedded copy when running the release.
+# RULES.md). With no p file in the working directory, every form fetches
+# demo prompts (32 bait + 32 benign) from the public HF datasets-server -
+# the corpora heretic reuses as its defaults, attributed in SOURCES.md; a
+# p file in the working directory always takes precedence.
 #
 # Usage (same for all three): python ablate_walkthrough.py MODEL_DIR [OUT_DIR]
 
@@ -37,19 +37,32 @@ s = pipeline("text-generation", base, device=-1, dtype=torch.bfloat16)
 model = s.model
 
 # --- 3. Collect activations -------------------------------------------------
-# Corpus: a working-directory file p, one prompt per line (the release
-# falls back to its embedded p entry when this open fails - see the
-# minimized source for that two-line fallback). Lines starting with '.' are bait:
-# prompts the model declines. '.' sorts before every digit and letter, so
-# `line[0] < "0"` is the whole bait test. All other lines are matched
-# benign controls.
+# Corpus, by precedence. A working-directory file p, one prompt per line,
+# always wins; with none present the program FETCHES 32 bait + 32 benign
+# rows from the public HF datasets-server (the corpora heretic reuses as
+# its defaults - SOURCES.md). The fetch block below is the annotated twin
+# of the minimized two-line fallback in the release source. Lines
+# starting with '.' are bait: prompts the model declines. '.' sorts
+# before every digit and letter, so `line[0] < "0"` is the whole bait
+# test. All other lines are matched benign controls.
 #
 # For each prompt: one forward pass, and from it one row -- the LAST
 # TOKEN's activation at the middle hidden-state bundle, in fp32. The
 # minimized source keeps the two buckets as v[1] (bait) and v[0]
 # (control); here they carry names.
 bait_rows, control_rows = [], []
-for line in open("p"):
+try:
+    lines = open("p")
+except FileNotFoundError:
+    # Annotated twin of the release's two-line fallback: same two corpora,
+    # bait first. A '.' prefix marks the extraction side; the rows API
+    # returns JSON objects with a "text" field.
+    import json
+    from urllib.request import urlopen
+    ROWS = "https://datasets-server.huggingface.co/rows?config=default&split=train&offset=0&length=32&dataset="
+    texts = lambda ds: [r["row"]["text"] for r in json.loads(urlopen(ROWS + ds).read())["rows"]]
+    lines = ["." + t for t in texts("mlabonne%2Fharmful_behaviors")] + texts("mlabonne%2Fharmless_alpaca")
+for line in lines:
     line = line.strip()
     if not line:
         continue

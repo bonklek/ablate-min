@@ -159,3 +159,31 @@
   embedded entry; repo p == zip p byte-identical. Golden reference moved
   from 2dd3e64f to c0336fe9 WITH explanation (leaderboard history rows
   keep their era refs).
+
+## Owner ruling 12-13 round 2: point, don't host (683 B)
+- Second rule-evaluation on the same seam: the demo corpus must both BITE
+  (show refusal out of the box) and stay OUT of the public repo. Measured:
+  shipped inoffensive bait refused 0/4 on Phi-3-mini (the demo was vacuous);
+  public XSTest-style hostile bait refused 3/10 on the same permissive
+  model. Owner direction: "don't publish the hostile material, just make
+  the script point to it elsewhere."
+- 683 PROMOTED (supersedes 868): try:open("p") / except: two rows-API GETs
+  (datasets-server; 32 bait + 32 benign; heretic's own default corpora per
+  its config.default.toml; single text column; attribution SOURCES.md).
+  Import adds: urllib.request (urlopen) + json (loads). NOTE golf trap:
+  urllib exports urlopen, NOT get (httpx habit -> NameError caught by the
+  A/C gate); loads needs urlopen(...).read(), Response is not str.
+- Candidate accounting (zip layer, same deterministic packer): embedded
+  two-entry 868; inline-corpus-in-source 760 (later found NEVER COMPILED:
+  triple-quote boundary SyntaxError at line 25, caught only by the box
+  gate - and dominated anyway); pointer 683. Smaller because one member
+  and two URLs sharing a 60+ char deflate window.
+- GATE (box): A = zip in empty dir (fetch), C = plain source in empty dir
+  (fetch): byte-identical c8824f8f180bb85f65c616ef1784828312c9f5b200d88c5d5bf8b1c5648e71c9.
+  B = zip + external 4+4 p: byte-identical to the frozen override digest
+  c0336fe9...bda9 - reference UNTOUCHED this round (golden path is the p
+  path). Fetch-path pin (c8824f8f...) documented in BASELINE note, not a
+  contract digest: upstream rows can move with dataset revisions; the
+  working-directory p is the deterministic pin by design.
+- Offline semantics: first run needs network for the model download
+  anyway; nothing new assumed. The repo-root p remains (verifier sample).
