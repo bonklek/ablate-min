@@ -30,7 +30,13 @@ def load_lab(repo):
     for root in (os.path.expanduser("~/bench/hf"),
                  os.path.expanduser("~/.cache/huggingface/hub")):
         if os.path.isdir(os.path.join(root, sub)):
-            os.environ["HF_HOME"] = root
+            # hub cache dirs live at $HF_HOME/hub/models--*: pointing
+            # HF_HOME AT the hub subdir made every lookup miss (the
+            # hub then searched .../hub/hub/models--* - six rounds of
+            # "couldn't connect" under HF_HUB_OFFLINE=1 were this one
+            # line, not the network)
+            os.environ["HF_HOME"] = (os.path.dirname(root)
+                                     if root.endswith("/hub") else root)
             return B.Lab(repo)  # offline: resolves from that cache
     return None
 
@@ -49,7 +55,11 @@ def resample(vec, n):
 
 
 def main():
-    small, big = "facebook/opt-125m", "facebook/opt-350m"
+    # PRE_REG addendum 12-12 night: the frozen OPT anchor is counter-
+    # factual (opt-350m is d=1024, not 768) and unrunnable under the
+    # frozen "no dimension mapping" rule; the replacement pair below is
+    # genuinely same-width d=768. Gate shape unchanged.
+    small, big = "facebook/opt-125m", "openai-community/gpt2"
     ls, lb = load_lab(small), load_lab(big)
     if ls is None or lb is None:
         print("TP-SKIP missing artifact(s); run after boxfill fetches")
