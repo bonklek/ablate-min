@@ -20,9 +20,6 @@ res = B.SignatureResolver(lab.mdl)
 CTX = (lab.mdl.config.to_dict().get("max_position_embeddings")
        or lab.mdl.config.to_dict().get("n_positions") or 512)  # was lab.ctx
 
-CTX = (lab.mdl.config.to_dict().get("max_position_embeddings")
-       or lab.mdl.config.to_dict().get("n_positions") or 512)  # was lab.ctx
-
 pre = res.layer_write_targets(lab.mdl, NL // 2)
 assert pre, f"no {BLK}.* writers"
 term_of = lambda p: p.rsplit(".", 2)[-2] if p.endswith(".weight") else p.rsplit(".", 1)[-1]
