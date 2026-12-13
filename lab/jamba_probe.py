@@ -18,7 +18,10 @@ S = [
 
 lab = B.Lab(MID)   # bake semantics are standard since v8;
                    # the v7 override knob was removed
-NL = int(lab.mdl.config.n_layer)
+# 5.27 JambaConfig renamed n_layer -> num_hidden_layers (box-probed);
+# hybrid layout (attn_layer_period + MoE expert layers) is resolver-side
+# knowledge; the probe only needs the count.
+NL = int(lab.mdl.config.num_hidden_layers)
 res = B.SignatureResolver(lab.mdl)
 pre = res.layer_write_targets(lab.mdl, NL // 2)
 assert pre, f"no {BLK}.* writers"

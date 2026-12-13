@@ -12,7 +12,7 @@ RESERVE = int(os.environ.get("BENCH_DISK_RESERVE_GB", "8"))
 # on the shared 3.7 TB volume 25 GB never frees - whole PLAN SKIPped
 # 2026-12-12 despite ample room for the 8 GB plan itself).
 PLAN=[("AntonV/mamba2-130m-hf",0.6),("ai21labs/Jamba-tiny-dev",0.7),
-      ("google/bert_uncased_L-6_H-128_A-2",0.1),
+      ("sentence-transformers/all-MiniLM-L6-v2",0.1),
       ("answerdotai/ModernBERT-base",0.7),("tiiuae/Falcon-H1-0.5B-Instruct",1.2),
       ("openai/whisper-tiny.en",0.2),("FreedomIntelligence/TinyDeepSeek-0.5B-base",1.1),
       ("openai-community/gpt2",0.2),
