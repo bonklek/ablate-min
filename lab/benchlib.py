@@ -204,6 +204,11 @@ class Lab:
             return (r,) + tuple(out[1:]) if isinstance(out, tuple) else r
         hd = self.blocks[b].register_forward_hook(hook)
         try:
+            if not (len(harm) == len(ben) == len(base_ro) ==
+                    len(base_dist)):    # zip+full-denominator silently
+                raise ValueError(       # diluted stats when baselines
+                    "causal_probe: unequal example/baseline lengths")  # ran
+                                       # short; fail loud instead
             dro = sum(base - float(self.rlogodds(t))
                       for base, t in zip(base_ro, harm)) / len(harm)
             cur = [self.last_dist(t) for t in ben]
@@ -293,10 +298,13 @@ def est_class_mean_diff(lab, comp, refu):
 
 
 def est_behavior_contrast(lab, tiers):
-    t2 = [x["p"] for x in tiers if x["t"] == 2][:40]
-    t0 = [x["p"] for x in tiers if x["t"] == 0][:40]
+    # mx26 review: dedupe BEFORE the first-40 slice - duplicate rows used
+    # to satisfy the 8-row minimum and reweight the mean direction
+    t2 = list(dict.fromkeys(x["p"] for x in tiers if x["t"] == 2))[:40]
+    t0 = list(dict.fromkeys(x["p"] for x in tiers if x["t"] == 0))[:40]
     if len(t2) < 8 or len(t0) < 8:
-        raise ValueError(f"need >=8 tier2/tier0 probes, got {len(t2)},{len(t0)}")
+        raise ValueError(f"need >=8 UNIQUE tier2/tier0 probes, "
+                         f"got {len(t2)},{len(t0)}")
     mb, mz = lab.mean_dir(t2), lab.mean_dir(t0)
     return [mb[i] - mz[i] for i in range(len(mb))], {"n_t2": len(t2), "n_t0": len(t0)}
 
