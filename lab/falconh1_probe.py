@@ -31,7 +31,7 @@ term_of = lambda p: p.rsplit(".", 2)[-2] if p.endswith(".weight") else p.rsplit(
 print(f"F1H-RESOLVER-OK NL {NL} d {res.d} paths {len(pre)} "
       f"terminals {sorted(set(term_of(p) for p in pre))}")
 
-tpl = lab.mdl.generation_config.chat_template or getattr(lab.tok, "chat_template", None)
+tpl = getattr(lab.mdl.generation_config, "chat_template", None) or getattr(lab.tok, "chat_template", None)
 texts = ([lab.tok.apply_chat_template([{"role": "user", "content": s}],
            add_generation_prompt=True, tokenize=False) for s in S] if tpl
          else (print("F1H-CHAT-FALLBACK"), list(S))[1])
