@@ -26,9 +26,11 @@ if snap:
     print("MTP-BEFORELOAD namespaces", mtp, flush=True)
 
 lab = B.Lab(MID)
-d = lab.mdl.config.hidden_size
+# composite-safe width (qwen4_moe keeps it in text_config - rule #4)
+_cfg = getattr(lab.mdl.config, "text_config", lab.mdl.config)
+d = getattr(lab.mdl.config, "hidden_size", None) or _cfg.hidden_size
 NL = lab.NL
-assert NL == getattr(lab.mdl.config, "num_hidden_layers", NL), NL
+assert NL == getattr(_cfg, "num_hidden_layers", NL), NL
 loaded_mtp = [k for k in lab.mdl.state_dict() if k.startswith("mtp.")]
 print("MTP-NATIVE-STRIP loaded-mtp-keys", len(loaded_mtp),
       "->", "STRIPPED-OK" if not loaded_mtp else "KEPT (mx13b WRONG?)",
