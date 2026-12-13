@@ -1112,7 +1112,32 @@ def test_sig_resolver_gpt2_conv1d_kit():
     assert not torch.allclose(Wn, W), "edit was a no-op"
 
 
-def test_zoo_families_zero_to_minimal_code():
+def test_internlm2_lowercase_attention_writer():
+    """Child sweep B (empirical zoo fleet): internlm2_5 remote code names the
+    attention writer lowercase wo{wqkv}; uppercase Wqkv/Wo (InternLM-1/Jamba
+    era) must NOT match it - matching is case-sensitive by construction."""
+    def _blk():
+      blk = nn.Module()
+      blk.attention = nn.Module()
+      blk.attention.wqkv = nn.Linear(D, 3 * D)
+      blk.attention.wo = nn.Linear(D, D)
+      blk.feed_forward = nn.Module()
+      blk.feed_forward.w1 = nn.Linear(D, 2 * D)
+      blk.feed_forward.w2 = nn.Linear(2 * D, D)
+      blk.feed_forward.w3 = nn.Linear(D, 2 * D)
+      return blk
+    blk = _blk()
+    holder = nn.Module()
+    holder.config = FakeCfg()
+    holder.model = nn.Module()
+    holder.model.layers = nn.ModuleList([blk, _blk()])
+    keys = B.SignatureResolver(holder).paths[0]
+    assert "model.layers.0.attention.wo.weight" in keys
+    assert "model.layers.0.feed_forward.w2.weight" in keys
+    assert len([k for k in keys if k.endswith("wo.weight")]) == 1
+
+
+
     """Census lap (MX19 zoo sweep, live-toy verified on 5.27):
     OPT + BART resolve with ZERO new code (Whisper's {q,k,v,out_proj}
     and {fc1,fc2} patterns + the model.decoder.layers root cover them -
