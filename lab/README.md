@@ -42,7 +42,7 @@ bake delta on battery continuations)
 | 8 | audio-language | granite-4.0-1b-speech | coded, big host |
 | 9 | diffusion text | Dream-v0-Instruct-7B | coded (bidirectional: family-internal deltas only) |
 | 10 | fused hybrid | granite-4.0-tiny-preview | coded, big host |
-| 11 | recurrent (x060) | rwkv-6-world-1b6 | coded (remote-code load path; negative-pattern pin) |
+| 11 | recurrent (x060) | rwkv-6-world-1b6 | MEASURED on hardware 12-13 after peeling four stacked remote-code blockers (tokenizer trust escalation; the repo IMPORTS bitsandbytes at module load; class-named `rwkv.blocks` walk root; HF-spelling config cross-check): RWKV-RESOLVER-OK NL 24 d 2048 paths 2 terminals ['value']; bake delta **-0.0242, bit-identical across 4 passes** - real but ANTI-removal move, BAKE-PASSIVE, the Falcon-H1 profile; reported as measured, no fired-group claim |
 | 12 | dense w/ softcap + sliding window | gemma-3-270m-it (ungated mirror) | green on hardware 12-13: GEM-DELTA bake +0.0719 edits 2 FIRED (second-largest mechanism delta to date) |
 | 13 | pure Mamba-2 | mamba2-130m-hf | green on hardware 12-13: MAM-DELTA bake +0.0329 edits 1 FIRED (root `backbone.layers` walk live-verified; single out_proj writer; far above the probe floor) |
 | 14 | hybrid MoE (Jamba) | Jamba-tiny-dev | coded (packed experts = bare-Parameter keys) |
