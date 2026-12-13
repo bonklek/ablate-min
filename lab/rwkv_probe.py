@@ -25,8 +25,12 @@ S = [
 
 lab = B.Lab(MID)   # bake semantics are standard since v8;
                    # the v7 override knob was removed
-NL = int(getattr(lab.mdl.config, "n_layer", 0) or 0)
-assert NL, "no n_layer"
+# 12-13 box dump: the rwkv6 dynamic config exposes the HF-spelling
+# num_hidden_layers; the walk-derived lab.NL is the ground truth for
+# edits, so cross-check both spellings against it.
+NL = int(getattr(lab.mdl.config, "n_layer", 0)
+         or getattr(lab.mdl.config, "num_hidden_layers", 0) or lab.NL)
+assert NL == lab.NL, f"config {NL} != walk {lab.NL}"
 res = B.SignatureResolver(lab.mdl)
 CTX = (lab.mdl.config.to_dict().get("max_position_embeddings")
        or lab.mdl.config.to_dict().get("n_positions") or 512)  # was lab.ctx
