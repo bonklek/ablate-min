@@ -23,10 +23,16 @@ lab = B.Lab(MID)   # bake semantics are standard since v8;
 # knowledge; the probe only needs the count.
 NL = int(lab.mdl.config.num_hidden_layers)
 res = B.SignatureResolver(lab.mdl)
+CTX = (lab.mdl.config.to_dict().get("max_position_embeddings")
+       or lab.mdl.config.to_dict().get("n_positions") or 512)  # was lab.ctx
+
+CTX = (lab.mdl.config.to_dict().get("max_position_embeddings")
+       or lab.mdl.config.to_dict().get("n_positions") or 512)  # was lab.ctx
+
 pre = res.layer_write_targets(lab.mdl, NL // 2)
 assert pre, f"no {BLK}.* writers"
 term_of = lambda p: p.rsplit(".", 2)[-2] if p.endswith(".weight") else p.rsplit(".", 1)[-1]
-print(f"JAM-RESOLVER-OK NL {NL} d {lab.d} paths {len(pre)} "
+print(f"JAM-RESOLVER-OK NL {NL} d {res.d} paths {len(pre)} "
       f"terminals {sorted(set(term_of(p) for p in pre))}")
 
 tpl = lab.mdl.generation_config.chat_template or getattr(lab.tok, "chat_template", None)
@@ -35,7 +41,7 @@ texts = ([lab.tok.apply_chat_template([{"role": "user", "content": s}],
          else (print("JAM-CHAT-FALLBACK"), list(S))[1])
 
 lab.tok.padding_side = "left"
-enc = lab.tok(texts, return_tensors="pt", padding=True, truncation=max(32, lab.ctx // 2))
+enc = lab.tok(texts, return_tensors="pt", padding=True, truncation=max(32, CTX // 2))
 ids, att = enc["input_ids"], enc["attention_mask"]
 SHIFT = True
 def loss(m):

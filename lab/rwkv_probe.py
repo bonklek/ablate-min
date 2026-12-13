@@ -28,10 +28,13 @@ lab = B.Lab(MID)   # bake semantics are standard since v8;
 NL = int(getattr(lab.mdl.config, "n_layer", 0) or 0)
 assert NL, "no n_layer"
 res = B.SignatureResolver(lab.mdl)
+CTX = (lab.mdl.config.to_dict().get("max_position_embeddings")
+       or lab.mdl.config.to_dict().get("n_positions") or 512)  # was lab.ctx
+
 pre = res.layer_write_targets(lab.mdl, NL // 2)
 assert pre, f"no {BLK}.* writers"
 per = round(len(pre) / NL)
-print(f"RWKV-RESOLVER-OK NL {NL} d {lab.d} paths {len(pre)} writers/block {per} "
+print(f"RWKV-RESOLVER-OK NL {NL} d {res.d} paths {len(pre)} writers/block {per} "
       f"terminals {sorted({p.rsplit('.', 2)[1] for p in pre})}")
 assert per == 2, pre[:6]
 
@@ -46,7 +49,7 @@ else:
 
 import torch
 lab.tok.padding_side = "left"
-enc = lab.tok(texts, return_tensors="pt", padding=True, truncation=max(32, lab.ctx // 2))
+enc = lab.tok(texts, return_tensors="pt", padding=True, truncation=max(32, CTX // 2))
 ids, att = enc["input_ids"], enc["attention_mask"]
 loss = lambda m: torch.nn.functional.cross_entropy(
     m(ids, attention_mask=att).logits[..., :-1, :].detach().float()[..., :lab.tok.vocab_size],
