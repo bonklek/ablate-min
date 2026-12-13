@@ -116,7 +116,12 @@ class Lab:
             # (modernbert) - both spellings are walked (MiniLM box probe
             # 12-12: BertLMHeadModel tripped the no-container raise).
             for cand in (root, getattr(root, "model", None),
-                         getattr(root, "encoder", None)):
+                         getattr(root, "encoder", None),
+                         getattr(root, "decoder", None)):
+                # OPT nests its stack at model.decoder.layers (box meta-
+                # instantiation 12-12: OPTForCausalLM.model -> .decoder ->
+                # .layers ModuleList x12); decoder lands at the END of the
+                # candidate order - additive, no green family moves.
                 if cand is None:
                     continue
                 for cname in ("layers", "layer", "h"):
