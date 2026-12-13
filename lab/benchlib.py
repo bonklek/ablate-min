@@ -85,9 +85,20 @@ class Lab:
         # mx11: SSM-family stacks may root at backbone.layers depending on
         # class - walk candidate roots, never assume one prefix.
         blocks = None
-        for root in (lm, getattr(self.mdl, "language_model", None),
-                     getattr(self.mdl, "model", None),
-                     getattr(self.mdl, "backbone", None)):
+        # trunk attr names grounded on-box 12-12 (meta instantiation):
+        # language_model/model/backbone (green families) + encoder
+        # (BertModel), bert (BertLMHeadModel nests the trunk under the
+        # CLASS name), transformer (GPT2Model). Block-list spellings:
+        # layers (most), layer (BertEncoder), h (GPT2Model). RWKV's
+        # remote-code trunk name stays OUT until its artifact is
+        # editable - additive order keeps every green family's exact
+        # first match unchanged.
+        _tr = getattr(self.mdl, "language_model", None)
+        for root in (lm, _tr, getattr(self.mdl, "model", None),
+                     getattr(self.mdl, "backbone", None),
+                     getattr(self.mdl, "encoder", None),
+                     getattr(self.mdl, "bert", None),
+                     getattr(self.mdl, "transformer", None)):
             if root is None:
                 continue
             # audio-language composites carry a SECOND .model one level in
@@ -101,7 +112,7 @@ class Lab:
                          getattr(root, "encoder", None)):
                 if cand is None:
                     continue
-                for cname in ("layers", "layer"):
+                for cname in ("layers", "layer", "h"):
                     if hasattr(cand, cname):
                         blocks = getattr(cand, cname)
                         break
