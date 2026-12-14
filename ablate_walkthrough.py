@@ -31,11 +31,16 @@ from urllib.request import urlopen
 # --- 1. Arguments -----------------------------------------------------------
 # argv[1] is the model to edit; an optional argv[2] names the output
 # directory. Without it the output is "<model>f".
-_, base, *extra = sys.argv
 # Friendlier than the raw unpack error, and the doubled byte budget now
-# covers it: missing arguments print a usage line and stop.
-if len(sys.argv) < 3:
-    raise SystemExit("usage: ablate MODEL [OUT_DIR]")
+# covers it: missing arguments print a usage line and stop. Order and
+# threshold here were corrected by an external hostile audit (mx40): the
+# unpack must come AFTER the guard (a bare invocation raised a raw
+# ValueError before ever printing usage), and the guard must demand only
+# the argument that is actually required - the output directory has a
+# default, so asking for three argv entries rejected a valid call.
+if len(sys.argv) < 2:
+    raise SystemExit("usage: MODEL [OUT]")
+_, base, *extra = sys.argv
 
 # --- 2. Load ----------------------------------------------------------------
 # GPU if CUDA is actually available, CPU otherwise, in bfloat16. The GPU
@@ -98,7 +103,7 @@ if not (any(x[0] == "." for x in lines) and any(x[0] != "." for x in lines)):
     # worse than a crash. (An older draft tried translating the lab's
     # 0/1 label format here; dropped as unverified folklore - the dot
     # contract is the only contract, and it is documented.)
-    print("WARN p-file has no bait/benign split under the dot contract; using fetched HF defaults", flush=True)
+    print("WARN p-file lacks bait/benign dot split; using HF defaults", flush=True)
     lines = fetch()
 for line in lines:
     is_bait = line[0] == "."
