@@ -75,3 +75,31 @@ repo context and no bespoke decoding step. The three representations (compressed
 `ablate_walkthrough.py`) are updated together at every promotion, and
 the walkthrough is sha-checked against the frozen reference before the
 promotion is tagged.
+
+## RULES v2 (owner direction 2026-12-14; byte budget replaced by evidence budget)
+
+- **Byte budget, not byte era.** The owner granted a 400 B expansion
+  budget and later doubled it (cap 1,400 B over the 1,083 B baseline).
+  Every spend must name the review finding, runtime bug, or lab row that
+  pays for it, and science arms keep "no row, no bytes".
+- **No wildcard imports.** `from torch import*` shadows the builtins
+  `any`/`sum`/`max` and buried a runtime crash three builds deep; star
+  imports also hid which names the program actually needs. Explicit
+  imports cost ~45 B and delete the whole shadowing defect class.
+- **Keyword-only library calls.** Positional "floor shapes" were slot
+  coincidences: `pipeline`'s third positional slot is `config`, and
+  `apply_chat_template`'s None-tail was only accidentally correct. A
+  live signature check, not memory, decides a signature.
+- **Runtime smoke is a gate.** `py_compile` is not a behavior gate. No
+  promotion claim without a tiny-model run that executes every new line
+  (three compile-green candidates died at first execution).
+- **Requirements live in the README, not the zip.** Putting a
+  `requirements.txt` member inside the release was measured at +144 B
+  under the deterministic recipe (member name stored twice); 1,312 + 144
+  exceeds the 1,400 B cap, so it is rejected under the budget until a
+  row justifies it. The manifest line prints the installed version
+  anyway.
+- Deterministic packaging: the release zip is built with Python's
+  `zipfile` (member `__main__.py`, 1980-01-01 timestamp, deflate level
+  9), which reproduces the 683 B reference byte-for-byte; generic CLI
+  zips cost ~50 B more in metadata fields and dates.
