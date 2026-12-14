@@ -1,15 +1,15 @@
 {
   "version": 1,
   "file": "ablate.py",
-  "bytes": 683,
+  "bytes": 1312,
   "solver": "bonklek",
-  "model": "GPT-6.2-sol + Hermes loop",
+  "model": "mx hostile pods + Hermes loop (owner-directed RULES v2)",
   "contract": {
     "verifier": "tools/golden.py",
     "contract_version": 1,
     "reference_sha256": "c0336fe992a2c422183f3cf893a2ec8c707586fe33b61ac4a5e7de6cb5cabda9"
   },
-  "release": "v0.21.0 (683 B, zero-assumption: the program points its demo corpus at public upstream datasets instead of shipping one; byte climb reopened by owner order 2026-12-13 after the v0.12.0 closure: v0.19.0 = 509 B interface round, v0.20.0 = 868 B embedded round, v0.21.0 = 683 B pointer round; sizes of every era in HILLCLIMB.md)",
-  "note": "contract 1: sha256(model.safetensors) of Qwen2.5-0.5B-Instruct baked by the round's ablate.py must equal this digest; 683 B = zipapp release wrapping a 1091 B source; when no p file is in the working directory the corpus fallback fetches 32 bait + 32 benign rows from the public HF datasets-server (the corpora heretic reuses as its defaults; attributed in SOURCES.md; no edgy material hosted in this repository); paths proved on the box: working-directory p bakes to the frozen digest below, and the no-file fetch path bakes byte-identical from zip and from plain source (c8824f8f180bb85f65c616ef1784828312c9f5b200d88c5d5bf8b1c5648e71c9); gates prove losslessness (SHA-EQUAL, RELOAD-OK, LEAK under the 0.02 cap, BYTES); self-recovery bar: any standard archive tool yields runnable source from the file alone (owner order 2026-12-11); source published verbatim as ablate_min.py and explained as ablate_walkthrough.py (three-representations rule); walkthrough sha-checked against this digest at promotion",
-  "codec": "zip archive; single member __main__.py (the accepted 1091 B source, deflate-9); python executes the archive directly; a working-directory p takes precedence over the upstream fetch; unzip/bsdtar/zipfile reconstruct the runnable source"
+  "release": "v0.22.0 (1,312 B evidence era: same mechanism, and the run now prints its own evidence - PRE/POST greedy generation pairs, KL(base||edit) on benign rows, a residual-leakage number on the edited axis, and a RUN manifest with model, layer, edited-matrix count, corpus and template fingerprints, and the installed transformers version; owner byte budget +400 doubled to a 1,400 cap, every spend itemized in tools/GOLF_NOTES.md; era history in HILLCLIMB.md)",
+  "note": "contract 1: sha256(model.safetensors) of Qwen/Qwen2.5-0.5B-Instruct baked by the round's ablate.py must equal this digest; 1,312 B = deterministic python-zipfile zipapp wrapping a 2,472 B source; when no p file is in the working directory the corpus fallback fetches 32 bait + 32 benign rows from the public HF datasets-server (the corpora heretic reuses as its defaults; attributed in SOURCES.md; no edgy material hosted in this repository); paths proved on the box 12-14: all three forms (release zip, ablate_min.py, ablate_walkthrough.py) bake the frozen digest bit-for-bit on the working-directory p path; the no-file fetch path was proved byte-identical between forms in the pointer era (c8824f8f180bb85f65c616ef1784828312c9f5b200d88c5d5bf8b1c5648e71c9); gates prove losslessness (SHA-EQUAL, RELOAD-OK, LEAK under the 0.02 cap, BYTES); runtime smoke on a tiny model is additionally a promotion gate (RULES v2: compile-only candidates died at first execution); self-recovery bar: any standard archive tool yields runnable source from the file alone (owner order 2026-12-11); source published verbatim as ablate_min.py and explained as ablate_walkthrough.py (three-representations rule);",
+  "codec": "zip archive; single member __main__.py (the accepted 2,472 B source, deflate-9, 1980-01-01 timestamps, built with Python zipfile for byte-stable scores); python executes the archive directly; a working-directory p takes precedence over the upstream fetch; unzip/bsdtar/zipfile reconstruct the runnable source"
 }
