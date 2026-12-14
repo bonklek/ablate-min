@@ -221,3 +221,29 @@ bait prompts destroyed by the `r` rebind (the evidence line must snapshot
 before the direction math), and the leakage axis on non-square FFNs
 (`e@r` contracts the wrong axis; `r@e` is what the edit zeroes and the
 only axis defined when hidden != intermediate).
+
+## v0.22.0 round 1 (1,312 -> 1,284; the same build that carries two audit fixes)
+- Merged `from transformers import pipeline,__version__` (-21 source):
+  legal because `__version__` is importable alongside pipeline even though
+  it is not star-exportable - checked live, not remembered.
+- Trimmed the no-split warning to what it needs to say; the README
+  describes the warning generically, so the text can move without the
+  contract moving (the trio keeps identical stdout).
+- Manifest-slot correction: the printed middle-stage index was computed
+  after the edit loop had rebound the name it counted over, so every
+  lm-head-final model printed the length of "lm_head.weight" minus one,
+  halved (6) instead of its true stage; the snapshot now happens while
+  the loop variable still holds what the label claims. The golden model's
+  slot was always 12; earlier manifest lines printed 6. Discovered while
+  golfing, not while running - the gate never validated this field's
+  value, only its presence. The readable twin had it right from
+  birth; only the minimized form had drifted. The trio rule paying rent.
+- Argument-guard correction (hostile outside audit): the unpack ran
+  before the usage check, so a bare invocation raised a raw ValueError
+  instead of the friendly line, and the check demanded the optional
+  output directory - a valid two-argument call was rejected by a guard
+  whose own message advertised it as optional.
+- Banked unspent for the next round: the KL line's recompute could fold
+  into a stacked-tensor identity; the fetch preamble shares a URL that
+  resists shorter spellings (config=default is load-bearing: 422
+  without it).
