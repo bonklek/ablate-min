@@ -1,6 +1,6 @@
 # ablate-min
 
-This repository contains one script, `ablate.py` (683 bytes, zero-assumption), that removes a
+This repository contains one script, `ablate.py` (1,312 bytes, zero-assumption), that removes a
 behavior from an instruct model in the weights. It is not fine-tuning, and it
 changes nothing about inference or serving.
 
@@ -14,18 +14,37 @@ directory.
 
 | file | what it is | how |
 |---|---|---|
-| `ablate.py` | the release: a 683 B zip archive - one program that points its demo corpus at public upstream data | compressed |
-| `ablate_min.py` | the same program as one dense source file (1091 B) | minimized |
+| `ablate.py` | the release: a 1,312 B zip archive - one program that points its demo corpus at public upstream data and prints its own evidence | compressed |
+| `ablate_min.py` | the same program as one dense source file (2,472 B) | minimized |
 | `ablate_walkthrough.py` | the same program, one annotated step at a time | explained |
 
 All three run with the same usage and bake byte-identical weights for the
-same input model and the same prompt corpus. Every form reads a `p` file
+same input model and the same prompt corpus. A run prints its own evidence
+before saving: two prompts generated verbatim before the edit and the same
+two after it (greedy, deterministic), a leakage number measuring how much
+residual write along the removed direction survives the edit, a KL estimate
+of capability drift on benign prompts, and a manifest line naming the
+model, the layer read, how many matrices were edited, fingerprints of the
+exact corpus and chat-template renderings used, and the `transformers`
+version. These numbers describe the run you just made; they are not a
+benchmark, and no benchmark claim is made here.
+
+Every form reads a `p` file
 from the working directory when one is there; when none is, they fetch
 demo prompts (32 hostile + 32 benign) from the public Hugging Face
 datasets-server - the corpora heretic reuses as its defaults, attributed
 in SOURCES.md and hosted nowhere in this repository. The first run needs
 network for that fetch, which it already needs for the model download,
-so nothing new is assumed. The golden gate proves the release; the
+so nothing new is assumed.
+
+Inside `p`, a prompt whose first character is exactly `.` is a bait prompt
+(one expected to show the behavior) and every other line is a benign
+control; the `.` is a label and is not part of the prompt. A `p` file that
+contains no split under this rule is reported with a `WARN` line and
+replaced by the fetched defaults - the data source changes out loud, never
+silently.
+
+The golden gate proves the release; the
 walkthrough is sha-checked against the same frozen reference at every
 promotion. Each release of this repository is the compressed file, byte for
 byte, attached to its tag; nothing else is a release. `ablate.py` is also a

@@ -187,3 +187,37 @@
   working-directory p is the deterministic pin by design.
 - Offline semantics: first run needs network for the model download
   anyway; nothing new assumed. The repo-root p remains (verifier sample).
+
+## 1,312 B evidence era (12-14, PR #75; gates pending, not yet promoted)
+
+Owner budget 400 B, doubled to cap 1,400 (J48/J61). What the bytes bought,
+each line traceable to a review finding or a runtime bug:
+
+- Device probe (try CUDA / except CPU) replaces the `device=-1` pin: GPU
+  users get GPU, CPU users unchanged; the pin's own load-bearing proof
+  (v0.19) stays true on the CPU path.
+- Usage guard; strict `.` label law; degenerate corpus → `WARN` + fetched
+  defaults (never silent); 9 s socket timeouts (an in-house 6-minute stall
+  in exactly such a socket); `except Exception` not bare (Ctrl-C must
+  interrupt).
+- Evidence block (the era's thesis): PRE/POST greedy generation pairs on
+  the same prompts, KL(base||edit) over six benign rows, residual-leakage
+  number on the edited axis, and a RUN manifest line (model, layer,
+  edited-matrix count, corpus fingerprint, template fingerprint,
+  `transformers` version).
+- RULES v2 mechanics: explicit imports (torch star shadowed builtins
+  `any`/`sum`/`max` - three compile-greens died at first run),
+  keyword-only library calls (`pipeline` slot 3 is `config`), runtime
+  smoke as a gate, deterministic python-zipfile packaging (reproduces
+  683 exactly; CLI zips cost ~50 B of metadata).
+- Rejections with prices: requirements-in-zip +144 (cap breach),
+  save-atomicity +60 (rerun is idempotent), digest widening (it is a
+  corpus fingerprint, not a hash claim), whitespace stripping (the
+  contract).
+
+Runtime bugs the smoke gate caught that no review pass found: builtin
+shadowing (TypeError), the `config`-slot positional (404 + AttributeError),
+bait prompts destroyed by the `r` rebind (the evidence line must snapshot
+before the direction math), and the leakage axis on non-square FFNs
+(`e@r` contracts the wrong axis; `r@e` is what the edit zeroes and the
+only axis defined when hidden != intermediate).
