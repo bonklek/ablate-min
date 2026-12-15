@@ -234,12 +234,17 @@ def fit(plan, diag, review, expected):
 
         cutoff = min(cutoffs, key=error)
         predicted = decisions(rule, cutoff, eligible)
-        calibration = {}
+        calibration, support = {}, {}
         for prediction in (0, 1):
             group = family_means([row for row in predicted if row["prediction"] == prediction],
                                  lambda r: r["outcome"])
+            support[str(prediction)] = {
+                "families": len(group),
+                "rows": sum(row["prediction"] == prediction for row in predicted),
+            }
             calibration[str(prediction)] = (1 + sum(group.values())) / (2 + len(group))
-        rules[name] = {"status": "fitted", "cutoff": cutoff, "calibration": calibration}
+        rules[name] = {"status": "fitted", "cutoff": cutoff, "calibration": calibration,
+                       "development_support": support}
     return {"schema": 1, "plan_sha256": expected, "development_families": plan["families"]["development"],
             "development_sha256": fingerprint([diag, review]), "review_reports": sorted(review["reports"]),
             "audit": audit, "rules": rules}
@@ -266,8 +271,13 @@ def assess_rule(plan, rule, fitted, rows, audit):
     calibration = {}
     for label in (0, 1):
         bucket = [r for r in predicted if r["prediction"] == label]
-        calibration[str(label)] = {"predicted": fitted["calibration"][str(label)],
-                                   "observed": rate(bucket, lambda r: r["outcome"], alpha)}
+        support = fitted.get("development_support", {}).get(str(label))
+        calibration[str(label)] = {
+            "predicted": fitted["calibration"][str(label)],
+            "observed": rate(bucket, lambda r: r["outcome"], alpha),
+            "development_support": support,
+            "unsupported_use": None if support is None else bool(bucket) and support["rows"] == 0,
+        }
     probabilities = fitted["calibration"]
     brier = rate(predicted, lambda r: (probabilities[str(r["prediction"])] - r["outcome"]) ** 2, alpha)
 

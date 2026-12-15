@@ -111,3 +111,9 @@ to their intended labels as failures. Stock and unchanged have no target.
 These counts precede metric filtering. The pooled decision is unchanged.
 For a family-specific claim require measured, successful controls in that
 family and verify diagnostic coverage separately.
+
+Each calibration bucket reports development row and family counts.
+When development support is empty, the smoothed estimate comes entirely
+from the prior. `unsupported_use` flags held-out predictions in that bucket.
+A false flag can also mean the bucket was unused. Older locked fits without
+counts report null for both fields. Keep their original digests intact.

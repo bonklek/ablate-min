@@ -91,6 +91,20 @@ class DiagnosticQualityTests(unittest.TestCase):
                          ["negative_control"]["scheduled"], 0)
         self.assertIn("train-one", self.train()["audit"]["controls"])
 
+    def test_unused_development_bucket_is_flagged_when_used_on_holdout(self):
+        for row in self.diag["development"]["rows"].values():
+            row["metrics"]["release_kl"] = 0.5
+        fitted = self.train()
+        calibration = self.report()["rules"]["kl"]["calibration"]
+        self.assertEqual(calibration["0"]["development_support"], {"families": 2, "rows": 8})
+        self.assertFalse(calibration["0"]["unsupported_use"])
+        self.assertEqual(calibration["1"]["development_support"], {"families": 0, "rows": 0})
+        self.assertTrue(calibration["1"]["unsupported_use"])
+        del fitted["rules"]["kl"]["development_support"]
+        legacy = assess(self.plan, fitted, self.diag["heldout"], self.review["heldout"],
+                        lock(self.plan), fingerprint(fitted))
+        self.assertIsNone(legacy["rules"]["kl"]["calibration"]["1"]["unsupported_use"])
+
     def test_average_hides_a_reproducible_failure_in_one_family(self):
         for nonce in ("-first", "-repeat"):
             self.add("heldout", "test-two", "candidate", False, 0.01, nonce)
