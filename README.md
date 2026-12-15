@@ -15,6 +15,7 @@ directory.
 | file | what it is | how |
 |---|---|---|
 | `ablate.py` | the release: a 1,171 B zip archive - one program that points its fallback corpus at public upstream data and prints its own evidence | compressed |
+| `WEIGHTCLASSES.md` | the weight-class board: one champion artifact per byte class (under 600, then in 200 B steps), each pinned to its tag, with the honest contract of its era | divisions |
 | `ablate_min.py` | the same program as one dense source file (1,786 B) | minimized |
 | `ablate_walkthrough.py` | the same program, one annotated step at a time | explained |
 
