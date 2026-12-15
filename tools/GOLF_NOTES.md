@@ -319,3 +319,19 @@ not by the gate). LAW: compile the member before queueing any gate.
 same member are sha-identical, and rebuilding the previous era's zip at
 the documented spec reproduces its bytes exactly - the score contract is
 reproducible, not just stable.
+
+## v0.24.0 era addendum: the weight-class board (owner order 2026-12-15)
+
+The owner restructured the contest into boxing-style weight classes: the
+lightest class is under 600 bytes, later classes run in 200 B steps.
+`WEIGHTCLASSES.md` is the board; `divisions/` carries each champion artifact
+extracted byte-for-byte from its tag. Belt rules in that file; the two that
+bind golf work are: belts move only with a newly tagged release (rule 3),
+and every new era updates the board in the same PR as `BASELINE.json` and
+`HILLCLIMB.md` (rule 5) - the promotion checklist now includes it.
+Container law applies backward: pre-zip eras (v0.1.0-v0.3.0, 740/689/604 B
+encoded raw sources) are disclosed but belt-ineligible, since the published
+ladder is zip-denominated. Belt sizes are read mechanically from tags
+(`git show <tag>:ablate.py | wc -c`), never retyped; v0.23.0's artifact
+re-hashes to its recorded asset sha in the same breath, which cross-checks
+the tag against the release surface for free.
