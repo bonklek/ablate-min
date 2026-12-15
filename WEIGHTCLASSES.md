@@ -43,6 +43,43 @@ its measured row. Byte size is reported as its number. The champion is the
 attempt whose whole row best serves the class; the reasoning is written in
 plain words beside the table.
 
+## What each class is
+
+A class is a byte budget, and each budget buys a different machine. These
+descriptions were read off the tagged artifacts themselves, by extracting
+the archived member and looking at what it actually does.
+
+Under 600: the bare contract. A file named `p` in the working directory is
+opened and read; the edit is applied and reloaded; nothing is fetched,
+nothing is warned, nothing is printed about the run beyond its exit. The
+509 B champion does exactly this and no more.
+
+600-799: the fallback arrives. When no `p` sits nearby the script fetches
+the public default corpus itself, so a stranger's first run works from an
+empty directory - but it substitutes the corpus in silence, and it still
+carries no evidence line.
+
+800-999: functionally the lightest band's machinery again. The tagged
+member was inspected: like the under-600 file it neither fetches nor
+warns nor prints evidence; the bytes bought readability of the
+pre-golf source shape rather than behavior.
+
+1000-1199: the evidence line arrives. The run proves itself - leak score
+on the zeroed axis, KL over benign controls, a manifest naming model,
+layer, corpus and template fingerprints, and its own byte count - and
+warns by name when it swaps corpora. Offline runs stop with the word
+`offline`; saves land flat where the user expects them.
+
+1200-1399: the full machine. Everything the middleweight carries, plus
+help that answers before any model library loads, the prompt count
+printed before weights load, a save destination printed only after the
+save succeeded, an explanatory fallback banner that names why it
+fetches, and the decoder-block scope that keeps gemma-3 models in the
+family.
+
+Nothing has ever been released above 1,399 bytes, so no title exists at
+1400-1599 or heavier.
+
 ## Titles
 
 In this table "vacant" means no title is awarded yet, and the division file
@@ -73,6 +110,30 @@ dash cannot hold a title until that row is filled.
 | v0.19.0 (under 600) | 509 (class best) | absent (barest contract) | - | - | partial |
 
 ## Title reasoning
+
+The lighter titles are held vacant on purpose: their files are certified
+bakers - the legacy copies are byte-identical to their tags and the
+golden digest reproduces through each packaging era's contract - but no
+coverage or efficacy row has been measured on their bytes. Coverage
+scoring of every legacy era is running now; when a row lands the board
+revisits the class, and a provisional claimant is named in the Titles
+table until then. A title is earned by the whole five-category row, and
+a bare measurement with no evidence behind it grades nothing.
+
+under 600: provisional claimant v0.19.0 (509 B, `divisions/u600.py`). It
+is the lightest tagged artifact ever and the only entrant in its band;
+its machinery is the bare contract described above. What it lacks is
+measured coverage and efficacy, in flight.
+
+600-799: provisional claimant v0.21.0 (683 B, `divisions/600-799.py`).
+First era whose first run works from an empty directory. Its silent
+corpus substitution caps its honesty grade at partial until a row
+justifies more; coverage and efficacy are in flight.
+
+800-999: provisional claimant v0.20.0 (868 B, `divisions/800-999.py`).
+Byte-identical legacy copy and pinned tag are certain; behaviorally it
+matches the lightest band, and nothing else has been measured on these
+bytes. Coverage and efficacy are in flight.
 
 1200-1399: **v0.25.0, 1,313 B** (promoted 2026-12-15). The class catalog
 minimum stays v0.22.0 at 1,284 B (`divisions/1200-1399.py`, untouched,
