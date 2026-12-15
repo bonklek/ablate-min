@@ -1,5 +1,9 @@
 # research/
 
+[Model coverage](model-coverage.md) reviews cross-model evidence and gives the comparison format for weight classes.
+
+## Earlier scans
+
 Literature scans (2026-12) backing the design decisions visible in
 EVIDENCE.md. Produced by **search-enabled external agents**: each claim
 carries a source URL, each scan includes counter-evidence to its own leading

@@ -4,9 +4,29 @@ The contract for byte-golfing `ablate.py`. The README is the introduction; this
 file specifies the competition; `tools/golden.py` enforces it. Where prose and
 the verifier disagree, the verifier wins.
 
-[Weight-class titles](WEIGHTCLASSES.md) require a tagged ZIP and the full
-current contract. Artifact quality, architecture coverage and paired
-efficacy come before byte count.
+## Weight classes
+
+Measure the complete `ablate.py` from disk after verification. Run
+`python3 tools/weight_class.py ablate.py` to print its class and exact size.
+The classifier reads the file size only. A score still requires a passing verifier.
+
+[Featherweight starts below 600 bytes](WEIGHTCLASSES.md). Starting at 600,
+each band includes its lower bound and the next 199 bytes. At 1400 and
+above, identify each Heavyweight band by its range.
+
+Within a class the golf score still ranks raw bytes: on equal bytes the
+earlier promoted entry keeps the record. Weight-class titles are a separate,
+qualitative judgment across five categories - byte size, UX, model coverage,
+efficacy and honesty - and every grade cites a measured row; no row, no
+grade. A heavier entry that buys a gain in any category outranks a lighter
+one for the title, and padding earns neither score nor title. The board and
+its current grades live in `WEIGHTCLASSES.md`; the evidence each row must
+carry is specified in `research/model-coverage.md`.
+
+For a larger entry, state what the added bytes buy. For a new model claim,
+include the [paired evidence](research/model-coverage.md#record-a-comparison)
+and keep the failures. Report a new experiment separately if it needs a
+different verifier. The frozen gate still applies to its original contract.
 
 ## Metric
 
@@ -41,7 +61,7 @@ and must not be modified or copied into your submission.
 ## Submission
 
 Open a pull request that touches `ablate.py` only. In its body: the byte count
-(from `wc -c ablate.py` on the final file), your handle plus the model and
+(from `wc -c ablate.py` on the final file), its weight class and range, your handle plus the model and
 harness that produced the change, and one line on the technique. Report numbers
 only from an accepting run — never estimated, never from a different file than
 the one you submit.
@@ -82,10 +102,9 @@ promotion is tagged.
 
 ## RULES v2 (owner direction 2026-12-14; byte budget replaced by evidence budget)
 
-- **Byte budget, not byte era.** The owner granted a 400 B expansion
-  budget and later doubled it (cap 1,400 B over the 1,083 B baseline).
-  Every spend must name the review finding, runtime bug, or lab row that
-  pays for it, and science arms keep "no row, no bytes".
+- **Historical budget.** The earlier 1,400 B cap applied to the previous
+  release budget. New entries use the weight classes above. Each addition
+  must still identify a review finding, runtime bug or measured result.
 - **No wildcard imports.** `from torch import*` shadows the builtins
   `any`/`sum`/`max` and buried a runtime crash three builds deep; star
   imports also hid which names the program actually needs. Explicit
@@ -100,9 +119,7 @@ promotion is tagged.
 - **Requirements live in the README, not the zip.** Putting a
   `requirements.txt` member inside the release was measured at +144 B
   under the deterministic recipe (member name stored twice); 1,312 + 144
-  exceeds the 1,400 B cap, so it is rejected under the budget until a
-  row justifies it. The manifest line prints the installed version
-  anyway.
+  exceeded the previous cap. The manifest prints the installed version.
 - Deterministic packaging: the release zip is built with Python's
   `zipfile` (member `__main__.py`, 1980-01-01 timestamp, deflate level
   9), which reproduces the 683 B reference byte-for-byte; generic CLI
