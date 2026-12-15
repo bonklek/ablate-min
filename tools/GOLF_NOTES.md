@@ -363,3 +363,14 @@ same lap; the lean 1,282 B variant is on record as a disclosed downgrade
 option. Frozen mechanism and both frozen digests untouched — the new
 bytes reproduce the pinned references (p path c0336fe9, fetch path
 byte-equal c8824f8f), which are re-proved, never re-baselined.
+
+### Post-tag legs (same day, on the tagged file in clean lanes)
+
+With the network poisoned (proxy to a dead port) and no p nearby, the
+artifact prints the reason banner, stops with the word offline, exits 1,
+and saves nothing. The no-OUT invocation writes exactly one flat
+directory plus the saved confirmation. The fetch bake reproduced the
+frozen c8824f8f...e71c9 digest byte-for-byte, and repeated same-corpus
+invocations emit identical RUN lines, so the smoke manifest reproduces
+on these bytes. The release-metadata evidence row for v0.25.0 records
+all seven contract requirements as verified against the tagged bytes.
