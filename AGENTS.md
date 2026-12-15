@@ -19,6 +19,16 @@ Never commit, in any file, diff, commit message, PR text or issue:
 
 Secrets/keys/tokens: never, in any form, even partially redacted.
 
+The scanner, its rules, examples and tests are public too. Keep only generic
+patterns in `tools/banned.txt` and `tools/scrub.sh`. Use invented test values.
+Never paste an offending value into a patch, commit message or bug report.
+
+Keep exact identifiers in `$(git rev-parse --git-common-dir)/private-literals`.
+Use one literal per line, no blanks, owner access only. Linked worktrees share
+this file. Fresh clones do not inherit it or the local push hook. Check for
+both before publishing. If owner rules are missing, restore them privately
+before pushing. A generic CLEAN result alone cannot verify private rules.
+
 ## Rule #2 — numbers are verbatim log rows only
 
 Every number in README/EVIDENCE/issues must be a verbatim row from a log the
@@ -34,15 +44,23 @@ a new experiment.
 
 ## Procedure (mandatory, in order)
 
-1. Edit files.
-2. `tools/scrub.sh` — must print CLEAN before anything else.
-3. `git add` the files, then `tools/scrub.sh --staged` (scans the staged diff,
-   catches paths in headers and commit-intent text).
-4. Commit with a plain lowercase message that contains no machine tokens.
-5. Only then push.
-
-If the scrubber flags something, fix the content — do not add an exception to
-`tools/banned.txt` without the author's explicit approval.
+1. Fetch the target branch. Start from its current history. If histories
+   diverged after a rewrite, reapply only reviewed changes on the clean base.
+   Never merge old history or push stale tags.
+2. Edit files. Run `tools/scrub.sh` and require CLEAN. Inspect the scanner
+   and denylist directly whenever either changes. Check new files separately.
+3. Stage explicit paths. Run `tools/scrub.sh --staged` and require CLEAN.
+   Review `git diff --cached`, including deletions. Check the author and
+   committer with `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT`.
+   Use the approved public alias and no-reply address.
+4. Commit with a plain lowercase message. Before pushing, repeat both scans
+   and inspect every outgoing commit with `git log -p` over the publication
+   range. Check authors, messages, filenames, tag notes and release archives.
+   A clean final tree can still contain a leak in an earlier commit.
+5. Stop on a match or scanner error. Never bypass hooks or weaken rules.
+   Never add a scanner exception without explicit owner approval.
+   If already committed, pause publication and alert the owner privately.
+   Removing a value in a later commit leaves earlier copies accessible.
 
 ## Vocabulary
 
