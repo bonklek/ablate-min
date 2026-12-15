@@ -1,7 +1,7 @@
 # Weight classes
 
 Each class groups files by the size of `ablate.py` in bytes. The current
-[baseline](BASELINE.json) is a Middleweight. See [the rules](RULES.md#weight-classes)
+[baseline](BASELINE.json) is a Light Heavyweight. See [the rules](RULES.md#weight-classes)
 for scoring and [model coverage](research/model-coverage.md) for evidence requirements.
 
 | Class | Bytes | Smallest catalogued file | What the history shows |
@@ -51,6 +51,7 @@ verifier result between files with different digests.
 | Middleweight | 1000–1199 | [v0.23.0](https://github.com/bonklek/ablate-min/releases/tag/v0.23.0) | 1140 | 1140 | asset matches tag |
 | Middleweight | 1000–1199 | [v0.24.0](https://github.com/bonklek/ablate-min/releases/tag/v0.24.0) | 1171 | 1171 | asset matches tag |
 | Light Heavyweight | 1200–1399 | [v0.22.0](https://github.com/bonklek/ablate-min/releases/tag/v0.22.0) | 1284 | 1284 | asset matches tag (fixed 2026-12-15) |
+| Light Heavyweight | 1200–1399 | [v0.25.0](https://github.com/bonklek/ablate-min/releases/tag/v0.25.0) | 1313 | 1313 | asset matches tag |
 
 Rebuild the rows from a full checkout with release tags and the GitHub CLI.
 
