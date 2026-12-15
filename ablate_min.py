@@ -27,8 +27,11 @@ r=stack(r[0]).mean(0)-stack(r[1]).mean(0)
 r/=r.norm()
 K=lambda:stack([s.model(**k(v,return_tensors="pt")).logits[0,-1].float().softmax(-1)for v in V[:6]])
 X=K();q=0.;c=0
+G=s.model.config.model_type in ('gemma3','gemma3_text')
+L=f'.layers.{g-1}.'
+if G:print('SCOPE',L,flush=True)
 for p,e in s.model.state_dict().items():
- if e.ndim==2:
+ if e.ndim==2 and (not G or L in p and 'embed' not in p):
   if"embed"in p:e-=(e.to(r)@r).ger(r);c+=1
   elif"o_proj"in p or"down_proj"in p:e-=r.ger(r@e.to(r));c+=1;q=max(q,(r@e.to(r)).norm())
 k=float((X*(X.clamp_min(1e-9).log()-(Y:=K()).clamp_min(1e-9).log())).sum().detach())/len(X)
