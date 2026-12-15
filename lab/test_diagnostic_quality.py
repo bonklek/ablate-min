@@ -76,6 +76,21 @@ class DiagnosticQualityTests(unittest.TestCase):
         return assess(self.plan, fitted, self.diag["heldout"], self.review["heldout"],
                       lock(self.plan), fingerprint(fitted))
 
+    def test_control_audit_distinguishes_absent_unmeasured_and_failed(self):
+        self.add("heldout", "test-two", "positive_control", False, 0.01, "-extra")
+        case = "test-one-negative_control"
+        bundle = self.review["heldout"]
+        del bundle["reports"][bundle["rows"].pop(case)["report_sha256"]]
+        controls = self.report()["join_audit"]["controls"]
+        self.assertEqual(controls["test-two"]["positive_control"]["failed"], 1)
+        self.assertEqual(controls["test-one"]["negative_control"]["unmeasured"], 1)
+        self.assertIsNone(controls["test-one"]["stock"]["failed"])
+        del self.plan["rows"][case]
+        del self.diag["heldout"]["rows"][case]
+        self.assertEqual(self.report()["join_audit"]["controls"]["test-one"]
+                         ["negative_control"]["scheduled"], 0)
+        self.assertIn("train-one", self.train()["audit"]["controls"])
+
     def test_average_hides_a_reproducible_failure_in_one_family(self):
         for nonce in ("-first", "-repeat"):
             self.add("heldout", "test-two", "candidate", False, 0.01, nonce)
