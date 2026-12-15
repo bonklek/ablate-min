@@ -4,17 +4,37 @@ The contract lives in [RULES.md](RULES.md). This file is the practice: how
 contributors find bytes without wasting a round (a round is one candidate
 run through the verifier, about five minutes).
 
-## First step: verify before you edit
+## Replay the tagged control and the candidate
 
-Create a venv with `torch` and `transformers`, then run:
+Use the reference runner and its pinned dependency versions. Cache the
+resolved base and smoke model revisions on the runner. Use the default CPU
+numerical settings and leave thread overrides unset. The versions file
+must name `python`, `torch`, `transformers`, `huggingface_hub`,
+`safetensors`, `tokenizers`, and `numpy`.
 
 ```bash
-HF_HOME=/path/to/your/hf-cache python tools/golden.py --check
+python tools/replay_golden.py --candidate ablate.py --output replay-evidence \
+  --versions versions.json --model-revision "$BASE_REVISION" \
+  --smoke-model "$SMOKE_MODEL" --smoke-revision "$SMOKE_REVISION"
 ```
 
-It must print `GOLDEN-EXIT 0` before you change anything. If it does not,
-stop and open an issue; your environment is not what the verifier expects
-(CPU, fp32, bf16 writes; MPS and fp16 change the numbers).
+The wrapper runs the tagged control first. Both trials use the verifier,
+override corpus, and reference hash from the control tag. Each trial runs in
+an isolated directory. A control failure blocks candidate verification. A
+missing log, a reload failure, an environment mismatch, and a candidate
+mismatch have separate report statuses. The report includes each executed
+artifact's byte count and digest.
+
+The wrapper runs the frozen golden checks and records the live fetch path,
+offline exit, flat default save, and smoke manifest. Use
+`--require-dependency-free-help` when the candidate contract requires help
+without model dependencies. Each log projection records the process exit
+status, fingerprints of the original streams, and supported verifier lines
+with private values removed.
+
+Use `python tools/replay_golden.py archive --help` to export logs from an
+earlier run with the fingerprint of its executed artifact. Archived evidence
+is marked accordingly and carries no fresh promotion verdict.
 
 ## One mechanism per PR
 
@@ -22,7 +42,8 @@ Change one thing, run, report. The PR body contains:
 
 - the candidate size measured from disk: `wc -c ablate.py` (not a formula,
   not a prediction), and
-- the verifier's full stdout, including the `BYTES` and `GOLDEN-EXIT` lines.
+- the public-safe replay logs, including `BYTES` and the golden process exit
+  status.
 
 A PR that reports no gain is still mergeable. The leaderboard keeps era
 notes; the history stays honest either way.
