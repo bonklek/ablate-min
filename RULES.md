@@ -4,11 +4,15 @@ The contract for byte-golfing `ablate.py`. The README is the introduction; this
 file specifies the competition; `tools/golden.py` enforces it. Where prose and
 the verifier disagree, the verifier wins.
 
+[Weight-class titles](WEIGHTCLASSES.md) require a tagged ZIP and the full
+current contract. Artifact quality, architecture coverage and paired
+efficacy come before byte count.
+
 ## Metric
 
 A submission's score is the number of bytes of `ablate.py`, measured from disk
-after the run. Lower wins. Equal bytes remain tied; the earlier promoted entry
-keeps the record.
+after the run. Within the same contract, lower bytes win the golf
+score. On equal bytes, the earlier promoted entry keeps the record.
 
 ## Editable surface
 
