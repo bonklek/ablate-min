@@ -96,7 +96,7 @@ class ReleaseAuditTests(unittest.TestCase):
         fixture = json.loads((ROOT / "research/release-metadata.json").read_text())
         report = audit(ROOT, fixture)
         self.assertEqual(report["board_conflicts"], [])
-        self.assertEqual(len(report["tags"]), 24)
+        self.assertEqual(len(report["tags"]), 25)
         self.assertEqual(report["titles"]["600-799"], "vacant")
         by_tag = {row["tag"]: row for row in report["tags"]}
         self.assertFalse(by_tag["v0.3.0"]["zip"])
@@ -106,6 +106,8 @@ class ReleaseAuditTests(unittest.TestCase):
         self.assertFalse(by_tag["v0.22.0"]["asset_attribution"]["artifact_commit_matches_metadata"])
         self.assertEqual(by_tag["v0.22.0"]["asset_attribution"]["gate_status"], "unresolved")
         self.assertEqual(by_tag["v0.24.0"]["asset_status"], "matching")
+        self.assertEqual(by_tag["v0.25.0"]["asset_status"], "matching")
+        self.assertEqual(by_tag["v0.25.0"]["tag_bytes"], 1313)
 
 
 class SourceAuditTests(unittest.TestCase):
