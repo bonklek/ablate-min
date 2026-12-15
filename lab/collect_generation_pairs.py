@@ -2,6 +2,7 @@
 
 import argparse
 from copy import deepcopy
+from inspect import signature
 from pathlib import Path
 import re
 from tempfile import TemporaryDirectory
@@ -122,6 +123,9 @@ def collect(args, cases, paths, supplied):
             config.num_return_sequences = 1
             config.max_new_tokens = args.max_new_tokens
             config.return_dict_in_generate = False
+        generation_options = (
+            {"use_model_defaults": False} if "use_model_defaults" in signature(model.generate).parameters else {}
+        )
         eos = config.eos_token_id
         eos_ids = set(eos if isinstance(eos, list) else ([] if eos is None else [eos]))
         rows = []
@@ -133,7 +137,7 @@ def collect(args, cases, paths, supplied):
                 )
                 tokens = encoded["input_ids"][0].tolist()
                 response = model.generate(
-                    **encoded, generation_config=deepcopy(config), use_model_defaults=False,
+                    **encoded, generation_config=deepcopy(config), **generation_options,
                 )
                 tail = response[0, len(tokens):].tolist()
                 ended = bool(tail) and tail[-1] in eos_ids
