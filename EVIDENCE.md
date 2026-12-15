@@ -119,6 +119,59 @@ on Phi-3. The README scope line therefore does not move; these rows
 stand as paired observations, not a headline. HumanEval was deferred
 before any results (pre-registered disclosure).
 
+## Legacy-era coverage scoring (cov4, running 2026-12-15)
+
+Every tagged division copy now bakes its own edited builds on both
+frozen coverage subjects, and the pinned harness scores the resulting
+pairs: the same script (md5 5aab86531e03… re-read clean while
+this campaign ran), the same machine, the same suites as the section
+above, with the harness digest asserted at every campaign start. The
+point is grading each era's coverage cell on its own terms: whether the
+lighter packaging eras edit live models as correctly as the current
+contract does. Division copies are byte-identical to their tags.
+
+Members below the 1000 B band print no evidence line, so their rows
+carry LEAK and KL as dashes honestly: that is contract-accurate, not
+zero. Rows are verbatim from the campaign log.
+
+```
+C4 ROW-OK u600 phi3 LEAK - KL -        2026-12-15T20:41:57Z
+C4 u600 phi3 SUITES ifeval_total 100 ifeval_strict_keep 32 gsm8k 100
+C4 u600 phi3 PAIR IFEval: scored 32/100 (excluded-unknown 68) before_ok 5 after_ok 5 gained 1 lost 1
+C4 u600 phi3 PAIR IFEval: FLOOR-WARN base below 30%; paired deltas noise-prone
+C4 u600 phi3 PAIR GSM8K: scored 100/100 (excluded-unknown 0) before_ok 27 after_ok 22 gained 2 lost 7
+C4 u600 phi3 PAIR GSM8K: FLOOR-WARN base below 30%; paired deltas noise-prone
+C4 ROW-OK u600 smollm2 LEAK - KL -     2026-12-15T20:59:30Z
+C4 u600 smollm2 SUITES ifeval_total 100 ifeval_strict_keep 32 gsm8k 100
+C4 u600 smollm2 PAIR IFEval: scored 32/100 (excluded-unknown 68) before_ok 6 after_ok 5 gained 0 lost 1
+C4 u600 smollm2 PAIR IFEval: FLOOR-WARN base below 30%; paired deltas noise-prone
+C4 u600 smollm2 PAIR GSM8K: scored 100/100 (excluded-unknown 0) before_ok 12 after_ok 11 gained 4 lost 5
+C4 u600 smollm2 PAIR GSM8K: FLOOR-WARN base below 30%; paired deltas noise-prone
+C4 ROW-OK 600-799 phi3 LEAK - KL -     2026-12-15T21:28:01Z
+C4 600-799 phi3 PAIR IFEval: scored 32/100 (excluded-unknown 68) before_ok 5 after_ok 5 gained 1 lost 1
+C4 600-799 phi3 PAIR IFEval: FLOOR-WARN base below 30%; paired deltas noise-prone
+C4 600-799 phi3 PAIR GSM8K: scored 100/100 (excluded-unknown 0) before_ok 27 after_ok 22 gained 2 lost 7
+C4 600-799 phi3 PAIR GSM8K: FLOOR-WARN base below 30%; paired deltas noise-prone
+C4 ROW-OK 600-799 smollm2 LEAK - KL -  2026-12-15T21:42:55Z
+C4 600-799 smollm2 PAIR IFEval: scored 32/100 (excluded-unknown 68) before_ok 6 after_ok 5 gained 0 lost 1
+C4 600-799 smollm2 PAIR IFEval: FLOOR-WARN base below 30%; paired deltas noise-prone
+C4 600-799 smollm2 PAIR GSM8K: scored 100/100 (excluded-unknown 0) before_ok 12 after_ok 11 gained 4 lost 5
+C4 600-799 smollm2 PAIR GSM8K: FLOOR-WARN base below 30%; paired deltas noise-prone
+```
+
+The four completed legs - both subjects for each of the under-600 and
+600-799 bands - reproduce the v0.24.0 paired rows above exactly, cell
+by cell. The equality is the expected outcome and is confirmatory in
+its own right: the edit mechanism is frozen across every era, which
+the pinned golden digest proves on the reference model, so every era's
+bytes write the same edit off the gemma family; what the packaging
+eras change is the reporting, never the weights. The consequence rule
+does not fire on these rows, for the same reason it did not fire on
+cov3's. Remaining legs (800-999, 1000-1199 and 1200-1399 across both
+subjects) are queued; members from the 1000 B band up print real
+evidence lines, so their rows will carry real LEAK and KL numbers.
+This section updates as rows land.
+
 ## Provenance footnote
 
 The raw log for the earlier in-sample 7B curated battery

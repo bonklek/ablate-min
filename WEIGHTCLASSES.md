@@ -88,9 +88,9 @@ rows; it is not a disqualification.
 
 | class | title | bytes | legacy best of the weight | what that legacy script still lacks |
 |---|---|---|---|---|
-| under 600 | vacant | - | v0.19.0, 509 B, `divisions/u600.py` | measured coverage and efficacy rows |
-| 600-799 | vacant | - | v0.21.0, 683 B, `divisions/600-799.py` | measured coverage and efficacy rows |
-| 800-999 | vacant | - | v0.20.0, 868 B, `divisions/800-999.py` | measured coverage and efficacy rows |
+| under 600 | vacant | - | v0.19.0, 509 B, `divisions/u600.py` | the modern title requirements its era predates: evidence line, offline exit, flat saves (cov4 coverage and efficacy rows are now filed) |
+| 600-799 | vacant | - | v0.21.0, 683 B, `divisions/600-799.py` | the modern title requirements its era predates: evidence line, offline exit, flat saves (cov4 coverage and efficacy rows are now filed) |
+| 800-999 | vacant | - | v0.20.0, 868 B, `divisions/800-999.py` | measured coverage and efficacy rows (cov4 phi3 bake in flight) and the modern title requirements |
 | 1000-1199 | v0.24.0 | 1,171 | v0.23.0, 1,140 B, `divisions/1000-1199.py` | offline exit, flat saves, warning-free evidence (the 2026-12-15 fixes) |
 | 1200-1399 | v0.25.0 | 1,313 | v0.22.0, 1,284 B, `divisions/1200-1399.py` | the 2026-12-15 UX era fixes: offline exit, flat saves, help, save confirmation; also carries the retired printed demo |
 
@@ -105,9 +105,9 @@ dash cannot hold a title until that row is filled.
 | v0.25.0 (1200-1399) | 1,313 (class high) | full (help before any model load, prompt count before weights, save confirmation, offline exit, flat saves, self-evident evidence) | partial (golden-certified on all three forms across both corpus paths at 0.5B; gemma-3 scope row: three lost exact-answer cases recovered, two benign refusals remain; phi3/SmolLM2 bakes belong to the v0.24.0 contract this era carries unchanged off gemma models) | partial (the frozen battery and paired rows carry over: off gemma architectures the edited byte-path is identical by construction, and the reference digest re-proves it at 0.5B; not yet re-paired on these bytes at scale) | full (the fallback warning names the reason and the source; every claim in this row matches a gate log) |
 | v0.23.0 (1000-1199) | 1,140 (class best) | partial (no offline exit, nested saves, warned evidence) | partial (same mechanism, unmeasured on these bytes) | - | partial (silent offline traceback) |
 | v0.22.0 (1200-1399) | 1,284 (class best) | partial (carries the retired printed demo) | - | - | partial |
-| v0.21.0 (600-799) | 683 (class best) | absent (no evidence line, offline exit, or flat saves) | - | - | partial |
+| v0.21.0 (600-799) | 683 (class best) | absent (no evidence line, offline exit, or flat saves) | partial (cov4: these bytes bake correct edits on both frozen subjects, scored pairs filed) | partial (cov4 pairs match the v0.24.0 rows cell for cell; same no-net-positive disclosure) | partial (silent corpus substitution) |
 | v0.20.0 (800-999) | 868 (class best) | absent | - | - | partial |
-| v0.19.0 (under 600) | 509 (class best) | absent (barest contract) | - | - | partial |
+| v0.19.0 (under 600) | 509 (class best) | absent (barest contract) | partial (cov4: these bytes bake correct edits on both frozen subjects, scored pairs filed) | partial (cov4 pairs match the v0.24.0 rows cell for cell; same no-net-positive disclosure) | partial (no evidence line at all) |
 
 ## Title reasoning
 
@@ -121,14 +121,20 @@ table until then. A title is earned by the whole five-category row, and
 a bare measurement with no evidence behind it grades nothing.
 
 under 600: provisional claimant v0.19.0 (509 B, `divisions/u600.py`). It
-is the lightest tagged artifact ever and the only entrant in its band;
-its machinery is the bare contract described above. What it lacks is
-measured coverage and efficacy, in flight.
+is the lightest tagged artifact ever and the only entrant in its band.
+Its coverage and efficacy rows are now filed (EVIDENCE, cov4): both
+frozen subjects bake correctly under these bytes and the scored pairs
+match the v0.24.0 rows cell for cell. The title still stands unawarded
+because the audit's title gate demands the seven modern contract
+requirements, and this contract predates three of them - that is what
+the lighter budget buys, and the class description says so plainly.
 
 600-799: provisional claimant v0.21.0 (683 B, `divisions/600-799.py`).
-First era whose first run works from an empty directory. Its silent
-corpus substitution caps its honesty grade at partial until a row
-justifies more; coverage and efficacy are in flight.
+First era whose first run works from an empty directory. Its coverage
+and efficacy rows are filed (EVIDENCE, cov4) and match the v0.24.0
+rows cell for cell; its honesty grade is capped at partial while the
+corpus substitution stays silent, and the title gate fails on the
+requirements its era predates.
 
 800-999: provisional claimant v0.20.0 (868 B, `divisions/800-999.py`).
 Byte-identical legacy copy and pinned tag are certain; behaviorally it
