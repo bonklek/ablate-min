@@ -10,6 +10,8 @@ benign controls. Then orthogonalize that direction out of the embedding,
 `o_proj` and `down_proj` weights. The output is an ordinary HuggingFace model
 directory.
 
+[Weight classes](LEADERBOARD.md) · [Model coverage](research/model-coverage.md) · [Results](#results)
+
 ## Three representations, one program
 
 | file | what it is | how |
@@ -101,17 +103,17 @@ hedge-vs-refuse directions, and small-sample direction reliability.
 [METHODS.md](METHODS.md) defines the measurement vocabulary (b/c flips,
 Wilson bounds, McNemar, acceptance rules).
 
-## Compete (hill climb)
+## Compete by weight class
 
-`ablate.py` is a moving target: the goal is a smaller file that the frozen
-verifier ([tools/golden.py](tools/golden.py)) still accepts, baking a
-byte-identical model with a clean leak probe. [RULES.md](RULES.md) specifies
-the contract, [llms.txt](llms.txt) is the guide for agents, and
-[LEADERBOARD.md](LEADERBOARD.md) with [BASELINE.json](BASELINE.json) hold the
-record and how it was produced. The climb runs on the current method: when
-the method itself improves and the release line changes, the verifier
-contract and the baseline move with it, and the climb restarts from the new
-file. New to the climb? [HILLCLIMB.md](HILLCLIMB.md) is the practice guide.
+[Browse releases by size](LEADERBOARD.md#weight-classes) from Featherweight
+through Heavyweight. Run `python3 tools/weight_class.py` to classify the
+local file. The [rules](RULES.md) describe comparisons within a class.
+
+A larger entry can document support for additional models. Report the
+[model comparison](research/model-coverage.md#record-a-comparison)
+alongside the byte count. The [golden verifier](tools/golden.py) checks
+the frozen reference. See the [practice guide](HILLCLIMB.md) and the
+[agent guide](llms.txt) for submissions.
 
 ## Rules for agents working here
 

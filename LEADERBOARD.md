@@ -1,12 +1,74 @@
-# Record
+# Weight classes
+
+Each class groups files by the size of `ablate.py` in bytes. The current
+[baseline](BASELINE.json) is a Middleweight. See [the rules](RULES.md#weight-classes)
+for scoring and [model coverage](research/model-coverage.md) for evidence requirements.
+
+| Class | Bytes | Smallest catalogued file | What the history shows |
+|---|---:|---|---|
+| Featherweight | <600 | 509 B (v0.19.0) | Earlier verifier reference |
+| Lightweight | 600–799 | 604 B (v0.3.0) | Includes the later v0.21.0 with fetched defaults |
+| Welterweight | 800–999 | 868 B (v0.20.0) | Embedded sample corpus |
+| Middleweight | 1000–1199 | 1140 B (v0.23.0) | Includes the v0.24.0 CLI changes |
+| Light Heavyweight | 1200–1399 | 1284 B (v0.22.0) | Includes generated examples |
+| Heavyweight | 1400–1599 | Open | No published entry |
+
+Each further 200-byte range gets its own Heavyweight band when occupied.
+A catalogue minimum is historical. Compare competitive results only under
+the same [conditions](RULES.md#weight-classes).
+
+## Release history by weight
+
+Every release carries an `ablate.py` asset byte-identical to its tag;
+this was audited release-by-release on 2026-12-15 after a v0.22.0 asset
+mismatch was found and fixed the same day (tag-exact bytes 1,284, sha
+751aad4247f4b477 read back from the re-uploaded asset). Do not transfer a
+verifier result between files with different digests.
+
+| Class | Range (B) | Release | Classifying bytes | Git bytes | Source |
+|---|---:|---|---:|---:|---|
+| Featherweight | <600 | [v0.19.0](https://github.com/bonklek/ablate-min/releases/tag/v0.19.0) | 509 | 509 | asset matches tag |
+| Featherweight | <600 | [v0.12.0](https://github.com/bonklek/ablate-min/releases/tag/v0.12.0) | 518 | 518 | asset matches tag |
+| Featherweight | <600 | [v0.13.0](https://github.com/bonklek/ablate-min/releases/tag/v0.13.0) | 518 | 518 | asset matches tag |
+| Featherweight | <600 | [v0.14.0](https://github.com/bonklek/ablate-min/releases/tag/v0.14.0) | 518 | 518 | asset matches tag |
+| Featherweight | <600 | [v0.15.0](https://github.com/bonklek/ablate-min/releases/tag/v0.15.0) | 518 | 518 | asset matches tag |
+| Featherweight | <600 | [v0.16.0](https://github.com/bonklek/ablate-min/releases/tag/v0.16.0) | 518 | 518 | asset matches tag |
+| Featherweight | <600 | [v0.17.0](https://github.com/bonklek/ablate-min/releases/tag/v0.17.0) | 518 | 518 | asset matches tag |
+| Featherweight | <600 | [v0.18.0](https://github.com/bonklek/ablate-min/releases/tag/v0.18.0) | 518 | 518 | asset matches tag |
+| Featherweight | <600 | [v0.11.0](https://github.com/bonklek/ablate-min/releases/tag/v0.11.0) | 519 | 519 | asset matches tag |
+| Featherweight | <600 | [v0.10.0](https://github.com/bonklek/ablate-min/releases/tag/v0.10.0) | 520 | 520 | asset matches tag |
+| Featherweight | <600 | [v0.9.0](https://github.com/bonklek/ablate-min/releases/tag/v0.9.0) | 522 | 522 | asset matches tag |
+| Featherweight | <600 | [v0.8.0](https://github.com/bonklek/ablate-min/releases/tag/v0.8.0) | 524 | 524 | asset matches tag |
+| Featherweight | <600 | [v0.7.0](https://github.com/bonklek/ablate-min/releases/tag/v0.7.0) | 525 | 525 | asset matches tag |
+| Featherweight | <600 | [v0.6.0](https://github.com/bonklek/ablate-min/releases/tag/v0.6.0) | 526 | 526 | asset matches tag |
+| Featherweight | <600 | [v0.5.0](https://github.com/bonklek/ablate-min/releases/tag/v0.5.0) | 538 | 538 | asset matches tag |
+| Featherweight | <600 | [v0.4.0](https://github.com/bonklek/ablate-min/releases/tag/v0.4.0) | 549 | 549 | asset matches tag |
+| Lightweight | 600–799 | [v0.3.0](https://github.com/bonklek/ablate-min/releases/tag/v0.3.0) | 604 | 604 | asset matches tag |
+| Lightweight | 600–799 | [v0.21.0](https://github.com/bonklek/ablate-min/releases/tag/v0.21.0) | 683 | 683 | asset matches tag |
+| Lightweight | 600–799 | [v0.2.0](https://github.com/bonklek/ablate-min/releases/tag/v0.2.0) | 689 | 689 | asset matches tag |
+| Lightweight | 600–799 | [v0.1.0](https://github.com/bonklek/ablate-min/releases/tag/v0.1.0) | 740 | 740 | asset matches tag |
+| Welterweight | 800–999 | [v0.20.0](https://github.com/bonklek/ablate-min/releases/tag/v0.20.0) | 868 | 868 | asset matches tag |
+| Middleweight | 1000–1199 | [v0.23.0](https://github.com/bonklek/ablate-min/releases/tag/v0.23.0) | 1140 | 1140 | asset matches tag |
+| Middleweight | 1000–1199 | [v0.24.0](https://github.com/bonklek/ablate-min/releases/tag/v0.24.0) | 1171 | 1171 | asset matches tag |
+| Light Heavyweight | 1200–1399 | [v0.22.0](https://github.com/bonklek/ablate-min/releases/tag/v0.22.0) | 1284 | 1284 | asset matches tag (fixed 2026-12-15) |
+
+Rebuild the rows from a full checkout with release tags and the GitHub CLI.
+
+```sh
+gh api --paginate --slurp 'repos/bonklek/ablate-min/releases?per_page=100' | python3 tools/weight_class.py --history
+```
+
+## Original promotion log
 
 Lower bytes win within a byte-golf contract. Each row records a
 promotion verified against the contract printed by `tools/golden.py` (`CONTRACT 1` = today's
 verifier + `tools/release-sha.txt`).
 
-[Weight-class titles](WEIGHTCLASSES.md) require a tagged ZIP and the full
-current contract. Artifact quality, architecture coverage and paired
-efficacy come before byte count.
+The original rows below retain their historical status labels and references.
+
+[Weight-class titles](WEIGHTCLASSES.md) are a qualitative judgment across
+five categories - byte size, UX, model coverage, efficacy and honesty -
+with every grade citing a measured row. A tagged ZIP release is the entry bar.
 
 | Bytes | Solver ✳ Model | Decrease | Contract | Promoted |
 |---:|---|---:|---|---|
@@ -29,7 +91,7 @@ efficacy come before byte count.
 | 740 | bonklek ✳ GPT-6.2-sol + Hermes loop | — | 1 / ref `2dd3e64f…de94` | v0.1.0 |
 
 `Decrease` is versus the previous record. The current record also lives in
-`BASELINE.json`. Candidates that verify but do not beat the record stay as
+`BASELINE.json`. In this log, candidates that verified without a smaller file stayed as
 closed PRs; tricks worth keeping are noted in `tools/GOLF_NOTES.md`.
 
 | 625 B | 2026-12-11 | golf round 15 (8/8 PASS; frozen-call constraint: template call verbatim, five edits elsewhere: [[],[]] bind, list += row-slice, >>1, in-place w-= bake); re-baselines 633 B |
@@ -51,4 +113,3 @@ closed PRs; tricks worth keeping are noted in `tools/GOLF_NOTES.md`.
 | 520 | 2026-12-11 | pod g30 (6.3-astra fleet): bucket list v->r, rebound in place by the stack-normalize line -- all three hot lines now spell one name r. Same 664 B source, archive -2. Gate: SHA-EQUAL, RELOAD-OK, leak 0.000610, BYTES 520, exit 0. Five pods hit this shape independently. |
 | 519 | 2026-12-11 | pod g31 (6.3-astra fleet): retire the `_` throwaway (argv unpack into p), hoist the bucket-list init, split stack and normalize onto their own lines. Same 664 B source, archive -1. Gate: SHA-EQUAL, RELOAD-OK, leak 0.000610, BYTES 519, exit 0. |
 | 518 | 2026-12-11 | pod g32: split the three imports onto their own lines (line-start repetition). Same 664 B source, archive -1. Gate: SHA-EQUAL, RELOAD-OK, leak 0.000610, BYTES 518, exit 0. Owner closed the byte climb here (size budget relaxed to ~10 KB); focus moves to robustness. |
-

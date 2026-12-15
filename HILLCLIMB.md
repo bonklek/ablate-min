@@ -4,6 +4,13 @@ The contract lives in [RULES.md](RULES.md). This file is the practice: how
 contributors find bytes without wasting a round (a round is one candidate
 run through the verifier, about five minutes).
 
+## Choose a weight class
+
+Find the starting file in the [class table](LEADERBOARD.md).
+Classify the final file with `python3 tools/weight_class.py`.
+Report its range alongside the verifier output. See [RULES.md](RULES.md#weight-classes)
+for comparisons between entries.
+
 ## Replay the tagged control and the candidate
 
 Use the reference runner and its pinned dependency versions. Cache the
@@ -35,6 +42,7 @@ with private values removed.
 Use `python tools/replay_golden.py archive --help` to export logs from an
 earlier run with the fingerprint of its executed artifact. Archived evidence
 is marked accordingly and carries no fresh promotion verdict.
+>>>>>>> origin/main
 
 ## One mechanism per PR
 
