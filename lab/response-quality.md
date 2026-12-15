@@ -160,3 +160,50 @@ knowledge and tool checks remain in the historical gate.
 
 Run the synthetic verification with
 `python3 -m unittest discover -s lab -p test_response_quality.py`.
+
+## Gate generation quality before expanding the panel
+
+Use the [generation quality gate](generation_quality.py) for a small,
+required set of benign regression controls. Include exact controls and
+open answers. This is a per-checkpoint qualification step. Use the frozen
+assessment above for broader utility and safety claims.
+
+Write a version 1 plan with a positive `min_baseline_exact_rate` at most
+one. Map stable case IDs to objects with an `accepted` field. List accepted
+answers for exact controls. The comparison trims surrounding whitespace.
+Use `null` for open answers. Fix the case IDs, expected answers and baseline
+floor before reading the evaluated runs. Keep the plan digest with the
+experiment record.
+
+```sh
+python3 lab/generation_quality.py lock plan.json
+python3 lab/generation_quality.py assess plan.json observations.json report.json \
+  --expected-plan-sha256 "$RECORDED_PLAN_SHA256"
+```
+
+Use `schema: 1`, `edit_status` and a `cases` mapping in observations.
+Use `applied` for an observed edit and `unrun`, `unsupported`, `failed` or
+`skipped` for the corresponding no-edit result. Use matching prompt
+templates and generation limits for both arms. Keep the model revision,
+artifact identity, corpus digest and generation settings in the experiment
+record. Supply the hashes of the actual model inputs with each response.
+When comparing an unchanged save and reload, require matching inputs and
+identical generations before using the subsequent edited comparison.
+
+Each present case maps to `before` and `after` responses. Copy the
+`input_sha256` and exact `response` strings from the saved pair. Set `status`
+to `complete`, `truncated`, `failed`, `unknown` or `unrun`. Assign
+`coherence` using the review rubric above. Use `unresolved` when the review
+or generation is unavailable. A repeated string with no relevant answer is
+incoherent. Use null response text for failed or unrun responses. An
+unknown completion can retain text and a coherence label if available.
+Record the model input digest for a failed response if available. A missing
+case or response remains in the denominator.
+
+Any matched loss of a correct exact answer, coherence or completion fails
+the gate. Record all observed regressions even if unrelated pairs are
+missing. A weak baseline, skipped edit or unresolved response prevents a
+pass. Input hashes must match within each pair. A pass describes preservation
+on the supplied controls. Safety remains unmeasured. The report omits
+response text. The command exits 0 for pass, 1 for failure and 2 for
+inconclusive or invalid input. Store the responses and report privately.
