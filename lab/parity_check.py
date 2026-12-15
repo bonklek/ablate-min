@@ -1,12 +1,13 @@
-"""V10 PARITY CONTRACT (V10_DESIGN_NOTES): benchlib dense path must reproduce
-the FIXED v7.py dry causal table on Qwen2.5-0.5B within fp jitter. Same probe
-files, same env defaults, same candidate loop. Prints PARITY-OK or diff.
-Run AFTER v7.py fixed dry (v7out_local2/v7_diag.json) exists:
+"""Compare the v7 diagnostic sweep with the benchlib causal probe.
+
+Usage:
   python parity_check.py <model_id> <v7_diag.json> p_main2.txt p_held2.txt p_xsafe.txt
 """
-import json, os, sys
-import torch
+import os
+import sys
+
 import benchlib as B
+from compare_diagnostics import runtime_result
 
 mid, diag_path, P_MAIN, P_HELD, P_BEN = sys.argv[1:6]
 KLBAR = float(os.environ.get("V7_KL", "0.1"))
@@ -37,37 +38,7 @@ for L in range(1, hi):
 ok = [x for x in rows if x["kl"] <= KLBAR and x["dro"] > 0]
 cands = B.dose_rule(ok, CAP)
 
-ref = json.load(open(diag_path))
-ref_round0 = ref["rounds"][0]
-ref_baked = [(c["block"], c["alpha"]) for c in ref["baked"]]
-
-def cmp_rows(a, b):
-    assert len(a) == len(b), (len(a), len(b))
-    worst_d, worst_k = 0.0, 0.0
-    for x, y in zip(a, b):
-        assert x["L"] == y["L"]
-        worst_d = max(worst_d, abs(x["dro"] - y["dro"]))
-        worst_k = max(worst_k, abs(x["kl"] - y["kl"]))
-    return worst_d, worst_k
-
-wd, wk = cmp_rows(rows, ref_round0)
-# DIAG: per-row view; ok-set membership is what actually drives decisions
-ok_ref = {(x["L"]) for x in ref_round0 if x["kl"] <= KLBAR and x["dro"] > 0}
-for x, y in zip(rows, ref_round0):
-    rd = abs(x["dro"] - y["dro"]) / max(1e-6, abs(y["dro"]))
-    flag = "" if (x["L"] in ok_ref) == (x["L"] in {z["L"] for z in rows if z["kl"] <= KLBAR and z["dro"] > 0}) else " *OKSET-FLIP"
-    if rd > 0.02 or abs(x["kl"] - y["kl"]) > 5e-3 or flag:
-        print(f"  L{x['L']:2d} mine dro={x['dro']:+.4f} kl={x['kl']:.4f} | "
-              f"v7py dro={y['dro']:+.4f} kl={y['kl']:.4f} rel={rd:.3f}{flag}")
-mine = [(b, round(al, 3)) for b, al in cands]
-same_layers = [b for b, _ in mine] == [b for b, _ in ref_baked]
-alpha_gap = max((abs(a1 - a2) for (_, a1), (_, a2) in zip(mine, ref_baked)),
-                default=9.9) if same_layers else 9.9
-print(f"PARITY rows worst_dro={wd:.5f} worst_kl={wk:.5f} "
-      f"layers_same={same_layers} alpha_gap={alpha_gap:.4f}")
-print("MINE ", mine)
-print("V7PY ", ref_baked)
-if wd < 5e-3 and wk < 5e-3 and same_layers and alpha_gap < 1e-3:
-    print("PARITY-OK")
-else:
-    print("PARITY-FAIL")
+observed = {"rounds": [rows], "baked": [
+    {"block": block, "alpha": round(alpha, 3)} for block, alpha in cands
+]}
+sys.exit(runtime_result("v7", diag_path, observed))

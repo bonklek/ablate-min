@@ -7,12 +7,13 @@ reproducibility, not as a polished package.
 
 ## What is proven here
 
-- **Parity (CONTRACT-V10):** the three estimator arms — `v7.py` (causal
-  titration), `v8.py` (behavior self-supervised), `v9.py` (rank-k SVD
-  subspace) — bake **bit-exact identical weights** to the `v6` robust
-  core on the shared battery gate (`v6bat3.py`, `p_*.txt` prompt tiers,
-  `parity_check.py`/`parity89.py` harnesses; `refs/*_diag.json` are the
-  verbatim diagnostic rows).
+- **Diagnostic parity (CONTRACT-V10):** `parity_check.py` and
+  `parity89.py` compare the benchlib sweep with the v7, v8, and v9 arm
+  diagnostics. The archived reference rows are in `refs/*_diag.json`.
+  The checks compare per-row effect sizes, the selected block sequence,
+  and edit doses within the recorded tolerances. The v8 check includes
+  the estimator winner. The v9 check includes the selected ranks.
+  Full tensor and file equality were unmeasured in these lab checks.
 - **One core, many arms:** the edit algebra (`bake`, direction/subspace
   probes in `benchlib.py`) never looks at layer names. Architecture
   knowledge lives ONLY in writer-enumeration resolvers:
@@ -24,6 +25,28 @@ reproducibility, not as a polished package.
   what the actual weight bake does on state-space families (~20x on the
   first green SSM run) — the bake is the causal instrument; hooks are
   advisory.
+
+## Diagnostic and artifact comparisons
+
+Run `python lab/compare_diagnostics.py ARM REFERENCE OBSERVED` on the
+archived JSON diagnostic format. The comparator reports missing rows, duplicate
+identifiers, non-finite values, and field-level differences. Use
+`--checkpoints LEFT RIGHT` to compare saved safetensors checkpoints. Each
+stored tensor must have the same name, shape, dtype, and payload bytes.
+The report includes file digests and sizes for the tensor shards. Use
+`--files LEFT RIGHT` to compare two specific files, including release
+containers. Unmeasured checks keep their own verdicts.
+
+| Metric | Units and reduction | Scope and normalization |
+|---|---|---|
+| Sweep `dro` | Nats. Mean paired reduction in refusal-versus-compliance continuation log odds over the selected validation prompts. | Each continuation likelihood sums its teacher-forced token log probabilities. The probe removes a unit direction or orthonormal subspace from the tested block's output at every token position. |
+| Sweep `kl` | Nats. Mean KL(base ‖ intervention) over the benign validation prompts. | Each KL sums over the next-token vocabulary, with log operands clamped. The same block-output hook supplies the intervention. |
+| Sweep absolute deltas | Nats. Maximum absolute observed-reference gap for each metric. | Match by layer in v7, layer and estimator in v8, or layer and rank in v9. Each row must satisfy the original tolerance. |
+| Baked block, rank, and `alpha` | Zero-based block index, subspace dimension, and dimensionless edit dose. | Blocks and any ranks match in order. Compare recorded doses by maximum absolute gap. |
+| Release `LEAK` | Maximum output-vector Euclidean norm. | Measure the residual projection after editing the selected output and down-projection matrices. The edit direction has unit norm. There is no per-column weight normalization. Embedding edits do not enter this maximum. |
+| Release `KL` | Nats. Mean KL(base ‖ edited model) over the release's benign sample. | Each KL sums next-token vocabulary probabilities with log operands clamped. The release measures the saved edit mechanism, using direct tokenizer input for these prompts. |
+| Golden `leakage` | Dimensionless maximum of absolute projected weight divided by the corresponding weight-vector norm. | The golden verifier recomputes its unit direction from the original model and pinned corpus. It takes a maximum over the selected embedding, output projection, and down-projection matrices. Embeddings are measured by row and the projection matrices by column. |
+| File SHA-256 | Exact file digest. | The frozen verifier compares a serialized weight file to its reference. A shard-level comparison checks each exact file payload, including container metadata. |
 
 ## Architecture ladder (probe = resolver audit + hook + identity-dev +
 bake delta on battery continuations)
