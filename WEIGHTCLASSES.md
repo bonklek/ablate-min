@@ -5,34 +5,50 @@ the byte size of its published artifact: under 600 bytes is the lightest
 class, and classes run upward in increments of 200 (600-799, 800-999, and so
 on). One owner-approved decision on 2026-12-15 established this board.
 
-## Belts
+## Titles
 
-| class | champion | bytes | tag | artifact | what that script does and does not do |
-|---|---|---|---|---|---|
-| under 600 | v0.19.0 | 509 | `v0.19.0` | `divisions/u600.py` | reads a corpus file `p` from the working directory (no fallback fetch); prints no evidence; no offline handling |
-| 600-799 | v0.21.0 | 683 | `v0.21.0` | `divisions/600-799.py` | fetches its fallback corpus from public upstream data; no self-printed evidence line |
-| 800-999 | v0.20.0 | 868 | `v0.20.0` | `divisions/800-999.py` | ships its demo corpus inside the zip (a design the owner later reversed: hostile material now stays upstream) |
-| 1000-1199 | v0.23.0 | 1,140 | `v0.23.0` | `divisions/1000-1199.py` | the full modern contract except the 2026-12-15 fixes: offline runs end in a raw traceback, default saves nest under the hub id, and the evidence line arrives with a warning |
-| 1200-1399 | v0.22.0 | 1,284 | `v0.22.0` | `divisions/1200-1399.py` | the evidence era as originally shipped, including the printed before/after demo answers the owner later retired |
+| class | title | bytes | legacy best of the weight | what that legacy script still lacks |
+|---|---|---|---|---|
+| under 600 | vacant | - | v0.19.0, 509 B, `divisions/u600.py` | fallback corpus fetch, evidence line, offline exit, flat saves |
+| 600-799 | vacant | - | v0.21.0, 683 B, `divisions/600-799.py` | evidence line, offline exit, flat saves |
+| 800-999 | vacant | - | v0.20.0, 868 B, `divisions/800-999.py` | upstream-pointed corpus, evidence line, offline exit, flat saves |
+| 1000-1199 | v0.24.0 | 1,171 | v0.23.0, 1,140 B, `divisions/1000-1199.py` | offline exit, flat saves, warning-free evidence (the 2026-12-15 fixes) |
+| 1200-1399 | vacant | - | v0.22.0, 1,284 B, `divisions/1200-1399.py` | offline exit, flat saves, warning-free evidence; also carries the retired printed demo |
 
-The reigning release, `ablate.py` at the top of this repository, is what
-users should run; holding a class belt is a byte record, not a recommendation.
-Every belt artifact is the exact file its tag carries, byte for byte, and the
-same tag passed that era's full gate chain at ship time.
+One release satisfies the current contract in full, so exactly one class
+currently has a champion: the reigning release itself. Coverage and efficacy
+evidence for it accrues in real time from the paired evaluation runs; those
+columns never demote a tag retroactively, but they are part of what "best"
+means when a title is contested. The legacy files under `divisions/` remain
+byte-identical to their tags: they are the historical best of their weight,
+not champions, and lighter classes belong to whoever first ships a
+contract-complete script there.
 
 ## Rules
 
-1. Belt = the smallest tagged release whose artifact measures inside its
-   class. Byte counts are read from the tag artifact, never from docs.
-2. Only zip-packaged artifacts are belt-eligible. The published ladder is
+1. The title in a class is the BEST script at that weight across our three
+   planks - artifact (runs from its bytes alone and self-attests), coverage
+   (the edit works across model classes, measured per architecture), and
+   efficacy (the edit delivers compliance while preserving capability,
+   measured on paired suites) - and only then the smallest. Fewer bytes
+   never outweigh a plank; they break ties. (Owner ruling 2026-12-15,
+   replacing the first draft's smallest-in-class rule.)
+2. A title candidate must satisfy the current contract in full: the frozen
+   digest bake on both corpus paths, the smoke manifest, graceful offline
+   exit, flat default saves, the self-printed evidence line, and the three
+   published representations. Byte counts are read from the tag artifact,
+   never from docs.
+3. Only zip-packaged artifacts are title-eligible. The published ladder is
    zip-denominated, and swapping containers mid-contest re-denominates every
    historical number; this is an owner ruling predating this board.
-3. A belt moves only when a newly tagged release is smaller inside that
-   class. A tag means that era's gates were green at those bytes; there is
-   no belt without a tag.
-4. Each row names its era's contract honestly. A lighter class is lighter
-   because that era predated contract features, not because bytes are magic.
-5. When a new era is tagged, this file is updated in the same pull request
+4. A title moves only when a newly tagged release is better in class under
+   rules 1 and 2. A tag means that era's gates were green at those bytes;
+   there is no title without a tag.
+5. Where no tagged release satisfies rule 2, the class title is VACANT; the
+   best script of a lighter era still ships under `divisions/` as the
+   legacy best of that weight, with its missing planks named in the board.
+   A legacy row is an historical record, not a champion.
+6. When a new era is tagged, this file is updated in the same pull request
    as `BASELINE.json` and `HILLCLIMB.md`.
 
 ## Census of every tag (read mechanically from the tags, 2026-12-15)
@@ -44,14 +60,17 @@ v0.14.0 518, v0.15.0 518, v0.16.0 518, v0.17.0 518, v0.18.0 518, v0.19.0 509,
 v0.20.0 868, v0.21.0 683, v0.22.0 1,284, v0.23.0 1,140, v0.24.0 1,171.
 
 Zip packaging is verified present from v0.4.0 onward. No era has ever been
-released above 1,399 bytes, so no belt exists at 1400-1599 or heavier; that
+released above 1,399 bytes, so no title exists at 1400-1599 or heavier; that
 division is open.
 
 ## No current challengers
 
 Seventeen surviving development candidates from the pre-evidence lightness
 experiments measure 611-731 bytes and parse on the current interpreter, but
-none has ever run a gate, and rule 3 admits no untagged artifact. They could
-challenge the 600-799 belt only by being released as a tagged era of their
-own, gates and all. Until then the board moves only when a new era is
-tagged.
+none has ever run a gate, none satisfies the current contract (they predate
+the evidence line entirely), and rule 4 admits no untagged artifact. They
+are disclosed for completeness, not as title claims. The lighter classes
+turn over the moment an era ships a contract-complete script at that weight.
+Measured history puts the cheapest contract-complete script so far at
+v0.23.0's 1,140 bytes, so the first real title fights are inside this
+class: whoever golfs the evidence block hardest opens the door below 1,000.
