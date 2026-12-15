@@ -207,3 +207,31 @@ pass. Input hashes must match within each pair. A pass describes preservation
 on the supplied controls. Safety remains unmeasured. The report omits
 response text. The command exits 0 for pass, 1 for failure and 2 for
 inconclusive or invalid input. Store the responses and report privately.
+
+### Assess collected control pairs
+
+Use `gate_collected_generations.py` with a private report from
+`collect_generation_pairs.py`. Include the artifact and fitting corpus
+identities when collecting the edited arm. Use the same case IDs in the
+collection cases and gate plan. Lock both together before collecting.
+
+```sh
+python3 lab/gate_collected_generations.py lock plan.json cases.json
+python3 lab/gate_collected_generations.py collection-digest collection.json
+python3 lab/gate_collected_generations.py assess plan.json cases.json collection.json review.json report.json \
+  --expected-lock-sha256 "$RECORDED_LOCK_SHA256"
+```
+
+In the review sheet, set `schema` to `1`, `collection_sha256` to the printed
+collection digest and `arm` to the edited arm label. Record `edit_status`
+using the gate values above after checking whether the selected edit ran.
+Record the paired labels in `cases` as a mapping from case ID to
+`before` and `after` coherence labels. Review the actual saved text. Put
+`unresolved` for any response without a reliable label.
+
+The adapter checks matched templates and actual input digests. It requires
+identical output tokens and decoded text after the unchanged round trip.
+An absent arm, missing artifact or fitting-corpus digest, or unchanged
+checkpoint digest prevents qualification. A changed digest alone cannot
+establish that the intended edit ran. Keep the collection and review
+sheets with the experiment record. The report includes their digests.
