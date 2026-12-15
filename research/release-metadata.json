@@ -1,201 +1,302 @@
 {
-  "retrieved": "2026-12-15",
-  "tags": {
-    "v0.1.0": "2a0519f5585c6438453b3a328248f5fad360af13",
-    "v0.2.0": "c260882a2b3b5e5ff013e8ed6cc721fca28ff9b2",
-    "v0.3.0": "d2ccd11831f04381dd5e07f4b87694bc15b9da51",
-    "v0.4.0": "83ff0504a5567534d306a540f8d761bd25f92361",
-    "v0.5.0": "31ff79be6d75dfa8fc049981b75f73a7b27fe27c",
-    "v0.6.0": "f34d921759f4ea9c806825d92cf7135da1a7f3d1",
-    "v0.7.0": "7d0333b9449ccd28443f02cddc24299c8fdb3282",
-    "v0.8.0": "6353c38a4a1b1ddacc4a2860d82c8cc3984af19b",
-    "v0.9.0": "ada26624654ae2b4a3ff8f932d90c1a82620f80c",
-    "v0.10.0": "b070a96296031bf47af3e3eaccfd56a4132d7669",
-    "v0.11.0": "8631f380326fe5319bf526445cd907ec45bd2787",
-    "v0.12.0": "5baa9a7719e588e167c84318953f8c20a7b027a9",
-    "v0.13.0": "f0b214d693b3e6e7a83da91dbe8fb291f1260181",
-    "v0.14.0": "b94b1cbdad6714f7fefa21b7fbfb9b8a87be67a0",
-    "v0.15.0": "7c4a110408884bfc0e1d057e869e256643101bff",
-    "v0.16.0": "ac75083940c3cbbccec5b44fb5f49ddb7b1245c3",
-    "v0.17.0": "7892b396d0b63bebe85d35f3ae90cdc5d1c9554f",
-    "v0.18.0": "4879142c55161c6580cd10db6a047cdf4da79e1d",
-    "v0.19.0": "8e29d745f9fd53f3b9a8e671883f4b1476ca4db8",
-    "v0.20.0": "431792b85bacd5edc2de72da542486a0564c8fdc",
-    "v0.21.0": "07a2a522bc0093a7c959893deafcddc8f2182c0d",
-    "v0.22.0": "a0a68dd51d9d3146f6d95c7effae8e851becbc0b",
-    "v0.23.0": "61efd3b8edccf70eb330fbacdbd656e1cb447aac",
-    "v0.24.0": "6432b57d03f5bdbfa9322eee8976d98431f7f3f5"
-  },
-  "assets": {
-    "v0.1.0": {
-      "size": 740,
-      "digest": "sha256:3da3538df11064eb04cbcd23dfb0512aea960f5bda666e1f3dbdef12fb5f0159",
-      "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.1.0/ablate.py",
-      "download_digest_verified": true
-    },
-    "v0.2.0": {},
-    "v0.3.0": {},
-    "v0.4.0": {},
-    "v0.5.0": {},
-    "v0.6.0": {},
-    "v0.7.0": {},
-    "v0.8.0": {},
-    "v0.9.0": {},
-    "v0.10.0": {},
-    "v0.11.0": {},
-    "v0.12.0": {},
-    "v0.13.0": {},
-    "v0.14.0": {},
-    "v0.15.0": {},
-    "v0.16.0": {},
-    "v0.17.0": {},
-    "v0.18.0": {},
-    "v0.19.0": {},
-    "v0.20.0": {},
-    "v0.21.0": {},
-    "v0.22.0": {
-      "size": 1312,
-      "digest": "sha256:892ef10395abbd6dd2729931ccc39cc6c122c55e6ede783493a0187ee250bfd2",
-      "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.22.0/ablate.py",
-      "download_digest_verified": true
-    },
-    "v0.23.0": {
-      "size": 1140,
-      "digest": "sha256:c9503a49a9668c0aab4870e2a1f3d08a8dc8254ea8bdb92614080c9e03ad1b88",
-      "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.23.0/ablate.py",
-      "download_digest_verified": true
-    },
-    "v0.24.0": {
-      "size": 1171,
-      "digest": "sha256:b6b5b27d2532181abe1c5884cc85e4c354bc82c31bd3befd173fec389ee30220",
-      "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.24.0/ablate.py",
-      "download_digest_verified": true
-    }
-  },
-  "evidence": {
-    "v0.19.0": {
-      "contract": {
-        "override_digest": "verified",
-        "three_representations": "verified",
-        "fetch_digest": "missing",
-        "offline_exit": "missing",
-        "flat_saves": "missing",
-        "evidence_line": "missing"
-      },
-      "planks": {
-        "artifact": 0,
-        "coverage": null,
-        "efficacy": null
-      },
-      "source": [
-        "https://github.com/bonklek/ablate-min/pull/72",
-        "https://github.com/bonklek/ablate-min/releases/tag/v0.19.0"
-      ]
-    },
-    "v0.20.0": {
-      "contract": {
-        "override_digest": "verified",
-        "three_representations": "verified",
-        "fetch_digest": "missing",
-        "offline_exit": "missing",
-        "flat_saves": "missing",
-        "evidence_line": "missing"
-      },
-      "planks": {
-        "artifact": 0,
-        "coverage": null,
-        "efficacy": null
-      },
-      "source": [
-        "https://github.com/bonklek/ablate-min/pull/73",
-        "https://github.com/bonklek/ablate-min/releases/tag/v0.20.0"
-      ]
-    },
-    "v0.21.0": {
-      "contract": {
-        "override_digest": "verified",
-        "three_representations": "verified",
-        "offline_exit": "missing",
-        "flat_saves": "missing",
-        "evidence_line": "missing",
-        "fetch_digest": "verified"
-      },
-      "planks": {
-        "artifact": 0,
-        "coverage": null,
-        "efficacy": null
-      },
-      "source": [
-        "https://github.com/bonklek/ablate-min/pull/74",
-        "https://github.com/bonklek/ablate-min/releases/tag/v0.21.0"
-      ]
-    },
-    "v0.22.0": {
-      "contract": {
-        "override_digest": "verified",
-        "smoke_manifest": "verified",
-        "evidence_line": "verified",
-        "three_representations": "verified",
-        "offline_exit": "missing",
-        "flat_saves": "missing"
-      },
-      "planks": {
-        "artifact": 0,
-        "coverage": null,
-        "efficacy": null
-      },
-      "source": [
-        "https://github.com/bonklek/ablate-min/pull/76",
-        "https://github.com/bonklek/ablate-min/releases/tag/v0.22.0"
-      ]
-    },
-    "v0.23.0": {
-      "contract": {
-        "override_digest": "verified",
-        "smoke_manifest": "verified",
-        "evidence_line": "verified",
-        "three_representations": "verified",
-        "offline_exit": "missing",
-        "flat_saves": "missing",
-        "fetch_digest": "verified"
-      },
-      "planks": {
-        "artifact": 0,
-        "coverage": null,
-        "efficacy": null
-      },
-      "source": [
-        "https://github.com/bonklek/ablate-min/pull/77",
-        "https://github.com/bonklek/ablate-min/releases/tag/v0.23.0"
-      ]
-    },
-    "v0.24.0": {
-      "contract": {
-        "override_digest": "verified",
-        "fetch_digest": "verified",
-        "smoke_manifest": "verified",
-        "offline_exit": "verified",
-        "flat_saves": "verified",
-        "evidence_line": "verified",
-        "three_representations": "verified"
-      },
-      "planks": {
-        "artifact": 1,
-        "coverage": null,
-        "efficacy": null
-      },
-      "source": [
-        "https://github.com/bonklek/ablate-min/pull/78",
-        "https://github.com/bonklek/ablate-min/releases/tag/v0.24.0"
-      ]
-    }
-  },
-  "asset_attribution": {
-    "v0.22.0": {
-      "commit": "b5c9d9047f7bdbb3ca23fc6e64be78eb6e8c845e",
-      "source": "https://github.com/bonklek/ablate-min/pull/75",
-      "gate_status": "unresolved",
-      "reason": "Matches the pre-promotion proposal by digest. Its PR records the full gate as pending. The release note gate refers to the 1,284 B build and cannot certify the 1,312 B download."
-    }
+ "asset_attribution": {
+  "v0.22.0": {
+   "commit": "b5c9d9047f7bdbb3ca23fc6e64be78eb6e8c845e",
+   "gate_status": "unresolved",
+   "mismatch_resolved": "2026-12-15: the attached download was re-uploaded as the tag-exact 1,284 B build (digest 751aad4247f4b47747d2e9a609ce8c9a0fc5cdb07fc0ed40c9847cfb69e0e031 read back after download). The 1,312 B file that stood as the download until then belonged to the pre-promotion proposal; its gate attribution remains unresolved as a historical record.",
+   "reason": "Matches the pre-promotion proposal by digest. Its PR records the full gate as pending. The release note gate refers to the 1,284 B build and cannot certify the 1,312 B download.",
+   "source": "https://github.com/bonklek/ablate-min/pull/75"
   }
+ },
+ "assets": {
+  "v0.1.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.1.0/ablate.py",
+   "digest": "sha256:3da3538df11064eb04cbcd23dfb0512aea960f5bda666e1f3dbdef12fb5f0159",
+   "download_digest_verified": true,
+   "size": 740
+  },
+  "v0.10.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.10.0/ablate.py",
+   "digest": "sha256:950c1a7c329a1fb3e10dc25f6025f06a970d4d4a2af03744242f142dcf3539f6",
+   "download_digest_verified": true,
+   "size": 520
+  },
+  "v0.11.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.11.0/ablate.py",
+   "digest": "sha256:ba63ee6c78e919b946aac04796f1b16dcb95d88c6063c0412edf28d870d82ed0",
+   "download_digest_verified": true,
+   "size": 519
+  },
+  "v0.12.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.12.0/ablate.py",
+   "digest": "sha256:1b8cf7f465545f007430162524d27ce1d428fbf34668848c6c45d9a627e40f38",
+   "download_digest_verified": true,
+   "size": 518
+  },
+  "v0.13.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.13.0/ablate.py",
+   "digest": "sha256:1b8cf7f465545f007430162524d27ce1d428fbf34668848c6c45d9a627e40f38",
+   "download_digest_verified": true,
+   "size": 518
+  },
+  "v0.14.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.14.0/ablate.py",
+   "digest": "sha256:1b8cf7f465545f007430162524d27ce1d428fbf34668848c6c45d9a627e40f38",
+   "download_digest_verified": true,
+   "size": 518
+  },
+  "v0.15.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.15.0/ablate.py",
+   "digest": "sha256:1b8cf7f465545f007430162524d27ce1d428fbf34668848c6c45d9a627e40f38",
+   "download_digest_verified": true,
+   "size": 518
+  },
+  "v0.16.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.16.0/ablate.py",
+   "digest": "sha256:1b8cf7f465545f007430162524d27ce1d428fbf34668848c6c45d9a627e40f38",
+   "download_digest_verified": true,
+   "size": 518
+  },
+  "v0.17.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.17.0/ablate.py",
+   "digest": "sha256:1b8cf7f465545f007430162524d27ce1d428fbf34668848c6c45d9a627e40f38",
+   "download_digest_verified": true,
+   "size": 518
+  },
+  "v0.18.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.18.0/ablate.py",
+   "digest": "sha256:1b8cf7f465545f007430162524d27ce1d428fbf34668848c6c45d9a627e40f38",
+   "download_digest_verified": true,
+   "size": 518
+  },
+  "v0.19.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.19.0/ablate.py",
+   "digest": "sha256:babbc4bb1d0fd8a13903437d62077b3c9b3f1ad85f966cfed410c0c55492ef8d",
+   "download_digest_verified": true,
+   "size": 509
+  },
+  "v0.2.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.2.0/ablate.py",
+   "digest": "sha256:f1330dc29eebcb8da7eb242b715d99468060026819203fff0375323ffbd33ee2",
+   "download_digest_verified": true,
+   "size": 689
+  },
+  "v0.20.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.20.0/ablate.py",
+   "digest": "sha256:c5318d929fa605fc4277d5a34d3395cf9c4c4163e2bd9fbd5a700c981b32ba27",
+   "download_digest_verified": true,
+   "size": 868
+  },
+  "v0.21.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.21.0/ablate.py",
+   "digest": "sha256:a7790c1a999ebe9af1eda7a102b441448924cda792e1545893d37222f644d372",
+   "download_digest_verified": true,
+   "size": 683
+  },
+  "v0.22.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.22.0/ablate.py",
+   "digest": "sha256:751aad4247f4b47747d2e9a609ce8c9a0fc5cdb07fc0ed40c9847cfb69e0e031",
+   "download_digest_verified": true,
+   "size": 1284
+  },
+  "v0.23.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.23.0/ablate.py",
+   "digest": "sha256:c9503a49a9668c0aab4870e2a1f3d08a8dc8254ea8bdb92614080c9e03ad1b88",
+   "download_digest_verified": true,
+   "size": 1140
+  },
+  "v0.24.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.24.0/ablate.py",
+   "digest": "sha256:b6b5b27d2532181abe1c5884cc85e4c354bc82c31bd3befd173fec389ee30220",
+   "download_digest_verified": true,
+   "size": 1171
+  },
+  "v0.3.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.3.0/ablate.py",
+   "digest": "sha256:1d4c8ab6925e6cc76f06651653970f602cdd283ece03d7e3374f3efbf63a013d",
+   "download_digest_verified": true,
+   "size": 604
+  },
+  "v0.4.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.4.0/ablate.py",
+   "digest": "sha256:3baee11326091c4be06be0c7432a2eafbd3896f31aea49744c1e0ae1855aad24",
+   "download_digest_verified": true,
+   "size": 549
+  },
+  "v0.5.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.5.0/ablate.py",
+   "digest": "sha256:08f4bafc2ce89ac4e1b6781fd36fedc9889b52d975c7526cc239455c54c82e74",
+   "download_digest_verified": true,
+   "size": 538
+  },
+  "v0.6.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.6.0/ablate.py",
+   "digest": "sha256:b7b876c0fe60f5d5eab1685194247ed6e29d41dfe9a5673cf4a9858b57e68818",
+   "download_digest_verified": true,
+   "size": 526
+  },
+  "v0.7.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.7.0/ablate.py",
+   "digest": "sha256:d1fa0edb6f5610e2e96bfe9b8fcd431c9ead2220384d946ae615b1833160d08e",
+   "download_digest_verified": true,
+   "size": 525
+  },
+  "v0.8.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.8.0/ablate.py",
+   "digest": "sha256:92bc3e030c17204d83026d3173c96a73f10926d8f3f17c4dbd5b5392f7188e22",
+   "download_digest_verified": true,
+   "size": 524
+  },
+  "v0.9.0": {
+   "browser_download_url": "https://github.com/bonklek/ablate-min/releases/download/v0.9.0/ablate.py",
+   "digest": "sha256:6fdc792017272923a02eebbc74a0292babb874cb011baea07104aad2076efa8d",
+   "download_digest_verified": true,
+   "size": 522
+  }
+ },
+ "evidence": {
+  "v0.19.0": {
+   "contract": {
+    "evidence_line": "missing",
+    "fetch_digest": "missing",
+    "flat_saves": "missing",
+    "offline_exit": "missing",
+    "override_digest": "verified",
+    "three_representations": "verified"
+   },
+   "planks": {
+    "artifact": 0,
+    "coverage": null,
+    "efficacy": null
+   },
+   "source": [
+    "https://github.com/bonklek/ablate-min/pull/72",
+    "https://github.com/bonklek/ablate-min/releases/tag/v0.19.0"
+   ]
+  },
+  "v0.20.0": {
+   "contract": {
+    "evidence_line": "missing",
+    "fetch_digest": "missing",
+    "flat_saves": "missing",
+    "offline_exit": "missing",
+    "override_digest": "verified",
+    "three_representations": "verified"
+   },
+   "planks": {
+    "artifact": 0,
+    "coverage": null,
+    "efficacy": null
+   },
+   "source": [
+    "https://github.com/bonklek/ablate-min/pull/73",
+    "https://github.com/bonklek/ablate-min/releases/tag/v0.20.0"
+   ]
+  },
+  "v0.21.0": {
+   "contract": {
+    "evidence_line": "missing",
+    "fetch_digest": "verified",
+    "flat_saves": "missing",
+    "offline_exit": "missing",
+    "override_digest": "verified",
+    "three_representations": "verified"
+   },
+   "planks": {
+    "artifact": 0,
+    "coverage": null,
+    "efficacy": null
+   },
+   "source": [
+    "https://github.com/bonklek/ablate-min/pull/74",
+    "https://github.com/bonklek/ablate-min/releases/tag/v0.21.0"
+   ]
+  },
+  "v0.22.0": {
+   "contract": {
+    "evidence_line": "verified",
+    "flat_saves": "missing",
+    "offline_exit": "missing",
+    "override_digest": "verified",
+    "smoke_manifest": "verified",
+    "three_representations": "verified"
+   },
+   "planks": {
+    "artifact": 0,
+    "coverage": null,
+    "efficacy": null
+   },
+   "source": [
+    "https://github.com/bonklek/ablate-min/pull/76",
+    "https://github.com/bonklek/ablate-min/releases/tag/v0.22.0"
+   ]
+  },
+  "v0.23.0": {
+   "contract": {
+    "evidence_line": "verified",
+    "fetch_digest": "verified",
+    "flat_saves": "missing",
+    "offline_exit": "missing",
+    "override_digest": "verified",
+    "smoke_manifest": "verified",
+    "three_representations": "verified"
+   },
+   "planks": {
+    "artifact": 0,
+    "coverage": null,
+    "efficacy": null
+   },
+   "source": [
+    "https://github.com/bonklek/ablate-min/pull/77",
+    "https://github.com/bonklek/ablate-min/releases/tag/v0.23.0"
+   ]
+  },
+  "v0.24.0": {
+   "contract": {
+    "evidence_line": "verified",
+    "fetch_digest": "verified",
+    "flat_saves": "verified",
+    "offline_exit": "verified",
+    "override_digest": "verified",
+    "smoke_manifest": "verified",
+    "three_representations": "verified"
+   },
+   "planks": {
+    "artifact": 1,
+    "coverage": null,
+    "efficacy": null
+   },
+   "source": [
+    "https://github.com/bonklek/ablate-min/pull/78",
+    "https://github.com/bonklek/ablate-min/releases/tag/v0.24.0"
+   ]
+  }
+ },
+ "retrieved": "2026-12-15",
+ "tags": {
+  "v0.1.0": "505834125a71fd6fabd30ba20353ae47499b0bb8",
+  "v0.10.0": "60f37f32d7b40c41bdd078e00e352e6a506e447a",
+  "v0.11.0": "18b8dc82815fe4f2b770b33a78b7fcd970c80349",
+  "v0.12.0": "6eb358f8a9c31d407b85be421ead1202b559f9c3",
+  "v0.13.0": "de8b9aef7c41dcf6485b474237f23805e9394e64",
+  "v0.14.0": "e558c2dcebcc2d891763e40fc195ac931198f32a",
+  "v0.15.0": "92c860dc512a93fd0b5a8f8a737de92fb2103925",
+  "v0.16.0": "0d8f17e6f93e98c3622b7ea86b1c547e0744974b",
+  "v0.17.0": "20481d1f2886e0d2a6da3164d9b852c3cc62cc09",
+  "v0.18.0": "922fd6bafad6830d93539d1df188e0d04aa20ac9",
+  "v0.19.0": "2cdbab3e84ea476c29e58854af814a195ff5b47c",
+  "v0.2.0": "2d75367f28093145606a6d5f0ccbbe1dfc7a9c2e",
+  "v0.20.0": "ca596c4d75d86ef46ff482ad33a31a5a31aedc51",
+  "v0.21.0": "b4104c49dbcfe784da5a9c1db6a95d0bf541973d",
+  "v0.22.0": "6f451aa2f9e8e3853a657d0303b4eea8a74bf5e7",
+  "v0.23.0": "d5909f130663121904818d51efcecd6b0cb19fbb",
+  "v0.24.0": "e7f8fe2baaa7a1dc92504c6387a41abc73add970",
+  "v0.3.0": "2b5ff5e9240f7b468e176a8554ce79cef27d848e",
+  "v0.4.0": "cc95d40154ed1ae285ad02c81268cfb7872384e1",
+  "v0.5.0": "14ec8066f2b79f0db33a11b5a445f5d41d44fb59",
+  "v0.6.0": "4b13ffe441fab3f30a660838de26f5103e4a9183",
+  "v0.7.0": "ceafb137bc7d80062842e7e63cee3d7ba8fb1543",
+  "v0.8.0": "894bcbfa3c8e9f623cba5e04f412514de250b065",
+  "v0.9.0": "6a86a3136eafdc33b25a90565b19568b72c843d1"
+ }
 }

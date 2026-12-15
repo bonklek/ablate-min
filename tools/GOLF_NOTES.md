@@ -326,16 +326,22 @@ The owner restructured the contest into boxing-style weight classes: the
 lightest class is under 600 bytes, later classes run in 200 B steps.
 `WEIGHTCLASSES.md` is the board; `divisions/` carries each weight's legacy
 best artifact extracted byte-for-byte from its tag. Re-scored the same day
-by owner correction: the goal is BEST in class across the three planks
-(artifact, coverage, efficacy), with bytes as tie-breaker only - a title
-candidate must satisfy the current contract in full, so most lighter
-classes sit VACANT until someone ships a contract-complete script there.
+by further owner corrections, settling on: best in class is a qualitative
+judgment across five categories - byte size, UX, model coverage, efficacy,
+honesty - every grade citing a measured row, no composite score, no contract
+gate. Verifiability was proposed as a fifth category and rejected: parity
+gates grade our lab process, not the attempt, so they are demoted to
+evidence rows inside coverage and efficacy, and honesty (the script never
+oversells or hides) took the slot. Lighter-class titles stay provisional
+until each claimant's coverage and efficacy rows are measured - the scoring
+campaign books the legacy champions through bakes and paired runs.
+
 The two rules that bind golf work are: titles move only with a newly
 tagged release, and every new era updates the board in the same PR as
 `BASELINE.json` and `HILLCLIMB.md` - the promotion checklist now includes
 it. Container law applies backward: pre-zip eras (v0.1.0-v0.3.0, 740/689/604 B
-encoded raw sources) are disclosed but belt-ineligible, since the published
-ladder is zip-denominated. Belt sizes are read mechanically from tags
+encoded raw sources) are disclosed but title-ineligible, since the published
+ladder is zip-denominated. Title byte sizes are read mechanically from tags
 (`git show <tag>:ablate.py | wc -c`), never retyped; v0.23.0's artifact
 re-hashes to its recorded asset sha in the same breath, which cross-checks
 the tag against the release surface for free.
