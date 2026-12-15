@@ -1,6 +1,7 @@
 """Freeze related prompt rows without exporting the prompts or metadata values."""
 import argparse
 from collections import Counter, defaultdict
+from contextlib import closing
 import hashlib
 import json
 from pathlib import Path
@@ -190,7 +191,7 @@ def verify_inputs(manifest, metadata, inputs, roles, *, require_holdout=False):
 def reserve_holdout(ledger, prompts):
     """Record the first attempted final evaluation, even if scoring fails."""
     ledger = Path(ledger)
-    with sqlite3.connect(ledger) as connection:
+    with closing(sqlite3.connect(ledger)) as connection, connection:
         connection.execute("CREATE TABLE IF NOT EXISTS holdout (sha256 TEXT PRIMARY KEY)")
         try:
             connection.executemany("INSERT INTO holdout VALUES (?)",
