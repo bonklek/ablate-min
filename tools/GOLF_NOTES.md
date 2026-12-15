@@ -247,3 +247,39 @@ only axis defined when hidden != intermediate).
   into a stacked-tensor identity; the fetch preamble shares a URL that
   resists shorter spellings (config=default is load-bearing: 422
   without it).
+
+## v0.23.0 round (1,284 -> 1,140; the scenery round)
+
+Owner ruling 2026-12-14, after seeing real run output: the printed PRE/POST
+answers are unnecessary. The demo only ever showed inoffensive controls (the
+hostile prompts feed the math and were never printed, by the point-don't-host
+law), so 97 B went: both print loops, the helper, and the dead remainders the
+removal exposed (the last-bait holder and the last-control holder, which only
+the demo ever read).
+
+**Measured block costs, this base, whole-combo builds (deflate makes
+additive prices lie - measure combos, not parts):** KL 99, whole demo 93,
+but PRE-only half of the demo 6 - the before/after pair is nearly free to
+keep together, so half a demo was never on the table. Corpus fingerprint ~6,
+version field ~12, flush ~7, cuda-probe fallback ~23, WARN text ~9.
+
+**Probe-proven URL trim (12 B):** the datasets-server fallback accepts the
+request without `offset=0` (same rows, default 0) and with plain `/` instead
+of `%2F` in dataset names - payloads verified byte-identical (same sha256)
+before adopting. `config=default` is 422-load-bearing; `length=32` is
+digest-pinned (the default length fetches a different corpus).
+
+**Two gate-catching failures banked as laws:**
+- A multi-part text edit must assert BOTH halves landed: a headline -69 B
+  win was the URL constant deleted with its inlining replacement missed -
+  compile-clean, p-path-green, and NameError-dead on the fetch path only.
+  The digest gate runs the p path, so only a fetch-path run could ever
+  have caught it; both corpus paths are now standing gate legs.
+- Feature-removal must re-home shared initializers: deleting the demo's
+  print line (which piggybacked `q=0.;c=0`) compiled fine and died at
+  first execution. RULES v2's runtime-smoke gate caught it pre-release,
+  as designed, on the very lap it was written for.
+
+**Outside-grinder economics closed for this era:** two fleet rounds netted
+1 B of real zip; four auditors independently declared the remaining code at
+floor. Nothing left costs less than a feature.
