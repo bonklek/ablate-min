@@ -72,7 +72,7 @@ class ReleaseAuditTests(unittest.TestCase):
         self.assertFalse(eligible(dict(valid, zip=False)))
         self.assertFalse(eligible(dict(valid, contract={"offline_exit": "verified"})))
 
-    def test_release_metadata_states(self):
+    def test_synthetic_release_metadata_states(self):
         digest = "a" * 64
         self.assertEqual(asset_status(600, digest, {}), "missing")
         self.assertEqual(asset_status(600, digest, None), "unverifiable")
@@ -100,9 +100,10 @@ class ReleaseAuditTests(unittest.TestCase):
         self.assertEqual(report["titles"]["600-799"], "vacant")
         by_tag = {row["tag"]: row for row in report["tags"]}
         self.assertFalse(by_tag["v0.3.0"]["zip"])
-        self.assertEqual(by_tag["v0.21.0"]["asset_status"], "missing")
-        self.assertEqual(by_tag["v0.22.0"]["asset_status"], "mismatching")
-        self.assertTrue(by_tag["v0.22.0"]["asset_attribution"]["artifact_commit_matches_metadata"])
+        self.assertEqual(by_tag["v0.21.0"]["asset_status"], "matching")
+        self.assertEqual(by_tag["v0.22.0"]["asset_status"], "matching")
+        # Attribution describes the superseded download retained in the history.
+        self.assertFalse(by_tag["v0.22.0"]["asset_attribution"]["artifact_commit_matches_metadata"])
         self.assertEqual(by_tag["v0.22.0"]["asset_attribution"]["gate_status"], "unresolved")
         self.assertEqual(by_tag["v0.24.0"]["asset_status"], "matching")
 
