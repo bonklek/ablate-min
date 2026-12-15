@@ -324,12 +324,16 @@ reproducible, not just stable.
 
 The owner restructured the contest into boxing-style weight classes: the
 lightest class is under 600 bytes, later classes run in 200 B steps.
-`WEIGHTCLASSES.md` is the board; `divisions/` carries each champion artifact
-extracted byte-for-byte from its tag. Belt rules in that file; the two that
-bind golf work are: belts move only with a newly tagged release (rule 3),
-and every new era updates the board in the same PR as `BASELINE.json` and
-`HILLCLIMB.md` (rule 5) - the promotion checklist now includes it.
-Container law applies backward: pre-zip eras (v0.1.0-v0.3.0, 740/689/604 B
+`WEIGHTCLASSES.md` is the board; `divisions/` carries each weight's legacy
+best artifact extracted byte-for-byte from its tag. Re-scored the same day
+by owner correction: the goal is BEST in class across the three planks
+(artifact, coverage, efficacy), with bytes as tie-breaker only - a title
+candidate must satisfy the current contract in full, so most lighter
+classes sit VACANT until someone ships a contract-complete script there.
+The two rules that bind golf work are: titles move only with a newly
+tagged release, and every new era updates the board in the same PR as
+`BASELINE.json` and `HILLCLIMB.md` - the promotion checklist now includes
+it. Container law applies backward: pre-zip eras (v0.1.0-v0.3.0, 740/689/604 B
 encoded raw sources) are disclosed but belt-ineligible, since the published
 ladder is zip-denominated. Belt sizes are read mechanically from tags
 (`git show <tag>:ablate.py | wc -c`), never retyped; v0.23.0's artifact
