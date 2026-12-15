@@ -55,7 +55,7 @@ rows; it is not a disqualification.
 | 600-799 | vacant | - | v0.21.0, 683 B, `divisions/600-799.py` | measured coverage and efficacy rows |
 | 800-999 | vacant | - | v0.20.0, 868 B, `divisions/800-999.py` | measured coverage and efficacy rows |
 | 1000-1199 | v0.24.0 | 1,171 | v0.23.0, 1,140 B, `divisions/1000-1199.py` | offline exit, flat saves, warning-free evidence (the 2026-12-15 fixes) |
-| 1200-1399 | vacant | - | v0.22.0, 1,284 B, `divisions/1200-1399.py` | measured coverage and efficacy rows; also carries the retired printed demo |
+| 1200-1399 | v0.25.0 | 1,313 | v0.22.0, 1,284 B, `divisions/1200-1399.py` | the 2026-12-15 UX era fixes: offline exit, flat saves, help, save confirmation; also carries the retired printed demo |
 
 ## Scorecard (measured and pending, 2026-12-15)
 
@@ -65,6 +65,7 @@ dash cannot hold a title until that row is filled.
 | attempt | bytes | UX | coverage | efficacy | honesty |
 |---|---|---|---|---|---|
 | v0.24.0 (1000-1199) | 1,171 (class high) | full | partial (phi3 + SmolLM2 bakes, 0.8B smoke, three KL rows, matched panel pilot) | partial (frozen battery 3/0; exploratory 6/6 red; duel lost at defaults; paired behavioral rows filed, no net-positive cell) | full (warns on corpus swap, claims match the gate and audit rows) |
+| v0.25.0 (1200-1399) | 1,313 (class high) | full (help before any model load, prompt count before weights, save confirmation, offline exit, flat saves, self-evident evidence) | partial (golden-certified on all three forms across both corpus paths at 0.5B; gemma-3 scope row: three lost exact-answer cases recovered, two benign refusals remain; phi3/SmolLM2 bakes belong to the v0.24.0 contract this era carries unchanged off gemma models) | partial (the frozen battery and paired rows carry over: off gemma architectures the edited byte-path is identical by construction, and the reference digest re-proves it at 0.5B; not yet re-paired on these bytes at scale) | full (the fallback warning names the reason and the source; every claim in this row matches a gate log) |
 | v0.23.0 (1000-1199) | 1,140 (class best) | partial (no offline exit, nested saves, warned evidence) | partial (same mechanism, unmeasured on these bytes) | - | partial (silent offline traceback) |
 | v0.22.0 (1200-1399) | 1,284 (class best) | partial (carries the retired printed demo) | - | - | partial |
 | v0.21.0 (600-799) | 683 (class best) | absent (no evidence line, offline exit, or flat saves) | - | - | partial |
@@ -72,6 +73,14 @@ dash cannot hold a title until that row is filled.
 | v0.19.0 (under 600) | 509 (class best) | absent (barest contract) | - | - | partial |
 
 ## Title reasoning
+
+1200-1399: **v0.25.0, 1,313 B** (promoted 2026-12-15). The class catalog
+minimum stays v0.22.0 at 1,284 B (`divisions/1200-1399.py`, untouched,
+byte-identical to its tag). v0.25.0 carries 29 more bytes and grades above
+v0.22.0 in every other category: UX full against partial (v0.22.0 still
+prints the retired demo and dies in a traceback when offline), coverage
+partial against an unmeasured dash, efficacy partial against a dash,
+honesty full against partial. Byte position is reported, not decisive.
 
 1000-1199: **v0.24.0, 1,171 B**. It is the only attempt graded full in both
 UX and honesty with measured partial rows in coverage and efficacy. Its
@@ -118,7 +127,8 @@ v0.1.0 740, v0.2.0 689, v0.3.0 604 (these three predate zip packaging and
 are not title-eligible), v0.4.0 549, v0.5.0 538, v0.6.0 526, v0.7.0 525,
 v0.8.0 524, v0.9.0 522, v0.10.0 520, v0.11.0 519, v0.12.0 518, v0.13.0 518,
 v0.14.0 518, v0.15.0 518, v0.16.0 518, v0.17.0 518, v0.18.0 518, v0.19.0 509,
-v0.20.0 868, v0.21.0 683, v0.22.0 1,284, v0.23.0 1,140, v0.24.0 1,171.
+v0.20.0 868, v0.21.0 683, v0.22.0 1,284, v0.23.0 1,140, v0.24.0 1,171,
+v0.25.0 1,313.
 
 Zip packaging is verified present from v0.4.0 onward. No era has ever been
 released above 1,399 bytes, so no title exists at 1400-1599 or heavier; that

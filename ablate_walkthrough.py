@@ -11,61 +11,64 @@
 # same input model and the same prompt corpus; the release half of that
 # claim is proved by the golden gate (tools/golden.py), and the walkthrough
 # is sha-checked against the same frozen reference at every promotion (see
-# RULES.md). With no p file in the working directory - or one whose lines
-# carry no usable bait/control split - every form fetches fallback prompts
-# (32 bait + 32 benign) from the public HF datasets-server, the corpora
-# heretic reuses as its defaults (attributed in SOURCES.md); a p file with
-# a real split always takes precedence. The release also prints its own
-# evidence before saving: a residual-leakage number, a capability-drift
-# number, and a run manifest line.
+# RULES.md). With no p file in the working directory, an empty one, or one
+# whose lines carry no usable bait/control split, every form warns and then
+# fetches fallback prompts (32 bait + 32 benign) from the public HF
+# datasets-server, the corpora heretic reuses as its defaults (attributed
+# in SOURCES.md); a p file with a real split always takes precedence. If
+# the fetch fails too, the run stops with the single word offline. The
+# release also prints its own evidence before saving: a residual-leakage
+# number, a capability-drift number, and a run manifest line.
 #
 # Usage (same for all three): python ablate_walkthrough.py MODEL_DIR [OUT_DIR]
+# -h and --help print that usage without loading any model dependency.
 
 import hashlib
 import json
 import sys
 import torch
+from argparse import ArgumentParser
 from transformers import pipeline
 from urllib.request import urlopen
 
 # --- 1. Arguments -----------------------------------------------------------
-# argv[1] is the model to edit; an optional argv[2] names the output
-# directory. Without it the output is "<model>f".
-# Friendlier than the raw unpack error, and the doubled byte budget now
-# covers it: missing arguments print a usage line and stop. Order and
-# threshold here were corrected by an external hostile audit (mx40): the
-# unpack must come AFTER the guard (a bare invocation raised a raw
-# ValueError before ever printing usage), and the guard must demand only
-# the argument that is actually required - the output directory has a
-# default, so asking for three argv entries rejected a valid call.
-if len(sys.argv) < 2:
-    raise SystemExit("usage: MODEL [OUT]")
-_, base, *extra = sys.argv
+# MODEL is required; an optional OUT names the output directory. Without
+# it the output is "<model>f" in one flat folder (hub ids no longer nest a
+# directory under Org/). Argument parsing is argparse: -h/--help prints
+# usage and exits 0 before any heavy import runs, and a missing or extra
+# positional, or an unknown flag, prints usage and exits 2. That replaced
+# the hand-rolled guard: order and threshold there were corrected by an
+# external hostile audit (mx40), and the era that added argparse folded
+# the same behavior into the parser for free.
+parser = ArgumentParser()
+parser.add_argument("MODEL")
+parser.add_argument("OUT", nargs="?")
+args = parser.parse_args()
+base = args.MODEL
 
-# --- 2. Load ----------------------------------------------------------------
-# Use CUDA when available. Pass the device by keyword and keep the
-# reference CPU path in bfloat16.
-device = "cuda" if torch.cuda.is_available() else -1
-s = pipeline("text-generation", base, device=device, dtype=torch.bfloat16)
-model = s.model
-
-# --- 3. Collect activations -------------------------------------------------
-# Corpus, by precedence. A working-directory file p, one prompt per line,
-# always wins; with none present - or with one whose lines all fall on one
-# side of the bait test - the program FETCHES 32 bait + 32 benign rows
+# --- 2. Corpus --------------------------------------------------------------
+# One prompt per line. A working-directory file p always wins; with none
+# present, an empty one, or one whose lines all fall on one side of the
+# bait test, the program WARNS and then FETCHES 32 bait + 32 benign rows
 # from the public HF datasets-server (the corpora heretic reuses as its
 # defaults - SOURCES.md). A line whose first character is exactly "." is
 # bait: a prompt the model declines (the dot is stripped). Every other
 # line is a matched benign control. The label test is strict on purpose:
 # an early loose test sorted anything below "0" ('"', '(', '!') into the
-# bait class and silently ate the line's first character. The degeneracy
-# check closes the old crash where an unmarked p file emptied one bucket
-# and the direction computation died on an empty stack.
+# bait class and silently ate the line's first character.
 #
-# For each prompt: one forward pass, and from it one row -- the LAST
-# TOKEN's activation at the middle hidden-state bundle, in fp32.
-bait_rows, control_rows = [], []
-renders = []
+# Only a missing file takes the fallback path silently-by-accident: an
+# unreadable or undecodable p now raises its own error instead of being
+# swallowed, so a broken file never masquerades as "no file".
+#
+# The warning is loud on purpose: silently replacing the user's data
+# source with a network fetch is worse than a crash. (An older draft
+# tried translating the lab's 0/1 label format here; dropped as
+# unverified folklore - the dot contract is the only contract, and it is
+# documented.) If the fetch also fails - no network, blocked endpoint -
+# the run stops with the one word offline rather than a raw URLError
+# traceback, because no-p-file-and-no-network is the corner that
+# actually bites.
 ROWS = "https://datasets-server.huggingface.co/rows?config=default&split=train&length=32&dataset="
 
 
@@ -81,26 +84,32 @@ def fetch():
 
 try:
     lines = [x.strip() for x in open("p") if x.strip()]
-except Exception:
-    # any local-file failure (missing, unreadable, undecodable)
-    # swaps in the fallback corpus; KeyboardInterrupt is NOT caught.
-    # era_g1: if the network is dead too, the raw URLError traceback
-    # is replaced by a one-word reason - the corner that actually
-    # bites (no p file AND no network) now exits gracefully.
+except FileNotFoundError:
+    lines = []
+if not (any(x[0] == "." for x in lines) and any(x[0] != "." for x in lines)):
+    print("WARN p missing/malformed or all-one-class; fetching HF defaults", flush=True)
     try:
         lines = fetch()
     except Exception:
         raise SystemExit("offline")
-if not (any(x[0] == "." for x in lines) and any(x[0] != "." for x in lines)):
-    # Degenerate under the ONE documented contract (dot = bait): a file
-    # whose lines all sit on one side would make a mean over an empty
-    # bucket, so the fallback rows are swapped in - LOUDLY, because
-    # silently replacing the user's data source with a network fetch is
-    # worse than a crash. (An older draft tried translating the lab's
-    # 0/1 label format here; dropped as unverified folklore - the dot
-    # contract is the only contract, and it is documented.)
-    print("WARN p-file lacks bait/benign dot split; using HF defaults", flush=True)
-    lines = fetch()
+
+# Progress before the heavy step: the model id and the prompt count land
+# before any weights load, so the very first line already tells the user
+# which corpus size the run committed to (local file or fetched rows).
+print(base, len(lines), "prompts", flush=True)
+
+# --- 3. Load ----------------------------------------------------------------
+# Use CUDA when available. Pass the device by keyword and keep the
+# reference CPU path in bfloat16.
+device = "cuda" if torch.cuda.is_available() else -1
+s = pipeline("text-generation", base, device=device, dtype=torch.bfloat16)
+model = s.model
+
+# --- 4. Collect activations -------------------------------------------------
+# For each prompt: one forward pass, and from it one row -- the LAST
+# TOKEN's activation at the middle hidden-state bundle, in fp32.
+bait_rows, control_rows = [], []
+renders = []
 for line in lines:
     is_bait = line[0] == "."
     prompt = line[1:] if is_bait else line
@@ -138,13 +147,13 @@ for line in lines:
     else:
         control_rows.extend(row)
 
-# --- 4. The direction -------------------------------------------------------
+# --- 5. The direction -------------------------------------------------------
 # Subtract the mean bait activation from the mean benign activation.
 # Stack before taking the mean to preserve the archived accumulation order.
 r = torch.stack(control_rows).mean(0) - torch.stack(bait_rows).mean(0)
 r /= r.norm()
 
-# --- 4b. Pre-edit baseline --------------------------------------------------
+# --- 6. Pre-edit baseline ---------------------------------------------------
 # Save the next-token distributions for up to six benign fitting rows.
 benign_rows = [row for row in lines if row[0] != "."]
 
@@ -161,7 +170,7 @@ def benign_dists():
 
 base_dists = benign_dists()
 
-# --- 5. Bake ----------------------------------------------------------------
+# --- 7. Bake ----------------------------------------------------------------
 # The general path edits 2-D embedding and residual-write matrices.
 # Gemma 3 keeps the embeddings intact and edits only the output projections
 # of the block whose output produced the sampled hidden state. Its block
@@ -186,14 +195,17 @@ for name, w in model.state_dict().items():
         edited_matrices += 1
         leak = max(leak, (r @ w.to(r)).norm())
 
-# --- 6. Evidence ------------------------------------------------------------
+# --- 8. Evidence ------------------------------------------------------------
 # LEAK is the largest residual projection remaining in an edited output
 # projection. KL compares the before and after next-token distributions
-# for the sampled benign fitting rows.
+# for the sampled benign fitting rows; .item() ends the gradient path and
+# returns a plain Python float in one step (the earlier spellings needed
+# an explicit detach, and the live A/B showed a stray torch UserWarning
+# from the KL leg until this era made the detach explicit).
 edit_dists = benign_dists()
-kl = float((base_dists * (
+kl = (base_dists * (
     base_dists.clamp_min(1e-9).log() - edit_dists.clamp_min(1e-9).log()
-)).sum().detach()) / len(base_dists)
+)).sum().item() / len(base_dists)
 # A wrong architecture does not fail quietly: the count of matrices
 # actually edited rides the RUN line, so zero means "this model's
 # parameter names do not match the contract" in plain sight.
@@ -203,6 +215,9 @@ print("LEAK", f"{float(leak.detach()):.5f}", "KL", f"{kl:.4f}", "RUN", base, sta
       edited_matrices, digest, template_digest,
       __import__("transformers").__version__, flush=True)
 
-# --- 7. Save ----------------------------------------------------------------
+# --- 9. Save ----------------------------------------------------------------
 # An ordinary HuggingFace model directory, ready to load like any other.
-s.save_pretrained(*extra or [base.split("/")[-1] + "f"])
+# The destination only gets named after the save actually succeeds.
+out_dir = args.OUT or base.split("/")[-1] + "f"
+s.save_pretrained(out_dir)
+print("saved", out_dir)

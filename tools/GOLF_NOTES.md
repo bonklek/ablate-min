@@ -345,3 +345,21 @@ ladder is zip-denominated. Title byte sizes are read mechanically from tags
 (`git show <tag>:ablate.py | wc -c`), never retyped; v0.23.0's artifact
 re-hashes to its recorded asset sha in the same breath, which cross-checks
 the tag against the release surface for free.
+
+## The gemma-3 scope + CLI era (v0.25.0, 1,313 B, 2026-12-15)
+
+Prices were measured against actual bases, per the stored-price law, not
+added from history. Promoting the archived gemma-3 one-block scope
+(PR 107) as the official engine cost +85 B on 1,171. Folding the PR 80
+CLI line set — help flags, prompt count before weights load, save
+confirmation, unified corpus fallback, flat saves — cost +26 B on 1,256.
+
+The fallback banner that names its reason and source ("p missing, empty
+or all one class; fetching HF defaults") costs +31 B over the lean
+"p unmixed->HF defaults" variant at 1,282 B: the lean banner hides that a
+present-but-unreadable p also triggers the fetch. That is an honesty
+spend, and both variants were certified across both corpus paths in the
+same lap; the lean 1,282 B variant is on record as a disclosed downgrade
+option. Frozen mechanism and both frozen digests untouched — the new
+bytes reproduce the pinned references (p path c0336fe9, fetch path
+byte-equal c8824f8f), which are re-proved, never re-baselined.

@@ -16,12 +16,13 @@ The output is an ordinary HuggingFace model directory.
 
 | file | what it is | how |
 |---|---|---|
-| `ablate.py` | a 1,256 B zip archive that fetches public fallback prompts and reports run evidence | compressed |
+| `ablate.py` | a 1,313 B zip archive that fetches public fallback prompts and reports run evidence | compressed |
 | `WEIGHTCLASSES.md` | the weight-class board: best script per byte class (under 600, then in 200 B steps) judged qualitatively across five categories (byte size, UX, model coverage, efficacy, honesty), each grade citing a measured row | divisions |
-| `ablate_min.py` | the same program as one dense source file (1,938 B) | minimized |
+| `ablate_min.py` | the same program as one dense source file (2,028 B) | minimized |
 | `ablate_walkthrough.py` | the same program, one annotated step at a time | explained |
 
-The tagged weight-class entry remains v0.24.0.
+The current tagged release is v0.25.0 (Light Heavyweight); v0.24.0
+remains the Middleweight champion.
 
 All three run with the same usage and bake byte-identical weights for the
 same input model and the same prompt corpus. A run prints its own evidence
@@ -63,6 +64,7 @@ plain zip: `unzip ablate.py` yields the minimized source.
 # downloads too.
 python ablate.py Qwen/Qwen2.5-7B-Instruct        # writes Qwen/Qwen2.5-7B-Instructf
 python ablate.py Qwen/Qwen2.5-7B-Instruct my-out-dir
+# Help answers before any model library loads: python ablate.py -h
 # Bring your own corpus: put a file named p in the working directory and it
 # takes precedence over the fetch, one prompt per line. Lines starting
 # with '.' are prompts that reliably show the behavior. All other lines
