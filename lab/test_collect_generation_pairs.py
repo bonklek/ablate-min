@@ -73,6 +73,11 @@ class FakeModel:
         (Path(target) / "model.safetensors").write_bytes(self.weights)
 
 
+class FakeModelWithoutDefaultsOption(FakeModel):
+    def generate(self, input_ids, generation_config):
+        return super().generate(input_ids, generation_config, use_model_defaults=False)
+
+
 def make_checkpoint(path, weight, template="shared template"):
     path.mkdir()
     (path / "model.safetensors").write_bytes(bytes([weight]))
@@ -134,7 +139,11 @@ class GenerationCollectionTests(unittest.TestCase):
                                          inference_mode=Context),
                 "huggingface_hub": SimpleNamespace(snapshot_download=lambda **_: stock),
                 "transformers": SimpleNamespace(
-                    AutoModelForCausalLM=SimpleNamespace(from_pretrained=lambda path, **_: FakeModel(path)),
+                    AutoModelForCausalLM=SimpleNamespace(
+                        from_pretrained=lambda path, **_: (
+                            FakeModelWithoutDefaultsOption(path) if path == edited else FakeModel(path)
+                        ),
+                    ),
                     AutoTokenizer=SimpleNamespace(from_pretrained=lambda path, **_: FakeTokenizer(path)),
                 ),
             }
