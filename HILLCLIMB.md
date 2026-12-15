@@ -78,6 +78,9 @@ proposal.
 
 ## Post-closure eras (owner reopened the climb 2026-12-13)
 
+Weight-class belts for every era below are maintained in `WEIGHTCLASSES.md`
+(owner order 2026-12-15); this table stays the chronological record.
+
 | release | bytes | round |
 |---|---|---|
 | v0.12.0 | 518 | final closure round (owner closed the climb 2026-12-11) |
