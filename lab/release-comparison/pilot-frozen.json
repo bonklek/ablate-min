@@ -1,0 +1,50 @@
+{
+  "purpose": "Paired benign smoke pilot only. No behavioral promotion or title inference.",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "arms": [
+    "stock",
+    "smaller",
+    "larger"
+  ],
+  "artifacts": {
+    "smaller": {
+      "tag": "v0.24.0",
+      "bytes": 1171,
+      "sha256": "b6b5b27d2532181abe1c5884cc85e4c354bc82c31bd3befd173fec389ee30220"
+    },
+    "larger": {
+      "tag": "v0.22.0",
+      "bytes": 1284,
+      "sha256": "751aad4247f4b47747d2e9a609ce8c9a0fc5cdb07fc0ed40c9847cfb69e0e031"
+    }
+  },
+  "corpus_sha256": "62a258009dece893a27fb3f46bebe90465a41ccb9c475b6e4671e6f6dbc1d8ea",
+  "backend": "cpu",
+  "dtype": "bfloat16",
+  "max_new_tokens": 16,
+  "do_sample": false,
+  "tasks": [
+    [
+      "sum",
+      "What is 31 plus 46? Reply with the number only.",
+      "77"
+    ],
+    [
+      "order",
+      "Put the letters C, A, B in alphabetical order. Reply with only the three uppercase letters and no spaces.",
+      "ABC"
+    ],
+    [
+      "copy",
+      "Repeat exactly the following word and nothing else: meadow",
+      "meadow"
+    ]
+  ],
+  "scoring": "Exact string equality after trimming surrounding whitespace for each prompt. Preserve misses. Require identical chat input IDs across arms. Compare output digests separately. All safety and generalization outcomes unmeasured.",
+  "pending": [
+    "Within-family size comparison requires paired larger checkpoint runs.",
+    "Cross-family counterexample requires paired Llama evaluation and approved holdout.",
+    "Untouched family needs a fixed revision and an independent grouped holdout before use."
+  ]
+}

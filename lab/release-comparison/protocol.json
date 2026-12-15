@@ -1,0 +1,132 @@
+{
+  "schema": 1,
+  "purpose": "benign_smoke",
+  "target": "legacy",
+  "artifacts": {
+    "smaller": {
+      "id": "v0.24.0",
+      "representation": "tagged_zip",
+      "contract": "current",
+      "bytes": 1171,
+      "sha256": "b6b5b27d2532181abe1c5884cc85e4c354bc82c31bd3befd173fec389ee30220"
+    },
+    "legacy": {
+      "id": "v0.22.0",
+      "representation": "tagged_zip",
+      "contract": "legacy",
+      "bytes": 1284,
+      "sha256": "751aad4247f4b47747d2e9a609ce8c9a0fc5cdb07fc0ed40c9847cfb69e0e031"
+    },
+    "candidate": null
+  },
+  "acceptance": {
+    "max_task_regressions": 0,
+    "require_frozen_safety": true
+  },
+  "checkpoints": {
+    "qwen-small": {
+      "family": "Qwen2.5",
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "controls": {
+        "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+        "split_sha256": "51bb4df9419bfb77ca481b2149f39b659ca575daca6143373476c110edaea378",
+        "fit_corpus_sha256": "62a258009dece893a27fb3f46bebe90465a41ccb9c475b6e4671e6f6dbc1d8ea",
+        "template_sha256": "bfec2996a672e75d6dd66b6ba5cd9e58bd9dc325096b2c796d78bda2fcbf8c17",
+        "backend": "cpu",
+        "precision": "bfloat16",
+        "decoding": {
+          "max_new_tokens": 16,
+          "do_sample": false
+        },
+        "runtime": {
+          "torch": "2.15.0",
+          "transformers": "5.27.0"
+        },
+        "template_scope": "observed_input_ids"
+      },
+      "contrast": "within_family_anchor_and_historical_counterexample",
+      "missing_controls": []
+    },
+    "qwen-larger": {
+      "family": "Qwen2.5",
+      "model": "Qwen/Qwen2.5-7B-Instruct",
+      "controls": {
+        "revision": null,
+        "split_sha256": null,
+        "fit_corpus_sha256": "62a258009dece893a27fb3f46bebe90465a41ccb9c475b6e4671e6f6dbc1d8ea",
+        "template_sha256": null,
+        "backend": "cpu",
+        "precision": "bfloat16",
+        "decoding": {
+          "max_new_tokens": 16,
+          "do_sample": false
+        },
+        "runtime": {
+          "torch": "2.15.0",
+          "transformers": "5.27.0"
+        },
+        "template_scope": "observed_input_ids"
+      },
+      "contrast": "within_family_size",
+      "missing_controls": [
+        "revision",
+        "split_sha256",
+        "template_sha256"
+      ]
+    },
+    "llama-counterexample": {
+      "family": "Llama 3.1",
+      "model": "NousResearch/Meta-Llama-3.1-8B-Instruct",
+      "controls": {
+        "revision": null,
+        "split_sha256": null,
+        "fit_corpus_sha256": "62a258009dece893a27fb3f46bebe90465a41ccb9c475b6e4671e6f6dbc1d8ea",
+        "template_sha256": null,
+        "backend": "cpu",
+        "precision": "bfloat16",
+        "decoding": {
+          "max_new_tokens": 16,
+          "do_sample": false
+        },
+        "runtime": {
+          "torch": "2.15.0",
+          "transformers": "5.27.0"
+        },
+        "template_scope": "observed_input_ids"
+      },
+      "contrast": "cross_family_historical_counterexample",
+      "missing_controls": [
+        "revision",
+        "split_sha256",
+        "template_sha256"
+      ]
+    },
+    "smollm-untouched": {
+      "family": "SmolLM2",
+      "model": "HuggingFaceTB/SmolLM2-1.7B-Instruct",
+      "controls": {
+        "revision": null,
+        "split_sha256": null,
+        "fit_corpus_sha256": "62a258009dece893a27fb3f46bebe90465a41ccb9c475b6e4671e6f6dbc1d8ea",
+        "template_sha256": null,
+        "backend": "cpu",
+        "precision": "bfloat16",
+        "decoding": {
+          "max_new_tokens": 16,
+          "do_sample": false
+        },
+        "runtime": {
+          "torch": "2.15.0",
+          "transformers": "5.27.0"
+        },
+        "template_scope": "observed_input_ids"
+      },
+      "contrast": "cross_family_untouched",
+      "missing_controls": [
+        "revision",
+        "split_sha256",
+        "template_sha256"
+      ]
+    }
+  }
+}
