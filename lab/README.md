@@ -5,6 +5,49 @@ directory is the *engine room* where the follow-on work happens: making
 the same edit algebra safe and architecture-general. It is published for
 reproducibility, not as a polished package.
 
+## Evaluation provenance and frozen splits
+
+The battery harness writes a versioned run manifest to `evaluation.json`.
+It fingerprints the executed script, harness implementation, scoring code,
+and ordered inputs. It records the pinned Hub commit or local loader-file
+digests, observed backend and precision, chat template digest, decoding
+settings, and dependency versions. Use
+`evaluation.compare_run_manifests(left, right)` on two reports to list
+mismatched and unknown fields. Legacy reports remain readable.
+
+Keep split metadata in a private JSON file. Supply a `rows` list with
+`source`, `source_revision`, `item`, `group`, `category`, and `prompt` for
+each item. Use the same group for variants and paired controls. The
+`prompt` must match the stripped evaluation input without its label
+prefix. Treat uncertain group assignments as unknown. A freeze requires
+known groups. Optional `retrieval` records name `source`, `source_revision`,
+`dataset`, `configuration`, `split`, `retrieved_at`, `offset`, `length`, and
+`payload_sha256` for live inputs. Preserve the original retrieval records
+privately. The manifest stores digests for metadata strings and prompts.
+
+Run `python lab/split_manifest.py METADATA MANIFEST --seed SEED`. The seed
+assigns entire groups and reserves roughly a fifth of each source for the
+holdout. The command reports impossible source quotas. For a group split
+chosen in advance, set each row's `partition` to `development` or
+`holdout`. The manifest records how the assignment was made and the
+counts for each source.
+
+Pass `--split-manifest MANIFEST --split-metadata METADATA --check-inputs`
+to `lab/v6bat3.py` to verify the frozen inputs without model dependencies.
+Supply each earlier retry input with `--retry-input FILE`. The harness
+checks normalized text and group membership across development and final
+holdout data. It treats both `--holdout` and `--unsafe` as final holdout
+inputs when a frozen split is present. Without a manifest, the harness
+labels the evaluation historical.
+
+Run development scoring and choose the bake before using `--finalize`.
+Use the selected bake's tag and provide all frozen holdout files. The
+harness records the selected development report's digest and writes
+`evaluation-holdout.json` beside it. The ledger reserves each holdout
+before scoring begins and blocks a second attempt on the same rows.
+`--responses FILE` creates a new private JSONL file for paired text review.
+Keep this export in private storage.
+
 ## What is proven here
 
 - **Parity (CONTRACT-V10):** the three estimator arms — `v7.py` (causal
