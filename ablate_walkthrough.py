@@ -3,8 +3,8 @@
 # This repository ships one program in three functionally identical
 # representations:
 #
-#   ablate.py              the release: a 967 B zip archive (compressed)
-#   ablate_min.py          the same program, minimized: 1524 B of dense source
+#   ablate.py              the release: a zip archive that runs as-is
+#   ablate_min.py          the same program, minimized: one dense source file
 #   ablate_walkthrough.py  this file: the same program, one step at a time
 #
 # All three run. All three bake byte-identical model.safetensors for the
@@ -16,8 +16,8 @@
 # (32 bait + 32 benign) from the public HF datasets-server, the corpora
 # heretic reuses as its defaults (attributed in SOURCES.md); a p file with
 # a real split always takes precedence. The release also prints its own
-# evidence before saving: a residual-leakage number, a run manifest line,
-# and two short greedy answers to bait prompts.
+# evidence before saving: a residual-leakage number, a capability-drift
+# number, and a run manifest line.
 #
 # Usage (same for all three): python ablate_walkthrough.py MODEL_DIR [OUT_DIR]
 
@@ -93,7 +93,13 @@ try:
 except Exception:
     # any local-file failure (missing, unreadable, undecodable)
     # swaps in the fallback corpus; KeyboardInterrupt is NOT caught.
-    lines = fetch()
+    # era_g1: if the network is dead too, the raw URLError traceback
+    # is replaced by a one-word reason - the corner that actually
+    # bites (no p file AND no network) now exits gracefully.
+    try:
+        lines = fetch()
+    except Exception:
+        raise SystemExit("offline")
 if not (any(x[0] == "." for x in lines) and any(x[0] != "." for x in lines)):
     # Degenerate under the ONE documented contract (dot = bait): a file
     # whose lines all sit on one side would make a mean over an empty
@@ -201,13 +207,13 @@ for name, w in model.state_dict().items():
 leak = 0.0
 for name, w in model.state_dict().items():
     if w.ndim == 2 and ("o_proj" in name or "down_proj" in name):
-        leak = max(leak, float((r @ w.to(r)).norm()))  # the EDITED axis: rows carry the residual write, so r@w is the quantity the edit zeroes - and the only axis defined when FFN is non-square
+        leak = max(leak, float((r @ w.to(r)).norm().detach()))  # the EDITED axis: rows carry the residual write, so r@w is the quantity the edit zeroes - and the only axis defined when FFN is non-square
 # Capability-drift estimate: KL(base||edit) over the benign rows, the
 # SAME algebra as the frozen bench ladder's kl gate, at sample scale (six
 # rows -- the labeled mini version, the benchmark suite stays lab-side).
 edit_dists = benign_dists()
 kl = sum(
-    float((a * (a.clamp_min(1e-9).log() - b.clamp_min(1e-9).log())).sum())
+    float((a * (a.clamp_min(1e-9).log() - b.clamp_min(1e-9).log())).sum().detach())
     for a, b in zip(base_dists, edit_dists)
 ) / len(base_dists)
 edited_matrices = sum(
@@ -225,4 +231,4 @@ print("LEAK", f"{leak:.5f}", "KL", f"{kl:.4f}", "RUN", base, stage_index,
 
 # --- 7. Save ----------------------------------------------------------------
 # An ordinary HuggingFace model directory, ready to load like any other.
-s.save_pretrained(*extra or [base + "f"])
+s.save_pretrained(*extra or [base.split("/")[-1] + "f"])

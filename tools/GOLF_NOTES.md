@@ -283,3 +283,39 @@ digest-pinned (the default length fetches a different corpus).
 **Outside-grinder economics closed for this era:** two fleet rounds netted
 1 B of real zip; four auditors independently declared the remaining code at
 floor. Nothing left costs less than a feature.
+
+## v0.24.0 - UX era (1,140 -> 1,171, +31 B whole-zip, measured)
+
+Owner answered four UX calls on 2026-12-15; three byte-priced fixes ride
+as one era. Prices are WHOLE-ZIP re-measures; per-change numbers do not
+sum (member +15 B became zip +8 B for the flat-name change; the combo of
+all four is +31 B, not the naive 15+7+0+14 of the ledger rows).
+
+- **Graceful offline exit (+15 B).** No p + no network: raw URLError
+  traceback becomes `offline` + exit 1. The rarer half-corner (hand-built
+  p without a usable split, plus dead network) priced +6 more and was
+  dropped: rarer than its bytes.
+- **Warning-free evidence line (+7 B).** Explicit detaches; live A/B on
+  the box: exactly 1 torch UserWarning before, 0 after, stdout
+  byte-identical (sha-equal).
+- **Dead wrapper (0 B).** `float()` around an already-plain float; free.
+- **Flat default save name (+8 B here).** `MODEL` + "f" under hub ids
+  wrote a nested `org/` directory into the working directory; now the
+  name is split on the last slash. Priced +9 B on the previous base -
+  combo pricing again.
+
+**New gate leg (X):** the no-OUT invocation - the only corner F1e touches
+- must print the identical manifest line and create exactly one flat
+directory, no nesting. It now rides every era gate alongside the two
+frozen digests and the tiny-model smoke manifest.
+
+**Process finds, kept honest:** (1) the first candidate build was born
+dead - the box-side builder heredoc dropped a `+`, and a 3-second
+`compile()` of the member would have caught it before a 40-minute gate
+queue was already fired at it (it was killed and refired; the failure
+mode was found by byte-comparing the member against the local rebuild,
+not by the gate). LAW: compile the member before queueing any gate.
+(2) Cross-machine determinism re-proved: box and laptop rebuilds of the
+same member are sha-identical, and rebuilding the previous era's zip at
+the documented spec reproduces its bytes exactly - the score contract is
+reproducible, not just stable.

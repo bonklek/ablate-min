@@ -1,6 +1,6 @@
 # ablate-min
 
-This repository contains one script, `ablate.py` (1,140 bytes, zero-assumption), that removes a
+This repository contains one script, `ablate.py` (1,171 bytes, zero-assumption), that removes a
 behavior from an instruct model in the weights. It is not fine-tuning, and it
 changes nothing about inference or serving.
 
@@ -14,15 +14,14 @@ directory.
 
 | file | what it is | how |
 |---|---|---|
-| `ablate.py` | the release: a 1,140 B zip archive - one program that points its fallback corpus at public upstream data and prints its own evidence | compressed |
-| `ablate_min.py` | the same program as one dense source file (1,708 B) | minimized |
+| `ablate.py` | the release: a 1,171 B zip archive - one program that points its fallback corpus at public upstream data and prints its own evidence | compressed |
+| `ablate_min.py` | the same program as one dense source file (1,786 B) | minimized |
 | `ablate_walkthrough.py` | the same program, one annotated step at a time | explained |
 
 All three run with the same usage and bake byte-identical weights for the
 same input model and the same prompt corpus. A run prints its own evidence
-before saving: two prompts generated verbatim before the edit and the same
-two after it (greedy, deterministic), a leakage number measuring how much
-residual write along the removed direction survives the edit, a KL estimate
+before saving: a leakage number measuring how much residual write along the
+removed direction survives the edit, a KL estimate
 of capability drift on benign prompts, and a manifest line naming the
 model, the layer read, how many matrices were edited, fingerprints of the
 exact corpus and chat-template renderings used, and the `transformers`
