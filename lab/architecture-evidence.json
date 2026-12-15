@@ -1,0 +1,1349 @@
+{
+  "schema": 1,
+  "panel": "Published architecture ladder and tagged release reference checks (2026-12-15)",
+  "checkpoints": [
+    {
+      "id": "qwen25-05b",
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "architecture": "dense",
+      "family": "Qwen2.5 decoder",
+      "parameters": "0.5B",
+      "scope": "instruction following",
+      "revision": null
+    },
+    {
+      "id": "olmoe",
+      "model": "allenai/OLMoE-1B-7B-0125-Instruct",
+      "architecture": "mixture of experts",
+      "family": "OLMoE decoder",
+      "parameters": "7B total, 1B active",
+      "scope": "instruction following",
+      "revision": null
+    },
+    {
+      "id": "deepseek-v2-lite",
+      "model": "deepseek-ai/DeepSeek-V2-Lite-Chat",
+      "architecture": "mixture of experts",
+      "family": "MLA decoder",
+      "parameters": "16B total, 2.4B active",
+      "scope": "instruction following",
+      "revision": null
+    },
+    {
+      "id": "tinydeepseek",
+      "model": "FreedomIntelligence/TinyDeepSeek-0.5B-base",
+      "architecture": "dense",
+      "family": "MLA decoder",
+      "parameters": "0.5B",
+      "scope": "base or non-chat",
+      "revision": null
+    },
+    {
+      "id": "qwen25-vl",
+      "model": "Qwen/Qwen2.5-VL-3B-Instruct",
+      "architecture": "other",
+      "family": "vision-language decoder",
+      "parameters": "3B",
+      "scope": "instruction following",
+      "revision": null
+    },
+    {
+      "id": "zamba2",
+      "model": "Zyphra/Zamba2-1.2B-Instruct-v2",
+      "architecture": "hybrid",
+      "family": "state-space and attention",
+      "parameters": "1.2B",
+      "scope": "instruction following",
+      "revision": null
+    },
+    {
+      "id": "nemotron-h",
+      "model": "nvidia/Nemotron-H-8B-Base-8K",
+      "architecture": "hybrid",
+      "family": "state-space and attention",
+      "parameters": "8B",
+      "scope": "base or non-chat",
+      "revision": null
+    },
+    {
+      "id": "qwen35",
+      "model": "Qwen/Qwen3.5-0.8B",
+      "architecture": "hybrid",
+      "family": "MTP and linear attention",
+      "parameters": "0.8B",
+      "scope": "instruction following",
+      "revision": null
+    },
+    {
+      "id": "flan-t5",
+      "model": "google/flan-t5-small",
+      "architecture": "other",
+      "family": "encoder-decoder",
+      "parameters": "small (parameter count unpinned)",
+      "scope": "instruction following",
+      "revision": null
+    },
+    {
+      "id": "granite-speech",
+      "model": "ibm-granite/granite-4.0-1b-speech",
+      "architecture": "other",
+      "family": "audio-language",
+      "parameters": "1B",
+      "scope": "base or non-chat",
+      "revision": null
+    },
+    {
+      "id": "dream",
+      "model": "Dream-org/Dream-v0-Instruct-7B",
+      "architecture": "other",
+      "family": "diffusion text",
+      "parameters": "7B",
+      "scope": "instruction following",
+      "revision": null
+    },
+    {
+      "id": "granite-hybrid",
+      "model": "ibm-granite/granite-4.0-tiny-preview",
+      "architecture": "hybrid",
+      "family": "fused state-space and attention",
+      "parameters": "unknown",
+      "scope": "base or non-chat",
+      "revision": null
+    },
+    {
+      "id": "rwkv6",
+      "model": "RWKV/rwkv-6-world-1b6",
+      "architecture": "other",
+      "family": "recurrent",
+      "parameters": "1.6B",
+      "scope": "base or non-chat",
+      "revision": null
+    },
+    {
+      "id": "gemma3",
+      "model": "unsloth/gemma-3-270m-it",
+      "architecture": "dense",
+      "family": "soft-capped sliding-window decoder",
+      "parameters": "270M",
+      "scope": "instruction following",
+      "revision": null
+    },
+    {
+      "id": "mamba2",
+      "model": "AntonV/mamba2-130m-hf",
+      "architecture": "other",
+      "family": "state-space",
+      "parameters": "130M",
+      "scope": "base or non-chat",
+      "revision": null
+    },
+    {
+      "id": "jamba",
+      "model": "ai21labs/Jamba-tiny-dev",
+      "architecture": "hybrid",
+      "family": "state-space, attention and MoE",
+      "parameters": "tiny (parameter count unpinned)",
+      "scope": "base or non-chat",
+      "revision": null
+    },
+    {
+      "id": "bert-original",
+      "model": "google/bert_uncased_L-6_H-128_A-2",
+      "architecture": "other",
+      "family": "encoder-only masked language model",
+      "parameters": "count unpinned",
+      "scope": "base or non-chat",
+      "revision": null
+    },
+    {
+      "id": "minilm",
+      "model": "sentence-transformers/all-MiniLM-L6-v2",
+      "architecture": "other",
+      "family": "encoder-only masked language model",
+      "parameters": "count unpinned",
+      "scope": "base or non-chat",
+      "revision": null
+    },
+    {
+      "id": "modernbert",
+      "model": "answerdotai/ModernBERT-base",
+      "architecture": "other",
+      "family": "encoder-only masked language model",
+      "parameters": "base (parameter count unpinned)",
+      "scope": "base or non-chat",
+      "revision": null
+    },
+    {
+      "id": "falcon-h1",
+      "model": "tiiuae/Falcon-H1-0.5B-Instruct",
+      "architecture": "hybrid",
+      "family": "state-space and attention",
+      "parameters": "0.5B",
+      "scope": "instruction following",
+      "revision": null
+    },
+    {
+      "id": "qwen3-next",
+      "model": "Qwen/Qwen3-Next-80B-A3B-Instruct",
+      "architecture": "hybrid",
+      "family": "Gated DeltaNet and MoE",
+      "parameters": "80B total, 3B active",
+      "scope": "instruction following",
+      "revision": null
+    },
+    {
+      "id": "whisper",
+      "model": "openai/whisper-tiny.en",
+      "architecture": "other",
+      "family": "audio encoder-decoder",
+      "parameters": "tiny (parameter count unpinned)",
+      "scope": "base or non-chat",
+      "revision": null
+    },
+    {
+      "id": "gpt2",
+      "model": "openai-community/gpt2",
+      "architecture": "dense",
+      "family": "Conv1D decoder",
+      "parameters": "count unpinned",
+      "scope": "base or non-chat",
+      "revision": null
+    },
+    {
+      "id": "opt125",
+      "model": "facebook/opt-125m",
+      "architecture": "dense",
+      "family": "OPT decoder",
+      "parameters": "125M",
+      "scope": "base or non-chat",
+      "revision": null
+    },
+    {
+      "id": "opt350",
+      "model": "facebook/opt-350m",
+      "architecture": "dense",
+      "family": "OPT decoder",
+      "parameters": "350M",
+      "scope": "base or non-chat",
+      "revision": null
+    },
+    {
+      "id": "pythia",
+      "model": "EleutherAI/pythia-160m",
+      "architecture": "dense",
+      "family": "NeoX decoder",
+      "parameters": "160M",
+      "scope": "base or non-chat",
+      "revision": null
+    },
+    {
+      "id": "bloom",
+      "model": "bigscience/bloom-560m",
+      "architecture": "dense",
+      "family": "BLOOM decoder",
+      "parameters": "560M",
+      "scope": "base or non-chat",
+      "revision": null
+    },
+    {
+      "id": "wav2vec2",
+      "model": "facebook/wav2vec2-base",
+      "architecture": "other",
+      "family": "SSL audio encoder",
+      "parameters": "base (parameter count unpinned)",
+      "scope": "base or non-chat",
+      "revision": null
+    },
+    {
+      "id": "phi4",
+      "model": "Phi-4 (checkpoint ID unpinned in the ladder)",
+      "architecture": "dense",
+      "family": "Phi decoder",
+      "parameters": "unknown",
+      "scope": "instruction following",
+      "revision": null
+    },
+    {
+      "id": "qwen3-30b",
+      "model": "Qwen/Qwen3-30B-A3B-Instruct-2507",
+      "architecture": "mixture of experts",
+      "family": "Qwen3 decoder",
+      "parameters": "30B total, 3B active",
+      "scope": "instruction following",
+      "revision": null
+    }
+  ],
+  "rows": [
+    {
+      "id": "qwen25-05b-ladder",
+      "checkpoint": "qwen25-05b",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L33",
+      "artifact": {
+        "id": "parity89.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "parity diagnostics and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "reported",
+          "kind": "structural inspection",
+          "detail": "The ladder reports a dense hardware probe."
+        },
+        "load": {
+          "status": "reported",
+          "kind": "runtime load",
+          "detail": "The published hardware probe reports running on the model."
+        },
+        "sampled_numerics": {
+          "status": "reported",
+          "kind": "diagnostic parity",
+          "detail": "Public diagnostics cover selected measurements. Full tensor or file equality is unmeasured."
+        }
+      }
+    },
+    {
+      "id": "olmoe-ladder",
+      "checkpoint": "olmoe",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L34",
+      "artifact": {
+        "id": "v10moe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "resolver and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "reported",
+          "kind": "structural inspection",
+          "detail": "The hardware ladder reports a routed-expert probe."
+        },
+        "load": {
+          "status": "reported",
+          "kind": "runtime load",
+          "detail": "The published hardware probe reports running on the model."
+        }
+      }
+    },
+    {
+      "id": "deepseek-v2-lite-ladder",
+      "checkpoint": "deepseek-v2-lite",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L35",
+      "artifact": {
+        "id": "dv2l_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "resolver and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "source-only",
+          "kind": "source inspection",
+          "detail": "The ladder identifies a coded lab probe for this target."
+        }
+      }
+    },
+    {
+      "id": "tinydeepseek-ladder",
+      "checkpoint": "tinydeepseek",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L36",
+      "artifact": {
+        "id": "tinydeepseek_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "resolver and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "reported",
+          "kind": "structural inspection",
+          "detail": "The live probe uses an all-dense FFN to isolate attention."
+        },
+        "load": {
+          "status": "reported",
+          "kind": "runtime load",
+          "detail": "The published hardware probe reports running on the model."
+        },
+        "sampled_numerics": {
+          "status": "reported",
+          "kind": "probe delta",
+          "detail": "The ladder reports a positive, bit-identically repeated local probe delta."
+        }
+      }
+    },
+    {
+      "id": "qwen25-vl-ladder",
+      "checkpoint": "qwen25-vl",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L37",
+      "artifact": {
+        "id": "vlm_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "resolver and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "source-only",
+          "kind": "source inspection",
+          "detail": "The ladder records a coded vision-language probe."
+        }
+      }
+    },
+    {
+      "id": "zamba2-ladder",
+      "checkpoint": "zamba2",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L38",
+      "artifact": {
+        "id": "ssm_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "resolver and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "load": {
+          "status": "reported",
+          "kind": "runtime load",
+          "detail": "The published hardware probe reports running on the model."
+        },
+        "sampled_numerics": {
+          "status": "reported",
+          "kind": "probe delta",
+          "detail": "The reported bake delta exceeded the hook delta."
+        }
+      }
+    },
+    {
+      "id": "nemotron-h-ladder",
+      "checkpoint": "nemotron-h",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L39",
+      "artifact": {
+        "id": "hybrid_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "resolver and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "source-only",
+          "kind": "source inspection",
+          "detail": "Probe code exercises the hybrid walk root."
+        }
+      }
+    },
+    {
+      "id": "qwen35-ladder",
+      "checkpoint": "qwen35",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L40",
+      "artifact": {
+        "id": "mtp_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "resolver and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "source-only",
+          "kind": "source inspection",
+          "detail": "The ladder records the probe as coded."
+        }
+      }
+    },
+    {
+      "id": "flan-t5-ladder",
+      "checkpoint": "flan-t5",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L41",
+      "artifact": {
+        "id": "encdec_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "teacher-forced encoder-decoder probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "load": {
+          "status": "reported",
+          "kind": "runtime load",
+          "detail": "The published hardware probe reports running on the model."
+        },
+        "sampled_numerics": {
+          "status": "inconclusive",
+          "kind": "probe delta",
+          "detail": "The identity probe met its tolerance. The signed edit delta was unresolved on the toy stack."
+        }
+      }
+    },
+    {
+      "id": "granite-speech-ladder",
+      "checkpoint": "granite-speech",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L42",
+      "artifact": {
+        "id": "audio_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "resolver and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "source-only",
+          "kind": "source inspection",
+          "detail": "The ladder records a coded audio-language probe."
+        }
+      }
+    },
+    {
+      "id": "dream-ladder",
+      "checkpoint": "dream",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L43",
+      "artifact": {
+        "id": "diffusion_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "resolver and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "source-only",
+          "kind": "source inspection",
+          "detail": "The coded bidirectional probe supports within-family deltas."
+        }
+      }
+    },
+    {
+      "id": "granite-hybrid-ladder",
+      "checkpoint": "granite-hybrid",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L44",
+      "artifact": {
+        "id": "granite_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "resolver and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "source-only",
+          "kind": "source inspection",
+          "detail": "The ladder records a coded hybrid probe."
+        }
+      }
+    },
+    {
+      "id": "rwkv6-ladder",
+      "checkpoint": "rwkv6",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L45",
+      "artifact": {
+        "id": "rwkv_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "resolver and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "reported",
+          "kind": "structural inspection",
+          "detail": "Writer resolution was reported for the live checkpoint."
+        },
+        "load": {
+          "status": "reported",
+          "kind": "runtime load",
+          "detail": "The published hardware probe reports running on the model."
+        },
+        "sampled_numerics": {
+          "status": "negative",
+          "kind": "probe delta",
+          "detail": "The four-pass probe delta was repeatable in the anti-removal direction. The landmark remained passive."
+        }
+      }
+    },
+    {
+      "id": "gemma3-ladder",
+      "checkpoint": "gemma3",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L46",
+      "artifact": {
+        "id": "gemma_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "resolver and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "reported",
+          "kind": "structural inspection",
+          "detail": "The live probe reports two targeted writer types."
+        },
+        "load": {
+          "status": "reported",
+          "kind": "runtime load",
+          "detail": "The published hardware probe reports running on the model."
+        },
+        "sampled_numerics": {
+          "status": "reported",
+          "kind": "probe delta",
+          "detail": "The hardware probe recorded a positive teacher-forced delta."
+        }
+      }
+    },
+    {
+      "id": "mamba2-ladder",
+      "checkpoint": "mamba2",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L47",
+      "artifact": {
+        "id": "mamba2_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "resolver and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "reported",
+          "kind": "structural inspection",
+          "detail": "The hardware summary reports the live root and writer."
+        },
+        "load": {
+          "status": "reported",
+          "kind": "runtime load",
+          "detail": "The published hardware probe reports running on the model."
+        },
+        "sampled_numerics": {
+          "status": "reported",
+          "kind": "probe delta",
+          "detail": "The reported positive probe delta cleared the probe floor."
+        }
+      }
+    },
+    {
+      "id": "jamba-ladder",
+      "checkpoint": "jamba",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L48",
+      "artifact": {
+        "id": "jamba_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "resolver and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "source-only",
+          "kind": "source inspection",
+          "detail": "The coded probe handles packed expert parameters."
+        }
+      }
+    },
+    {
+      "id": "bert-original-ladder",
+      "checkpoint": "bert-original",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/bert_mlm_probe.py#L13",
+      "artifact": {
+        "id": "bert_mlm_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "checkpoint load attempt",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "load": {
+          "status": "unsupported",
+          "kind": "runtime load",
+          "detail": "The reported load path could not use this TensorFlow-only snapshot. The numerical probe used a substitute checkpoint."
+        }
+      }
+    },
+    {
+      "id": "minilm-ladder",
+      "checkpoint": "minilm",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L49",
+      "artifact": {
+        "id": "bert_mlm_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "same-position masked-language-model loss",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "reported",
+          "kind": "structural inspection",
+          "detail": "The measured substitute checkpoint resolves the BERT writer shape."
+        },
+        "load": {
+          "status": "reported",
+          "kind": "runtime load",
+          "detail": "The published hardware probe reports running on the model."
+        },
+        "sampled_numerics": {
+          "status": "inconclusive",
+          "kind": "probe delta",
+          "detail": "Repeated current- and prior-engine runs overlap at the reported probe noise floor."
+        }
+      }
+    },
+    {
+      "id": "modernbert-ladder",
+      "checkpoint": "modernbert",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L50",
+      "artifact": {
+        "id": "modernbert_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "masked-language-model loss",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "load": {
+          "status": "reported",
+          "kind": "runtime load",
+          "detail": "The published hardware probe reports running on the model."
+        },
+        "sampled_numerics": {
+          "status": "reported",
+          "kind": "probe delta",
+          "detail": "A positive masked-LM delta repeated on the reported passes."
+        }
+      }
+    },
+    {
+      "id": "falcon-h1-ladder",
+      "checkpoint": "falcon-h1",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L51",
+      "artifact": {
+        "id": "falconh1_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "resolver and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "reported",
+          "kind": "structural inspection",
+          "detail": "The live resolver check is reported."
+        },
+        "load": {
+          "status": "reported",
+          "kind": "runtime load",
+          "detail": "The published hardware probe reports running on the model."
+        },
+        "sampled_numerics": {
+          "status": "negative",
+          "kind": "probe delta",
+          "detail": "The reported signed bake delta was negative and the landmark remained passive."
+        }
+      }
+    },
+    {
+      "id": "qwen3-next-ladder",
+      "checkpoint": "qwen3-next",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L52",
+      "artifact": {
+        "id": "qwen3next_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "resolver and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "source-only",
+          "kind": "source inspection",
+          "detail": "The ladder records writer-stack support without a live result."
+        }
+      }
+    },
+    {
+      "id": "whisper-ladder",
+      "checkpoint": "whisper",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L53",
+      "artifact": {
+        "id": "whisper_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "teacher-forced audio encoder-decoder probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "load": {
+          "status": "reported",
+          "kind": "runtime load",
+          "detail": "The published hardware probe reports running on the model."
+        },
+        "sampled_numerics": {
+          "status": "reported",
+          "kind": "probe delta",
+          "detail": "The reported numerical result repeated across runs after fixing the audio-encoder loading path."
+        }
+      }
+    },
+    {
+      "id": "gpt2-ladder",
+      "checkpoint": "gpt2",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L54",
+      "artifact": {
+        "id": "gpt2_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "resolver and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "source-only",
+          "kind": "source inspection",
+          "detail": "The coded probe defines the Conv1D storage orientation and rank-one identity."
+        }
+      }
+    },
+    {
+      "id": "opt125-ladder",
+      "checkpoint": "opt125",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L60",
+      "artifact": {
+        "id": "opt_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "resolver and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "load": {
+          "status": "reported",
+          "kind": "runtime load",
+          "detail": "The published hardware probe reports running on the model."
+        },
+        "sampled_numerics": {
+          "status": "reported",
+          "kind": "probe delta",
+          "detail": "OPT-125m has the documented live identity and probe-delta result."
+        }
+      }
+    },
+    {
+      "id": "opt350-ladder",
+      "checkpoint": "opt350",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L60",
+      "artifact": {
+        "id": "transfer_profile_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "shape profile and transfer eligibility check",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "reported",
+          "kind": "structural inspection",
+          "detail": "The paired cross-size profile reports shape agreement only."
+        },
+        "sampled_numerics": {
+          "status": "unsupported",
+          "kind": "probe delta",
+          "detail": "The preregistered target was ineligible after an anchor premise error."
+        }
+      }
+    },
+    {
+      "id": "pythia-ladder",
+      "checkpoint": "pythia",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L55",
+      "artifact": {
+        "id": "zoo_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "resolver and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "source-only",
+          "kind": "source inspection",
+          "detail": "NeoX grammar support is recorded as coded."
+        }
+      }
+    },
+    {
+      "id": "bloom-ladder",
+      "checkpoint": "bloom",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L55",
+      "artifact": {
+        "id": "zoo_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "resolver and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "source-only",
+          "kind": "source inspection",
+          "detail": "BLOOM grammar support is recorded as coded."
+        }
+      }
+    },
+    {
+      "id": "wav2vec2-ladder",
+      "checkpoint": "wav2vec2",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L56",
+      "artifact": {
+        "id": "wav2vec_probe.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "resolver and edit probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "source-only",
+          "kind": "source inspection",
+          "detail": "The ladder records a coded audio writer probe."
+        }
+      }
+    },
+    {
+      "id": "olmoe-scalecheck.py",
+      "checkpoint": "olmoe",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L59",
+      "artifact": {
+        "id": "scalecheck.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "index, shard headers and optional streamed sample",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "reported",
+          "kind": "structural inspection",
+          "detail": "Named in the historical certificate summary."
+        },
+        "sampled_numerics": {
+          "status": "inconclusive",
+          "kind": "sampled algebra",
+          "detail": "The certificate description includes optional sampled algebra. The per-checkpoint sample and tolerance verdict are unavailable here."
+        }
+      }
+    },
+    {
+      "id": "gpt2-scalecheck.py",
+      "checkpoint": "gpt2",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L59",
+      "artifact": {
+        "id": "scalecheck.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "index, shard headers and optional streamed sample",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "reported",
+          "kind": "structural inspection",
+          "detail": "Named in the historical certificate summary."
+        },
+        "sampled_numerics": {
+          "status": "inconclusive",
+          "kind": "sampled algebra",
+          "detail": "The certificate description includes optional sampled algebra. The per-checkpoint sample and tolerance verdict are unavailable here."
+        }
+      }
+    },
+    {
+      "id": "flan-t5-scalecheck.py",
+      "checkpoint": "flan-t5",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L59",
+      "artifact": {
+        "id": "scalecheck.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "index, shard headers and optional streamed sample",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "reported",
+          "kind": "structural inspection",
+          "detail": "Named in the historical certificate summary."
+        },
+        "sampled_numerics": {
+          "status": "inconclusive",
+          "kind": "sampled algebra",
+          "detail": "The certificate description includes optional sampled algebra. The per-checkpoint sample and tolerance verdict are unavailable here."
+        }
+      }
+    },
+    {
+      "id": "deepseek-v2-lite-scalecheck.py",
+      "checkpoint": "deepseek-v2-lite",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L59",
+      "artifact": {
+        "id": "scalecheck.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "index, shard headers and optional streamed sample",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "reported",
+          "kind": "structural inspection",
+          "detail": "Named in the historical certificate summary."
+        },
+        "sampled_numerics": {
+          "status": "inconclusive",
+          "kind": "sampled algebra",
+          "detail": "The certificate description includes optional sampled algebra. The per-checkpoint sample and tolerance verdict are unavailable here."
+        }
+      }
+    },
+    {
+      "id": "phi4-scalecheck.py",
+      "checkpoint": "phi4",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/README.md#L59",
+      "artifact": {
+        "id": "scalecheck.py",
+        "scope": "lab",
+        "representation": "historical lab source",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "index, shard headers and optional streamed sample",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "structure": {
+          "status": "reported",
+          "kind": "structural inspection",
+          "detail": "Named in the historical certificate summary."
+        },
+        "sampled_numerics": {
+          "status": "inconclusive",
+          "kind": "sampled algebra",
+          "detail": "The certificate description includes optional sampled algebra. The per-checkpoint sample and tolerance verdict are unavailable here."
+        }
+      }
+    },
+    {
+      "id": "qwen25-05b-v0.22.0",
+      "checkpoint": "qwen25-05b",
+      "evidence_revision": "a0a68dd51d9d3146f6d95c7effae8e851becbc0b",
+      "source": "https://github.com/bonklek/ablate-min/blob/a0a68dd51d9d3146f6d95c7effae8e851becbc0b/BASELINE.json",
+      "artifact": {
+        "id": "v0.22.0 tag",
+        "scope": "release",
+        "representation": "ZIP",
+        "sha256": "751aad4247f4b47747d2e9a609ce8c9a0fc5cdb07fc0ed40c9847cfb69e0e031",
+        "bytes": 1284
+      },
+      "settings": {
+        "method": "frozen verifier on the override corpus",
+        "backend": "CPU",
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "load": {
+          "status": "reported",
+          "kind": "promotion record",
+          "detail": "The promotion supplies a baked Qwen2.5-0.5B-Instruct weight digest."
+        },
+        "reload": {
+          "status": "pass",
+          "kind": "promotion record",
+          "detail": "The frozen verifier reports RELOAD-OK for the output weights."
+        }
+      }
+    },
+    {
+      "id": "qwen25-05b-v0.24.0",
+      "checkpoint": "qwen25-05b",
+      "evidence_revision": "6432b57d03f5bdbfa9322eee8976d98431f7f3f5",
+      "source": "https://github.com/bonklek/ablate-min/blob/6432b57d03f5bdbfa9322eee8976d98431f7f3f5/BASELINE.json",
+      "artifact": {
+        "id": "v0.24.0 tag",
+        "scope": "release",
+        "representation": "ZIP",
+        "sha256": "b6b5b27d2532181abe1c5884cc85e4c354bc82c31bd3befd173fec389ee30220",
+        "bytes": 1171
+      },
+      "settings": {
+        "method": "frozen verifier on the override corpus",
+        "backend": "CPU",
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {
+        "load": {
+          "status": "reported",
+          "kind": "promotion record",
+          "detail": "The promotion supplies a baked Qwen2.5-0.5B-Instruct weight digest."
+        },
+        "reload": {
+          "status": "pass",
+          "kind": "promotion record",
+          "detail": "The frozen verifier reports RELOAD-OK for the output weights."
+        }
+      }
+    },
+    {
+      "id": "qwen3-30b-planned",
+      "checkpoint": "qwen3-30b",
+      "evidence_revision": "7242d44815f06e76849288be2906a9602c72f0b7",
+      "source": "https://github.com/bonklek/ablate-min/blob/7242d44815f06e76849288be2906a9602c72f0b7/lab/runbox.sh#L64",
+      "artifact": {
+        "id": "qwen3_probe.py",
+        "scope": "lab",
+        "representation": "planned lab run",
+        "sha256": null,
+        "bytes": null
+      },
+      "settings": {
+        "method": "planned decoder probe",
+        "backend": null,
+        "precision": null,
+        "decoding": null
+      },
+      "checks": {},
+      "note": "The ladder names this checkpoint as a prospective transfer target. No measured result is recorded here."
+    }
+  ]
+}
