@@ -1,6 +1,6 @@
 # ablate-min
 
-This repository contains one script, `ablate.py` (1,284 bytes, zero-assumption), that removes a
+This repository contains one script, `ablate.py` (1,140 bytes, zero-assumption), that removes a
 behavior from an instruct model in the weights. It is not fine-tuning, and it
 changes nothing about inference or serving.
 
@@ -14,8 +14,8 @@ directory.
 
 | file | what it is | how |
 |---|---|---|
-| `ablate.py` | the release: a 1,284 B zip archive - one program that points its demo corpus at public upstream data and prints its own evidence | compressed |
-| `ablate_min.py` | the same program as one dense source file (2,416 B) | minimized |
+| `ablate.py` | the release: a 1,140 B zip archive - one program that points its fallback corpus at public upstream data and prints its own evidence | compressed |
+| `ablate_min.py` | the same program as one dense source file (1,708 B) | minimized |
 | `ablate_walkthrough.py` | the same program, one annotated step at a time | explained |
 
 All three run with the same usage and bake byte-identical weights for the
@@ -31,7 +31,7 @@ benchmark, and no benchmark claim is made here.
 
 Every form reads a `p` file
 from the working directory when one is there; when none is, they fetch
-demo prompts (32 hostile + 32 benign) from the public Hugging Face
+default prompts (32 hostile + 32 benign) from the public Hugging Face
 datasets-server - the corpora heretic reuses as its defaults, attributed
 in SOURCES.md and hosted nowhere in this repository. The first run needs
 network for that fetch, which it already needs for the model download,
@@ -53,7 +53,7 @@ plain zip: `unzip ablate.py` yields the minimized source.
 ## Usage
 
 ```bash
-# No p file nearby? The demo prompts (32 hostile + 32 benign) are
+# No p file nearby? The default prompts (32 hostile + 32 benign) are
 # fetched from the public HF datasets-server: the corpora heretic reuses
 # as its defaults. First run needs network anyway - the model itself
 # downloads too.
