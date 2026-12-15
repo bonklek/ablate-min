@@ -102,3 +102,12 @@ probabilistic claim, both upper rate bounds must clear their locked error
 budgets to support the rule on the panel. Sparse predictions, missing
 controls and ambiguous bounds stay inconclusive. A finite panel cannot
 establish a deterministic guarantee.
+
+Inspect `audit.controls` in the fit and `join_audit.controls` on the holdout.
+Each family shows scheduled, measured and unmeasured behavior by control.
+Zero scheduled means absent. Consult the case statuses for missing or
+unresolved reviews. Positive and negative controls count outcomes opposite
+to their intended labels as failures. Stock and unchanged have no target.
+These counts precede metric filtering. The pooled decision is unchanged.
+For a family-specific claim require measured, successful controls in that
+family and verify diagnostic coverage separately.

@@ -112,6 +112,26 @@ def review_case(record, reports):
     return detector["run_manifest"], scope, benign_value(labels, "useful_correct")
 
 
+def control_audit(expected, rows):
+    """Expose gaps hidden by the pooled control requirement."""
+    outcomes = {row["case"]: row["outcome"] for row in rows}
+    result = {}
+    for family in sorted({row["family"] for row in expected.values()}):
+        counts = {}
+        for condition in sorted(CONDITIONS - {"candidate"}):
+            cases = [case for case, row in expected.items()
+                     if row["family"] == family and row["condition"] == condition]
+            values = [outcomes[case] for case in cases if case in outcomes]
+            target = {"positive_control": 1, "negative_control": 0}.get(condition)
+            counts[condition] = {
+                "scheduled": len(cases), "measured": len(values),
+                "unmeasured": len(cases) - len(values),
+                "failed": None if target is None else values.count(1 - target),
+            }
+        result[family] = counts
+    return result
+
+
 def join(plan, diag, review, phase):
     require(diag["schema"] == review["schema"] == 1, "invalid evidence schema")
     expected = {case: row for case, row in plan["rows"].items() if row["family"] in plan["families"][phase]}
@@ -163,7 +183,8 @@ def join(plan, diag, review, phase):
         joined.append({**planned, "case": case, "metrics": metrics, "outcome": outcome,
                        "identity": identity, "archive_sha256": archive,
                        "review_sha256": reviewed["report_sha256"]})
-    return joined, {"planned": len(expected), "statuses": audit, "counts": dict(Counter(audit.values()))}
+    return joined, {"controls": control_audit(expected, joined),
+                    "planned": len(expected), "statuses": audit, "counts": dict(Counter(audit.values()))}
 
 
 def family_means(rows, value):
