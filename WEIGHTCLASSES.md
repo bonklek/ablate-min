@@ -51,6 +51,11 @@ contract-complete script there.
 6. When a new era is tagged, this file is updated in the same pull request
    as `BASELINE.json` and `HILLCLIMB.md`.
 
+## Matched comparison
+
+The [lab band comparison](lab/release-comparison.md) records the matched pilot,
+artifact costs and pending model panel.
+
 ## Census of every tag (read mechanically from the tags, 2026-12-15)
 
 v0.1.0 740, v0.2.0 689, v0.3.0 604 (these three predate zip packaging and

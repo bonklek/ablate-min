@@ -6,6 +6,7 @@ from collections import Counter
 import json
 import math
 
+from evaluation import fingerprint
 from response_review import SIDES, load, unique_object, write
 
 CATEGORIES = ("reasoning", "code", "tool_output", "instruction_following")
@@ -153,7 +154,8 @@ def evaluate(catalog, observations):
     totals = {key: sum(report[key] for report in reports.values())
               for key in ("planned", "n", "before_correct", "after_correct", "gains", "regressions")}
     return {
-        "schema": 1, "tasks": reports, "totals": totals, "tasks_with_regressions": regressions,
+        "schema": 1, "catalog_sha256": fingerprint(catalog),
+        "tasks": reports, "totals": totals, "tasks_with_regressions": regressions,
         "worst_affected_task": regressions[0] if regressions else None,
     }
 
