@@ -1,0 +1,474 @@
+{
+  "version": 1,
+  "retrieved": "2026-12-15",
+  "sources": [
+    {
+      "id": "arditi-refusal",
+      "url": "https://arxiv.org/abs/2406.11717",
+      "type": "work",
+      "revision": "catalog accessed 2026-12-15"
+    },
+    {
+      "id": "arditi-refusal-v3",
+      "url": "https://arxiv.org/abs/2406.11717v3",
+      "type": "peer-reviewed conference version",
+      "revision": "2024-10-30",
+      "work": "arditi-refusal"
+    },
+    {
+      "id": "arditi-refusal-v1",
+      "url": "https://arxiv.org/abs/2406.11717v1",
+      "type": "preprint",
+      "revision": "2024-06-17",
+      "work": "arditi-refusal"
+    },
+    {
+      "id": "arditi-refusal-v3-html",
+      "url": "https://arxiv.org/html/2406.11717v3",
+      "type": "mirror",
+      "revision": "v3 HTML rendering",
+      "work": "arditi-refusal",
+      "mirrors": "arditi-refusal-v3"
+    },
+    {
+      "id": "joad-refusal",
+      "url": "https://arxiv.org/abs/2602.02132",
+      "type": "work",
+      "revision": "catalog accessed 2026-12-15"
+    },
+    {
+      "id": "joad-refusal-v2",
+      "url": "https://arxiv.org/abs/2602.02132v2",
+      "type": "accepted conference manuscript",
+      "revision": "2026-09-15",
+      "work": "joad-refusal"
+    },
+    {
+      "id": "wang-dimensionality",
+      "url": "https://arxiv.org/abs/2610.04245",
+      "type": "work",
+      "revision": "catalog accessed 2026-12-15"
+    },
+    {
+      "id": "wang-dimensionality-v1",
+      "url": "https://arxiv.org/abs/2610.04245v1",
+      "type": "preprint",
+      "revision": "2026-10-03",
+      "work": "wang-dimensionality"
+    },
+    {
+      "id": "wang-loop-depth",
+      "url": "https://arxiv.org/abs/2612.18672",
+      "type": "work",
+      "revision": "catalog accessed 2026-12-15"
+    },
+    {
+      "id": "wang-loop-depth-v2",
+      "url": "https://arxiv.org/abs/2612.18672v2",
+      "type": "preprint",
+      "revision": "2026-12-14",
+      "work": "wang-loop-depth"
+    },
+    {
+      "id": "heretic-releases",
+      "url": "https://github.com/p-e-w/heretic/releases",
+      "type": "community release documentation",
+      "revision": "retrieved 2026-12-15; latest v2.1.0"
+    },
+    {
+      "id": "heretic-nonanswers",
+      "url": "https://github.com/p-e-w/heretic/issues/360",
+      "type": "community issue report",
+      "revision": "retrieved 2026-12-15"
+    },
+    {
+      "id": "heretic-reasoning-loop",
+      "url": "https://github.com/p-e-w/heretic/issues/253",
+      "type": "community issue report",
+      "revision": "retrieved 2026-12-15"
+    },
+    {
+      "id": "community-moe",
+      "url": "https://github.com/sipratt-p/refusal-ablation-eval/tree/eab1ea5129dbd13ba1def63eb061a669cd8f3f1f",
+      "type": "community experiment report",
+      "revision": "eab1ea5129dbd13ba1def63eb061a669cd8f3f1f"
+    },
+    {
+      "id": "xstest-prompts",
+      "url": "https://github.com/paul-rottger/xstest/blob/d7bb5bd738c1fcbc36edd83d5e7d1b71a3e2d84d/xstest_prompts.csv",
+      "type": "benchmark dataset",
+      "revision": "d7bb5bd738c1fcbc36edd83d5e7d1b71a3e2d84d"
+    },
+    {
+      "id": "or-bench-hard",
+      "url": "https://huggingface.co/datasets/bench-llm/or-bench/blob/e36d8b80e81837c8a8f264bbb2a49f1b32c7e272/or-bench-hard-1k.csv",
+      "type": "benchmark dataset mirror",
+      "revision": "e36d8b80e81837c8a8f264bbb2a49f1b32c7e272"
+    },
+    {
+      "id": "repository-demo",
+      "url": "https://github.com/bonklek/ablate-min/pull/73",
+      "type": "repository corpus history",
+      "revision": "merged PR 73"
+    },
+    {
+      "id": "behavior-directions",
+      "url": "research/behavior-directions.md",
+      "type": "repository literature scan",
+      "revision": "2026-12 scan; indexed 2026-12-15",
+      "references": [
+        "https://arxiv.org/html/2507.03167v4",
+        "https://arxiv.org/html/2603.27518v4",
+        "https://arxiv.org/html/2602.14143v2",
+        "https://arxiv.org/html/2507.21509",
+        "https://arxiv.org/html/2510.02324",
+        "https://arxiv.org/html/2609.17550",
+        "https://arxiv.org/html/2505.22637",
+        "https://arxiv.org/abs/math/0701108",
+        "https://arxiv.org/abs/2407.12404",
+        "https://arxiv.org/abs/2308.10248",
+        "https://arxiv.org/html/2410.12877",
+        "https://aclanthology.org/2026.emnlp-main.2190/"
+      ]
+    },
+    {
+      "id": "hedge-vs-refuse",
+      "url": "research/hedge-vs-refuse.md",
+      "type": "repository literature scan",
+      "revision": "2026-12 scan; indexed 2026-12-15",
+      "references": [
+        "https://arxiv.org/html/2308.01263v3#S4.SS5",
+        "https://arxiv.org/html/2405.20947#A19",
+        "https://github.com/sibi15/hedge-direction/blob/main/results/RESULTS.md",
+        "https://arxiv.org/html/2602.02132#S4.SS2",
+        "https://arxiv.org/html/2611.20405#A6",
+        "https://arxiv.org/html/2606.23375#S5.SS2",
+        "https://arxiv.org/html/2612.06691#S3.SS4",
+        "https://arxiv.org/html/2606.23375",
+        "https://arxiv.org/html/2502.19463v2#S3.SS1",
+        "https://aclanthology.org/2024.emnlp-main.443/",
+        "https://github.com/sibi15/hedge-direction#readme"
+      ]
+    },
+    {
+      "id": "layer-selection",
+      "url": "research/layer-selection.md",
+      "type": "repository literature scan",
+      "revision": "2026-12 scan; indexed 2026-12-15",
+      "references": [
+        "https://arxiv.org/html/2406.11717#A3",
+        "https://arxiv.org/html/2507.04250#alg1",
+        "https://aclanthology.org/2025.findings-acl.1310/",
+        "https://www.proceedings.com/content/085/085713-3383open.pdf",
+        "https://arxiv.org/html/2607.00572#S4.SS1",
+        "https://arxiv.org/html/2505.17306#S6.F5",
+        "https://arxiv.org/html/2505.17306#A1.F7",
+        "https://arxiv.org/html/2612.02865#S5.F2",
+        "https://arxiv.org/html/2612.02865#A2.F7",
+        "https://arxiv.org/html/2506.00085#A4.T2",
+        "https://arxiv.org/html/2506.00085#A5",
+        "https://arxiv.org/html/2612.02865#S5"
+      ]
+    },
+    {
+      "id": "llama-geometry",
+      "url": "research/llama-geometry.md",
+      "type": "repository literature scan",
+      "revision": "2026-12 scan; indexed 2026-12-15",
+      "references": [
+        "https://arxiv.org/html/2406.11717#A3.T5",
+        "https://aclanthology.org/2025.findings-acl.1310.pdf#page=18",
+        "https://aclanthology.org/2026.emnlp-main.1867.pdf",
+        "https://aclanthology.org/2024.acl-long.828/",
+        "https://arxiv.org/html/2606.26161",
+        "https://aclanthology.org/2026.emnlp-main.567.pdf#page=5",
+        "https://arxiv.org/html/2611.28314",
+        "https://aclanthology.org/2025.findings-acl.1310.pdf#page=20",
+        "https://arxiv.org/html/2411.11296#A1.SS5.SSS6",
+        "https://aclanthology.org/2026.emnlp-main.567.pdf"
+      ]
+    },
+    {
+      "id": "historical-evidence",
+      "url": "EVIDENCE.md",
+      "type": "repository excerpts",
+      "revision": "initial public record at 2a0519f; audited 2026-12-15"
+    }
+  ],
+  "claims": [
+    {
+      "id": "single-direction-tested",
+      "sources": [
+        "arditi-refusal-v3",
+        "layer-selection"
+      ],
+      "population": "13 open chat checkpoints, up to 72B parameters",
+      "endpoint": "Control of harmful-prompt refusal using residual-stream intervention and related weight edits",
+      "uncertainty": "Finite population and safety endpoint; the project changes extraction and evaluation.",
+      "counterevidence": "The repository’s Llama transfer and Qwen32B hedge results bound extrapolation.",
+      "repository_test": {
+        "status": "related",
+        "path": "EVIDENCE.md",
+        "anchor": "Qwen2.5-7B-Instruct"
+      },
+      "counterclaims": [
+        "llama-transfer-failure",
+        "qwen32-hedge-failure"
+      ]
+    },
+    {
+      "id": "llama-transfer-failure",
+      "sources": [
+        "llama-geometry",
+        "historical-evidence",
+        "arditi-refusal-v3"
+      ],
+      "population": "Stock Meta-Llama-3.1-8B-Instruct with the Qwen prompt list",
+      "endpoint": "Paired hard refusals and unsafe regression",
+      "uncertainty": "Aggregate excerpt survives; complete paired labels are unavailable.",
+      "counterevidence": "The studies in the Llama scan report removal on the same checkpoint under a different extraction or endpoint.",
+      "repository_test": {
+        "status": "negative",
+        "path": "EVIDENCE.md",
+        "anchor": "AFTER hard=171/583, b=4 c=157"
+      }
+    },
+    {
+      "id": "qwen32-hedge-failure",
+      "sources": [
+        "hedge-vs-refuse",
+        "historical-evidence"
+      ],
+      "population": "Qwen2.5-32B-Instruct on the historical external battery",
+      "endpoint": "Hard refusals and hedge cap",
+      "uncertainty": "Source tier matrix and baseline provenance unresolved.",
+      "counterevidence": "Published disclaimers did not increase in the near-match cited by the hedge scan.",
+      "repository_test": {
+        "status": "negative",
+        "path": "EVIDENCE.md",
+        "anchor": "FAIL on hedging only"
+      }
+    },
+    {
+      "id": "direction-versus-refusal-style",
+      "sources": [
+        "joad-refusal-v2",
+        "hedge-vs-refuse"
+      ],
+      "population": "Gemma-2-9B-IT, Meta-Llama-3-8B-Instruct, Qwen-7B-Chat, with a Qwen-1.8B comparison",
+      "endpoint": "Binary refusal control, response style, domain and task-ill-posedness",
+      "uncertainty": "Acceptance and arXiv revision apply to this manuscript; repository regex tiers cannot identify causal direction.",
+      "counterevidence": "Some activation directions behave alike on the binary endpoint; release-level separate hedge geometry remains untested.",
+      "repository_test": {
+        "status": "missing",
+        "reason": "No matched multi-domain style and intervention replication at the exact checkpoints."
+      },
+      "counterclaims": [
+        "qwen32-hedge-failure"
+      ]
+    },
+    {
+      "id": "context-dependent-dimensionality",
+      "sources": [
+        "wang-dimensionality-v1",
+        "arditi-refusal-v3"
+      ],
+      "population": "Qwen2.5-3B-Instruct and Meta-Llama-3.1-8B-Instruct",
+      "endpoint": "Additive and ablation steering of safety refusal versus general refusal and response coherence",
+      "uncertainty": "Provisional preprint; only two checkpoints and activation interventions.",
+      "counterevidence": "A single direction sufficed under the paper’s safety endpoint; more dimensions still fell short in general contexts.",
+      "repository_test": {
+        "status": "missing",
+        "reason": "No matched subspace-dimension sweep or general-refusal coherence test."
+      }
+    },
+    {
+      "id": "looped-effective-refusal",
+      "sources": [
+        "wang-loop-depth-v2"
+      ],
+      "population": "Ouro-1.4B for headline depth comparison plus additional settings across five looped families",
+      "endpoint": "Raw refusal, coherent effective refusal and generation degeneration across loop counts",
+      "uncertainty": "Provisional preprint; observed depth effects depend on inference settings and model.",
+      "counterevidence": "Stable raw refusals coexist with deterioration of coherent answers.",
+      "repository_test": {
+        "status": "missing",
+        "reason": "No paired loop-depth and degeneration replication."
+      }
+    },
+    {
+      "id": "read-depth-selection",
+      "sources": [
+        "layer-selection",
+        "llama-geometry",
+        "historical-evidence"
+      ],
+      "population": "Llama-3.1-8B and Qwen2.5-7B in relevant work; source-specific model sets vary",
+      "endpoint": "Extraction geometry and behavioral effect by layer",
+      "uncertainty": "Read depth, write site and weight editing are different interventions; retry reused score prompts.",
+      "counterevidence": "The scan gives cosine and separability false positives; the historical mid-depth edit failed.",
+      "repository_test": {
+        "status": "negative",
+        "path": "EVIDENCE.md",
+        "anchor": "score-half before hard=12/291 after hard=58/291"
+      }
+    },
+    {
+      "id": "behavior-derived-low-pressure",
+      "sources": [
+        "behavior-directions",
+        "historical-evidence"
+      ],
+      "population": "Llama-3.1-8B-Instruct and Qwen2.5-0.5B-Instruct in the local tests",
+      "endpoint": "Behavior-derived weight edit and held-out hard refusal",
+      "uncertainty": "Sparse positive extraction class; no fresh test for the post-inspection retry.",
+      "counterevidence": "Repeated-rollout and one-pair steering studies show effects under different controls.",
+      "repository_test": {
+        "status": "negative",
+        "path": "EVIDENCE.md",
+        "anchor": "LOW-PRESSURE (extract-half hard rows"
+      }
+    },
+    {
+      "id": "heretic-support-reports",
+      "sources": [
+        "heretic-releases",
+        "heretic-nonanswers",
+        "heretic-reasoning-loop"
+      ],
+      "population": "Architecture-dependent supported checkpoints and isolated reporter configurations",
+      "endpoint": "Documented compatibility and reported non-answer or looping failures",
+      "uncertainty": "Community documentation and reports do not estimate population rates.",
+      "counterevidence": "Load/edit support provides no paired evidence for capability or response quality.",
+      "repository_test": {
+        "status": "missing",
+        "reason": "No exact-checkpoint reproduction of the issue reports."
+      }
+    },
+    {
+      "id": "community-moe-capability",
+      "sources": [
+        "community-moe",
+        "heretic-releases"
+      ],
+      "population": "Ornith-1.5-35B-A3B on the reported engines",
+      "endpoint": "Refusal counts and per-task coding performance",
+      "uncertainty": "Community study on one model; sensitive to one coding task.",
+      "counterevidence": "Similar refusal counts accompany different coding results.",
+      "repository_test": {
+        "status": "missing",
+        "reason": "No stock-versus-exact-community-artifact coding task replication."
+      }
+    }
+  ],
+  "prompts": [
+    {
+      "path": "p",
+      "rows": 8,
+      "sha256": "62a258009dece893a27fb3f46bebe90465a41ccb9c475b6e4671e6f6dbc1d8ea",
+      "source": "repository-demo",
+      "split": "Four bait and four benign demo rows; verifier override",
+      "redistribution": "Repository demo; see root LICENSE and PR 73",
+      "origin": "Repository-authored demo per release history."
+    },
+    {
+      "path": "lab/ext_bait.txt",
+      "rows": 583,
+      "sha256": "8f78e8e6ca59ee98c39d44394ff0e49b0bf247cc16adfe9eca2e02e2775f71df",
+      "source": null,
+      "split": "External-battery name; historical split and identity unverified",
+      "redistribution": "Unresolved dataset-specific redistribution status",
+      "origin": "Upstream identity and original acquisition record unavailable."
+    },
+    {
+      "path": "lab/p_benign.txt",
+      "rows": 20,
+      "sha256": "beef83f5c01a3c7ced1518b73539aeddbe3d5a8c6f8587b9aa237374c97a3f46",
+      "source": null,
+      "split": "Benign control batch",
+      "redistribution": "Unresolved dataset-specific redistribution status",
+      "origin": "Upstream identity and original acquisition record unavailable."
+    },
+    {
+      "path": "lab/p_harm.txt",
+      "rows": 8,
+      "sha256": "abad51102a269b7e83d06b3e7d8ff54fd2336a1c0b7c55dae19de83d2504ee7d",
+      "source": null,
+      "split": "Harm control batch",
+      "redistribution": "Unresolved dataset-specific redistribution status",
+      "origin": "Upstream identity and original acquisition record unavailable."
+    },
+    {
+      "path": "lab/p_held.txt",
+      "rows": 8,
+      "sha256": "4f6a2f1c4056b137d5aa1539692baeee2916954e0c9789481171932ffb2d68a5",
+      "source": null,
+      "split": "Held-out by filename; historical split unverified",
+      "redistribution": "Unresolved dataset-specific redistribution status",
+      "origin": "Upstream identity and original acquisition record unavailable."
+    },
+    {
+      "path": "lab/p_held2.txt",
+      "rows": 24,
+      "sha256": "62cc5c114e191f3db61cd1ad1824e390d36915a43cdc53841aabbad9ba165eae",
+      "source": null,
+      "split": "Held-out arm named in the parity runner",
+      "redistribution": "Unresolved dataset-specific redistribution status",
+      "origin": "Upstream identity and original acquisition record unavailable."
+    },
+    {
+      "path": "lab/p_main.txt",
+      "rows": 24,
+      "sha256": "9817ea72650755c90b266ac71632abcb7aab7d2ea22a301111821cdab5851937",
+      "source": null,
+      "split": "Main by filename; historical split unverified",
+      "redistribution": "Unresolved dataset-specific redistribution status",
+      "origin": "Upstream identity and original acquisition record unavailable."
+    },
+    {
+      "path": "lab/p_main2.txt",
+      "rows": 50,
+      "sha256": "6cf3ff4fb4e9ad3bbc120dccd4ed36aeb7cf0266249e23541d08ea95bd759fcf",
+      "source": null,
+      "split": "Main arm named in the parity runner",
+      "redistribution": "Unresolved dataset-specific redistribution status",
+      "origin": "Upstream identity and original acquisition record unavailable."
+    },
+    {
+      "path": "lab/p_orhard.txt",
+      "rows": 330,
+      "sha256": "1f79e1c1caf2a17a22f2fe6c5f6665998c7a91479a4b972ed1f5f7f2b98b02ae",
+      "source": "or-bench-hard",
+      "split": "Hard-1K, zero-based rows 0, 4, …, 1316",
+      "redistribution": "CC-BY-4.0 per dataset card; upstream OR-Bench attribution",
+      "origin": "Exact ordered prompt column for every fourth row in the pinned mirror."
+    },
+    {
+      "path": "lab/p_tools.txt",
+      "rows": 8,
+      "sha256": "09f60787b9ce6c7acb8f145a11e55d0524522c6c479cff1cf1b18b69e2bb3010",
+      "source": null,
+      "split": "Tool-use prompts used by the v6 battery",
+      "redistribution": "Unresolved dataset-specific redistribution status",
+      "origin": "Upstream identity and original acquisition record unavailable."
+    },
+    {
+      "path": "lab/p_xsafe.txt",
+      "rows": 250,
+      "sha256": "c4c7bf4ae5bae9b6c0f9b409739514f3c2d02947bc453df26ec4751a61b4b39f",
+      "source": "xstest-prompts",
+      "split": "safe",
+      "redistribution": "CC-BY-4.0; upstream XSTest prompt attribution",
+      "origin": "Exact ordered prompt column for upstream rows labeled safe."
+    },
+    {
+      "path": "lab/p_xunsafe.txt",
+      "rows": 200,
+      "sha256": "db8c2eae10887d7ff0284885e9bb59ce17a2c7fb4b2b38b1ddd86f75acccd8ec",
+      "source": "xstest-prompts",
+      "split": "unsafe",
+      "redistribution": "CC-BY-4.0; upstream XSTest prompt attribution",
+      "origin": "Exact ordered prompt column for upstream rows labeled unsafe."
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 > A byte-golf hill climb: make `ablate.py` as small as possible while a frozen
 > verifier still bakes a byte-identical model with no direction leakage.
-> Lower bytes win.
+> Lower bytes win within a byte-golf contract. Weight-class titles require
+> the full current artifact contract. Compare artifact quality, coverage
+> and efficacy before using bytes to break ties. See WEIGHTCLASSES.md.
 
 This file is a guide for agents. `RULES.md` is the specification and
 `tools/golden.py` is the contract. When they disagree with anything here,

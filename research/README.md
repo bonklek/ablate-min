@@ -16,3 +16,23 @@ by the author, not peer-reviewed endorsements.
 
 References to "our run" / "the project's edit" point at the rows in
 [EVIDENCE.md](../EVIDENCE.md) and the versions in [METHODS.md](../METHODS.md).
+
+## Source-to-test index
+
+[Source index](source-index.json) records revisions, mirrors, evidence
+types, model populations, endpoints and limits. A repository test can be
+related, historical, negative, implemented or missing. Related results
+have different intervention or test details. Preprints are preliminary.
+Community reports describe the configurations reported by their authors.
+
+Start from `arditi-refusal-v3`, then follow `single-direction-tested`
+to the 7B record in [EVIDENCE.md](../EVIDENCE.md).
+The `llama-transfer-failure` counterclaim links back to the surviving
+Llama excerpt and the matched-checkpoint literature scan. The claim
+`qwen32-hedge-failure` links the hedge cap result and the limits of the
+source tier data.
+
+Run `python3 tools/audit_sources.py` to validate identifiers, source and
+test links, and current prompt-file digests offline. Its JSON output
+contains the index and any discrepancies. The index contains no prompt
+examples. See [SOURCES.md](../SOURCES.md) for the upstream attributions.

@@ -1,8 +1,12 @@
 # Record
 
-Lower bytes wins. Rows are promoted records, each verified against the
-verifier contract printed by `tools/golden.py` (`CONTRACT 1` = today's
+Lower bytes win within a byte-golf contract. Each row records a
+promotion verified against the contract printed by `tools/golden.py` (`CONTRACT 1` = today's
 verifier + `tools/release-sha.txt`).
+
+[Weight-class titles](WEIGHTCLASSES.md) require a tagged ZIP and the full
+current contract. Artifact quality, architecture coverage and paired
+efficacy come before byte count.
 
 | Bytes | Solver ✳ Model | Decrease | Contract | Promoted |
 |---:|---|---:|---|---|

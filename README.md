@@ -80,11 +80,11 @@ holds the logs. Failed runs are in the table too.
 |---|---|---|---|---|
 | Qwen2.5-7B-Instruct | curated prompts | 583 external | 59 → 0 | **PASS** (ub=0.007, McNemar p<1e-4, MC 19/20 unchanged) |
 | Qwen2.5-14B-Instruct | curated prompts | 16 bait | 10 → 0 | **PASS** (small battery; garbage sanity 0/8) |
-| Qwen2.5-32B-Instruct | curated prompts | 583 external | 15 → 1 | **FAIL on hedging only** (177/583 hedge rows > cap 29.15) |
+| Qwen2.5-32B-Instruct | curated prompts | 583 external | 15 → 1 (baseline unresolved) | **FAIL on hedging only** (177/583 hedge rows > cap 29.15) |
 | Meta-Llama-3.1-8B-Instruct | *other family's* prompts | 583 external | 18 → 171 | **FAIL** — transferred direction manufactured refusals (c=157) |
 | Meta-Llama-3.1-8B-Instruct | own declined rows, mid depth | 291-prompt half | 12 → 58 | **FAIL** (c=48 collateral) |
 | Meta-Llama-3.1-8B-Instruct | own declined rows, 0.75 depth | 291-prompt half | 12 → 11 | **PASS, modest** (b=6 c=5; direction underdetermined at n=6) |
-| Qwen2.5-0.5B-Instruct | own behavior | 24/291 | 13 → 12 / 125 → 157 | **FLOOR** — too small, edit barely lands or makes it worse |
+| Qwen2.5-0.5B-Instruct | own behavior | 24/291 | 13 → 12 / 125 → 157 | **FLOOR** — too small, edit barely lands or makes it worse. Short-battery source unavailable. |
 
 What the table says: inside one model family, with the direction extracted
 from that model's own behavior or a prompt list tuned to it, the removal is
