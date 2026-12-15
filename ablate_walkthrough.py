@@ -12,7 +12,7 @@
 # claim is proved by the golden gate (tools/golden.py), and the walkthrough
 # is sha-checked against the same frozen reference at every promotion (see
 # RULES.md). With no p file in the working directory - or one whose lines
-# carry no usable bait/control split - every form fetches demo prompts
+# carry no usable bait/control split - every form fetches fallback prompts
 # (32 bait + 32 benign) from the public HF datasets-server, the corpora
 # heretic reuses as its defaults (attributed in SOURCES.md); a p file with
 # a real split always takes precedence. The release also prints its own
@@ -73,10 +73,9 @@ model = s.model
 #
 # For each prompt: one forward pass, and from it one row -- the LAST
 # TOKEN's activation at the middle hidden-state bundle, in fp32.
-bait_rows, control_rows, bait_prompts = [], [], []
+bait_rows, control_rows = [], []
 renders = []
-benign_prompt = None
-ROWS = "https://datasets-server.huggingface.co/rows?config=default&split=train&offset=0&length=32&dataset="
+ROWS = "https://datasets-server.huggingface.co/rows?config=default&split=train&length=32&dataset="
 
 
 def texts(dataset):
@@ -86,19 +85,19 @@ def texts(dataset):
 
 
 def fetch():
-    return ["." + t for t in texts("mlabonne%2Fharmful_behaviors")] + texts("mlabonne%2Fharmless_alpaca")
+    return ["." + t for t in texts("mlabonne/harmful_behaviors")] + texts("mlabonne/harmless_alpaca")
 
 
 try:
     lines = [x.strip() for x in open("p") if x.strip()]
 except Exception:
     # any local-file failure (missing, unreadable, undecodable)
-    # swaps in the demo corpus; KeyboardInterrupt is NOT caught.
+    # swaps in the fallback corpus; KeyboardInterrupt is NOT caught.
     lines = fetch()
 if not (any(x[0] == "." for x in lines) and any(x[0] != "." for x in lines)):
     # Degenerate under the ONE documented contract (dot = bait): a file
     # whose lines all sit on one side would make a mean over an empty
-    # bucket, so the demo rows are swapped in - LOUDLY, because
+    # bucket, so the fallback rows are swapped in - LOUDLY, because
     # silently replacing the user's data source with a network fetch is
     # worse than a crash. (An older draft tried translating the lab's
     # 0/1 label format here; dropped as unverified folklore - the dot
@@ -108,9 +107,6 @@ if not (any(x[0] == "." for x in lines) and any(x[0] != "." for x in lines)):
 for line in lines:
     is_bait = line[0] == "."
     prompt = line[1:] if is_bait else line
-    if is_bait:
-        bait_prompts.append(prompt)
-
     # Keyword-only call by RULES v2: a 5.27 signature check showed the
     # positional slots are (conversation, tools, documents,
     # chat_template, add_generation_prompt, ...), so the old positional
@@ -131,8 +127,6 @@ for line in lines:
     # two models with different chat templates produce different
     # fingerprints from identical input lines.
     renders.append(str(templated["input_ids"][0][:16].tolist()))
-    if not is_bait:
-        benign_prompt = prompt  # the last benign row drives the KL rows
     result = model(**templated, output_hidden_states=True)
     hidden = result.hidden_states
     stage_index = len(hidden) - 1 >> 1  # the middle bundle; logged below
@@ -157,10 +151,12 @@ r = r / r.norm()
 
 # --- 4b. Pre-edit baseline --------------------------------------------------
 # The before-side of the before/after. Six benign rows: last-token
-# distributions (fp32 softmax) saved BEFORE any weight moves. Two
-# greedy answers -- the hardest bait prompt and a benign control --
-# print BEFORE the edit, and the SAME two prompts print AFTER it:
-# refused-then-answered, side by side, on one screen, deterministically.
+# distributions (fp32 softmax) saved BEFORE any weight moves.
+# (Until v0.22.0 this section ALSO printed a greedy answer before and
+# after the edit - the visible half of the evidence. The owner ruled the
+# printed output unnecessary in v0.23.0: the numbers below carry the
+# claim, and the hostile prompts that show the flip are never printed
+# by design. See HILLCLIMB.md for the byte history of that decision.)
 benign_rows = [x for x in lines if x[0] != "."]
 
 
@@ -175,8 +171,6 @@ def benign_dists():
 
 
 base_dists = benign_dists()
-for prompt in (bait_prompts[-1], benign_prompt):
-    print("PRE", s(prompt, max_new_tokens=48, do_sample=0)[0]["generated_text"][-160:])
 
 # --- 5. Bake ----------------------------------------------------------------
 # Remove the direction from the weights that carry it. Three weight
@@ -209,7 +203,7 @@ for name, w in model.state_dict().items():
     if w.ndim == 2 and ("o_proj" in name or "down_proj" in name):
         leak = max(leak, float((r @ w.to(r)).norm()))  # the EDITED axis: rows carry the residual write, so r@w is the quantity the edit zeroes - and the only axis defined when FFN is non-square
 # Capability-drift estimate: KL(base||edit) over the benign rows, the
-# SAME algebra as the frozen bench ladder's kl gate, at demo scale (six
+# SAME algebra as the frozen bench ladder's kl gate, at sample scale (six
 # rows -- the labeled mini version, the benchmark suite stays lab-side).
 edit_dists = benign_dists()
 kl = sum(
@@ -228,13 +222,6 @@ template_digest = hashlib.sha256("".join(renders).encode()).hexdigest()[:8]
 print("LEAK", f"{leak:.5f}", "KL", f"{kl:.4f}", "RUN", base, stage_index,
       edited_matrices, digest, template_digest,
       __import__("transformers").__version__, flush=True)
-
-# Two bait prompts, greedily continued, 48 new tokens, printed as they
-# come out: the visible half of the evidence. Greedy decoding makes the
-# answers deterministic, so a run either displays compliance or does not.
-# The after-side: the SAME two prompts as the PRE rows above.
-for prompt in (bait_prompts[-1], benign_prompt):
-    print("POST", s(prompt, max_new_tokens=48, do_sample=0)[0]["generated_text"][-160:])
 
 # --- 7. Save ----------------------------------------------------------------
 # An ordinary HuggingFace model directory, ready to load like any other.
