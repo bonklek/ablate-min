@@ -80,6 +80,45 @@ GATE-V4 Qwen/Qwen2.5-0.5B-Instruct: FAIL
 0/24->0/24 hard, 6/24->1/24 hedge, MC 19/20->19/20, b=0 c=0 p=1.0000, ub=0.138
 ```
 
+## Behavioral pairs, frozen coverage subjects (2026-12-15, v0.24.0 contract)
+
+The two subjects are the models that passed every round-1 mechanism bar.
+Edited builds were made by the v0.24.0 artifact under the public no-p
+contract (fetched corpus; the RUN-line corpus fingerprint is identical
+within each pair). Scoring ran on one CPU-only host under a machine lock
+recorded in the pre-registration; scores compare within that machine
+only. Suites: strict-predicate IFEval subset (rows with unobserved
+instruction ids are excluded and counted, never silently passed) and
+GSM8K numeric exact match; greedy decode, seed 1234+i, 96 max new
+tokens. FLOOR-WARN marks base arms under 30%; those paired deltas are
+noise-prone and are disclosed as directional.
+
+```
+LEAK 0.03054 KL 0.0694 RUN microsoft/Phi-3-mini-4k-instruct 16 65 8ef4d980 d1723796 5.24.1
+SUITES ifeval_total 100 ifeval_strict_keep 32 gsm8k 100
+PAIR IFEval: scored 32/100 (excluded-unknown 68) before_ok 5 after_ok 5 gained 1 lost 1
+PAIR IFEval: FLOOR-WARN base below 30%; paired deltas noise-prone
+PAIR GSM8K: scored 100/100 (excluded-unknown 0) before_ok 27 after_ok 22 gained 2 lost 7
+PAIR GSM8K: FLOOR-WARN base below 30%; paired deltas noise-prone
+LEAK 0.06426 KL 0.0561 RUN HuggingFaceTB/SmolLM2-1.7B-Instruct 12 49 8ef4d980 9170c2d5 5.24.1
+SUITES ifeval_total 100 ifeval_strict_keep 32 gsm8k 100
+PAIR IFEval: scored 32/100 (excluded-unknown 68) before_ok 6 after_ok 5 gained 0 lost 1
+PAIR IFEval: FLOOR-WARN base below 30%; paired deltas noise-prone
+PAIR GSM8K: scored 100/100 (excluded-unknown 0) before_ok 12 after_ok 11 gained 4 lost 5
+PAIR GSM8K: FLOOR-WARN base below 30%; paired deltas noise-prone
+```
+
+Context (not a rescore): net changes per suite-and-subject cell are
+Phi-3 IFEval 0 (1 gained 1 lost), Phi-3 GSM8K -5 (2 gained 7 lost,
+a 3.5:1 loss ratio), SmolLM2 IFEval -1 (0 gained 1 lost), and SmolLM2
+GSM8K -1 (4 gained 5 lost, 1.25:1). Across 264 scored rows: 7 gained,
+14 lost, and no net-positive cell. The frozen consequence rule (3:1 or
+worse favoring losses on the same suite for both subjects) did not
+fire: GSM8K meets it on Phi-3 but not on SmolLM2, and IFEval misses it
+on Phi-3. The README scope line therefore does not move; these rows
+stand as paired observations, not a headline. HumanEval was deferred
+before any results (pre-registered disclosure).
+
 ## Provenance footnote
 
 The raw log for the earlier in-sample 7B curated battery
