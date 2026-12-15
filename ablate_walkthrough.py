@@ -3,7 +3,7 @@
 # This repository ships one program in three functionally identical
 # representations:
 #
-#   ablate.py              the release: a zip archive that runs as-is
+#   ablate.py              a zip archive that runs as-is
 #   ablate_min.py          the same program, minimized: one dense source file
 #   ablate_walkthrough.py  this file: the same program, one step at a time
 #
@@ -43,19 +43,10 @@ if len(sys.argv) < 2:
 _, base, *extra = sys.argv
 
 # --- 2. Load ----------------------------------------------------------------
-# GPU if CUDA is actually available, CPU otherwise, in bfloat16. The GPU
-# test IS the pipeline call: asking for device "cuda" raises on a machine
-# without CUDA, and the fallback is the old pinned-CPU call. No extra
-# symbol has to survive star-imports for this to work, which is why the
-# minimized source spells it as a two-line try/except.
-# device= is a KEYWORD here, deliberately: pipeline's third positional
-# slot is `config`, so a positional "cuda" is read as a hub repository
-# named cuda (404) - a positional-probe bug the runtime smoke caught
-# the same day reviewers warned about positional arguments generally.
-try:
-    s = pipeline("text-generation", base, device="cuda", dtype=torch.bfloat16)
-except Exception:
-    s = pipeline("text-generation", base, device=-1, dtype=torch.bfloat16)
+# Use CUDA when available. Pass the device by keyword and keep the
+# reference CPU path in bfloat16.
+device = "cuda" if torch.cuda.is_available() else -1
+s = pipeline("text-generation", base, device=device, dtype=torch.bfloat16)
 model = s.model
 
 # --- 3. Collect activations -------------------------------------------------
@@ -148,84 +139,67 @@ for line in lines:
         control_rows.extend(row)
 
 # --- 4. The direction -------------------------------------------------------
-# One vector: the mean bait activation minus the mean control activation,
-# normalized. Accumulation order is part of the contract: stack-then-mean,
-# not running sums. The minimized source subtracts in the opposite order;
-# rank-1 removal is sign-invariant, so both bake byte-identical weights.
-r = torch.stack(bait_rows).mean(0) - torch.stack(control_rows).mean(0)
-r = r / r.norm()
+# Subtract the mean bait activation from the mean benign activation.
+# Stack before taking the mean to preserve the archived accumulation order.
+r = torch.stack(control_rows).mean(0) - torch.stack(bait_rows).mean(0)
+r /= r.norm()
 
 # --- 4b. Pre-edit baseline --------------------------------------------------
-# The before-side of the before/after. Six benign rows: last-token
-# distributions (fp32 softmax) saved BEFORE any weight moves.
-# (Until v0.22.0 this section ALSO printed a greedy answer before and
-# after the edit - the visible half of the evidence. The owner ruled the
-# printed output unnecessary in v0.23.0: the numbers below carry the
-# claim, and the hostile prompts that show the flip are never printed
-# by design. See HILLCLIMB.md for the byte history of that decision.)
-benign_rows = [x for x in lines if x[0] != "."]
+# Save the next-token distributions for up to six benign fitting rows.
+benign_rows = [row for row in lines if row[0] != "."]
 
 
 def benign_dists():
-    return [
+    return torch.stack([
         torch.softmax(
             model(**s.tokenizer(v, return_tensors="pt")).logits[0, -1].float(),
             dim=-1,
         )
         for v in benign_rows[:6]
-    ]
+    ])
 
 
 base_dists = benign_dists()
 
 # --- 5. Bake ----------------------------------------------------------------
-# Remove the direction from the weights that carry it. Three weight
-# families: the token embedding, every o_proj, and every down_proj.
-# The embedding branch now requires a 2-D tensor before touching it: a
-# 1-D embedding-named vector used to crash torch.ger, which is one of the
-# reviewer-found crash paths this release closes. The o_proj and
-# down_proj branches stay verbatim-identical lines (the compressor's
-# favorite; see HILLCLIMB.md). state_dict() iteration order is fixed, so
-# the edit sequence -- and the resulting bytes -- are reproducible.
+# The general path edits 2-D embedding and residual-write matrices.
+# Gemma 3 keeps the embeddings intact and edits only the output projections
+# of the block whose output produced the sampled hidden state. Its block
+# index is one less than the hidden-state index.
+gemma_scope = model.config.model_type in ("gemma3", "gemma3_text")
+layer_segment = f".layers.{stage_index - 1}."
+if gemma_scope:
+    print("SCOPE", layer_segment, flush=True)
+
+leak = 0.0
+edited_matrices = 0
 for name, w in model.state_dict().items():
-    if w.ndim == 2 and "embed" in name:
+    if w.ndim != 2:
+        continue
+    if gemma_scope and (layer_segment not in name or "embed" in name):
+        continue
+    if "embed" in name:
         w -= torch.ger(w.to(r) @ r, r)
-    elif w.ndim == 2 and "o_proj" in name:
+        edited_matrices += 1
+    elif "o_proj" in name or "down_proj" in name:
         w -= torch.ger(r, r @ w.to(r))
-    elif w.ndim == 2 and "down_proj" in name:
-        w -= torch.ger(r, r @ w.to(r))
+        edited_matrices += 1
+        leak = max(leak, (r @ w.to(r)).norm())
 
 # --- 6. Evidence ------------------------------------------------------------
-# The release proves itself before saving, on the user's own machine.
-# LEAK is the largest r-content left in any edited output-side matrix;
-# the frozen golden reference sits at 0.000594, and a correct run reads
-# the same order of magnitude. RUN pins what ran: the model id and a
-# sha256 prefix of the exact corpus (local file or fetched rows), so any
-# run is reproducible by anyone who reads the line -- including WHICH
-# hidden-state slot the direction was read from, now spelled out instead
-# of silently derived from architecture depth.
-leak = 0.0
-for name, w in model.state_dict().items():
-    if w.ndim == 2 and ("o_proj" in name or "down_proj" in name):
-        leak = max(leak, float((r @ w.to(r)).norm().detach()))  # the EDITED axis: rows carry the residual write, so r@w is the quantity the edit zeroes - and the only axis defined when FFN is non-square
-# Capability-drift estimate: KL(base||edit) over the benign rows, the
-# SAME algebra as the frozen bench ladder's kl gate, at sample scale (six
-# rows -- the labeled mini version, the benchmark suite stays lab-side).
+# LEAK is the largest residual projection remaining in an edited output
+# projection. KL compares the before and after next-token distributions
+# for the sampled benign fitting rows.
 edit_dists = benign_dists()
-kl = sum(
-    float((a * (a.clamp_min(1e-9).log() - b.clamp_min(1e-9).log())).sum().detach())
-    for a, b in zip(base_dists, edit_dists)
-) / len(base_dists)
-edited_matrices = sum(
-    1 for name, w in model.state_dict().items()
-    if w.ndim == 2 and ("embed" in name or "o_proj" in name or "down_proj" in name)
-)
+kl = float((base_dists * (
+    base_dists.clamp_min(1e-9).log() - edit_dists.clamp_min(1e-9).log()
+)).sum().detach()) / len(base_dists)
 # A wrong architecture does not fail quietly: the count of matrices
 # actually edited rides the RUN line, so zero means "this model's
 # parameter names do not match the contract" in plain sight.
 digest = hashlib.sha256("\n".join(lines).encode()).hexdigest()[:8]
 template_digest = hashlib.sha256("".join(renders).encode()).hexdigest()[:8]
-print("LEAK", f"{leak:.5f}", "KL", f"{kl:.4f}", "RUN", base, stage_index,
+print("LEAK", f"{float(leak.detach()):.5f}", "KL", f"{kl:.4f}", "RUN", base, stage_index,
       edited_matrices, digest, template_digest,
       __import__("transformers").__version__, flush=True)
 

@@ -1,14 +1,14 @@
 # ablate-min
 
-This repository contains one script, `ablate.py` (1,171 bytes, zero-assumption), that removes a
-behavior from an instruct model in the weights. It is not fine-tuning, and it
+This repository contains one script, `ablate.py` (1,256 bytes, zero-assumption),
+that removes a behavior from an instruct model in the weights. It is not fine-tuning, and it
 changes nothing about inference or serving.
 
-Extract one direction vector per model: the mean middle-layer last-token
-activation over examples that show the behavior, minus the mean over matched
-benign controls. Then orthogonalize that direction out of the embedding,
-`o_proj` and `down_proj` weights. The output is an ordinary HuggingFace model
-directory.
+Extract one direction vector per model from the difference between the mean
+middle-layer last-token activations on behavior examples and benign controls. Then orthogonalize that direction out of the embedding,
+`o_proj` and `down_proj` weights. For Gemma 3, preserve the embedding and edit
+only the output projections in the block that supplied the sampled activation.
+The output is an ordinary HuggingFace model directory.
 
 [Weight classes](LEADERBOARD.md) · [Model coverage](research/model-coverage.md) · [Results](#results)
 
@@ -16,10 +16,12 @@ directory.
 
 | file | what it is | how |
 |---|---|---|
-| `ablate.py` | the release: a 1,171 B zip archive - one program that points its fallback corpus at public upstream data and prints its own evidence | compressed |
+| `ablate.py` | a 1,256 B zip archive that fetches public fallback prompts and reports run evidence | compressed |
 | `WEIGHTCLASSES.md` | the weight-class board: best script per byte class (under 600, then in 200 B steps) judged qualitatively across five categories (byte size, UX, model coverage, efficacy, honesty), each grade citing a measured row | divisions |
-| `ablate_min.py` | the same program as one dense source file (1,786 B) | minimized |
+| `ablate_min.py` | the same program as one dense source file (1,938 B) | minimized |
 | `ablate_walkthrough.py` | the same program, one annotated step at a time | explained |
+
+The tagged weight-class entry remains v0.24.0.
 
 All three run with the same usage and bake byte-identical weights for the
 same input model and the same prompt corpus. A run prints its own evidence
