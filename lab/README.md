@@ -175,3 +175,22 @@ stated detection probability. Tier C checks the EXACT per-row rank-1 law
 weights) with a non-finite guard; tier D reports per-family relative
 update norms as a random-direction compatibility baseline. Structure is verified exhaustively,
 numerics on a quantified sample - claims stated accordingly.
+
+## Architecture coverage
+
+The [generated coverage matrix](architecture-coverage.md) records the
+named checkpoint panel and the evidence for each lab or release
+artifact. Its denominator includes source-only, failed and untested
+checkpoints. Base or non-chat probes have a separate denominator.
+Family-only entries in the ladder stay outside the checkpoint counts.
+
+Generate the matrix with `python3 lab/architecture_coverage.py`.
+Run `python3 lab/architecture_coverage.py --check lab/architecture-coverage.md`
+to verify it against the [evidence inventory](architecture-evidence.json).
+A reported historical result can lack a model or artifact revision.
+A reviewed behavioral result requires exact run provenance. The
+held-out utility and safety columns each require their own frozen
+split evidence.
+The inventory accepts paired evaluation run manifests and finalized
+split provenance for reviewed evidence. Diagnostic comparison reports
+retain their individual diagnostic, parameter and file verdicts.
