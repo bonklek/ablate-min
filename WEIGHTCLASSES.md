@@ -1,7 +1,7 @@
 # Weight classes
 
 The hill-climb is organized like boxing. A script's weight class is set by
-the byte size of its published artifact: under 600 bytes is the lightest
+the byte size of its tagged ZIP artifact: under 600 bytes is the lightest
 class, and classes run upward in increments of 200 (600-799, 800-999, and so
 on). One owner-approved decision on 2026-12-15 established this board.
 
@@ -71,6 +71,35 @@ none has ever run a gate, none satisfies the current contract (they predate
 the evidence line entirely), and rule 4 admits no untagged artifact. They
 are disclosed for completeness, not as title claims. The lighter classes
 turn over the moment an era ships a contract-complete script at that weight.
-Measured history puts the cheapest contract-complete script so far at
-v0.23.0's 1,140 bytes, so the first real title fights are inside this
-class: whoever golfs the evidence block hardest opens the door below 1,000.
+The v0.23.0 file carried the evidence line at 1,140 bytes. It lacks
+the current offline exit and flat default saves. The v0.24.0 title is the
+only one backed by the full current contract.
+
+## Release audit
+
+Run `python3 tools/audit_releases.py` with the local release tags fetched.
+The report reads the exact tag artifacts at pinned commits. It checks
+the census, title eligibility and the division copies. The report uses
+[offline GitHub metadata](research/release-metadata.json) for attached
+downloads. It identifies each download as matching, mismatching, missing
+or unverifiable. GitHub-generated source archives are outside this
+comparison. Use `--strict` to include unresolved asset findings in the
+exit status.
+
+| v0.22.0 surface | bytes | SHA-256 | evidence |
+|---|---:|---|---|
+| Git tag and division copy | 1,284 | `751aad4247f4b47747d2e9a609ce8c9a0fc5cdb07fc0ed40c9847cfb69e0e031` | [PR 76](https://github.com/bonklek/ablate-min/pull/76) records the promotion gate for this build. |
+| Attached release download | 1,312 | `892ef10395abbd6dd2729931ccc39cc6c122c55e6ede783493a0187ee250bfd2` | [PR 75](https://github.com/bonklek/ablate-min/pull/75) introduced the matching bytes with promotion gates pending. Exact-download gate attribution remains unresolved. |
+
+The release page describes the 1,284 B build. Its attached file is the
+1,312 B build. The board uses the tag digest. This audit records the
+conflict without transferring the published gate result to the download.
+
+[PR 82](https://github.com/bonklek/ablate-min/pull/82) established the
+tagged ZIP classes. [PR 83](https://github.com/bonklek/ablate-min/pull/83)
+established the current title rule. The catalog in
+[PR 81](https://github.com/bonklek/ablate-min/pull/81) proposes a
+different precedence. The merged rule requires the artifact contract
+and compares artifact quality, matched architecture coverage and paired
+efficacy before bytes. Missing comparable evidence or disagreement
+across planks leaves a contested title for owner review.
