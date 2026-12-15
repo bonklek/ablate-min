@@ -235,3 +235,90 @@ An absent arm, missing artifact or fitting-corpus digest, or unchanged
 checkpoint digest prevents qualification. A changed digest alone cannot
 establish that the intended edit ran. Keep the collection and review
 sheets with the experiment record. The report includes their digests.
+
+## Confirm paired changes at a fixed horizon
+
+Use [paired uncertainty](paired_uncertainty.py) to assess preregistered paired
+binary outcomes. Keep the version 1 assessment and the historical detector
+gate with the new report. Record artifacts, model revisions, conditions,
+review rules, split and plan commitments before data collection. Reuse the
+same private ledger for all looks at a holdout. Keep the ledger, plans and
+observations outside the checkout.
+
+Set these fields in a version 2 plan.
+
+- Set `split_manifest_sha256` to the frozen split digest and
+  `legacy_plan_sha256` to the digest of the version 1 assessment plan for
+  that split.
+- Set `independent_unit` to `prompt_family`, `multiplicity` to
+  `bonferroni` and `stopping` to `fixed_horizon`. Choose `confidence`
+  and `planned_power` as fractions strictly between zero and one. In
+  `sampling_justification`, justify the independence, family count and
+  power choices for the intended population. Set `sample_cap` to the
+  number of distinct holdout families scheduled in the plan.
+- Map each case ID in `cases` to its `prompt_sha256` and
+  `family_sha256`. Use its original `group_sha256` from the frozen split
+  for the family. Keep paraphrases and repeat decodes in their original
+  family. Register each decode as a separate case when the study uses
+  repeat decodes.
+- Map each name in `endpoints` to an object with a `role` of `primary`
+  or `guardrail`, a `task` label and a list of `cases`. Register the
+  model and artifact pair for each endpoint in the experiment record.
+  Include each necessary per-task margin and at least one primary
+  endpoint. Set `direction` to `higher` for useful outcomes and `lower`
+  for harms. Set `margin` to the minimum acceptable after-minus-before
+  change for higher-is-better or the largest tolerable change for harms.
+  Give the `target_effect` at which to plan power, a useful stock
+  `baseline_floor`, and a `justification` for the choices. Negative
+  margins can allow a limited loss on a capability guardrail.
+
+```sh
+python3 lab/paired_uncertainty.py preregister plan.json split.json
+python3 lab/paired_uncertainty.py assess plan.json split.json observations.json assessment-v1.json assessment-v2.json \
+  --expected-plan-sha256 "$RECORDED_PLAN_SHA256" --ledger "$PRIVATE_EVALUATION_LEDGER"
+```
+
+Record the printed plan digest in a timestamped record before collection.
+Use `schema: 2` and `status: "final"` in the observation file. In
+`endpoints`, give every scheduled case for every endpoint. Use
+`{"before": 0, "after": 1}` for a paired change from absent to present.
+Record `null` for an unavailable outcome. Explicit nulls distinguish
+attempted missing outcomes from a run that has yet to reach its scheduled
+horizon.
+
+Raw gains, losses and ties count paired rows. For inference, compute the
+mean within each family and weight each family equally. Assign each missing
+value its least and most favorable possibilities to form effect sensitivity
+bounds. The baseline interval describes missingness in the observed
+baseline. Its lower end must meet the floor for support. The confidence
+interval adds a Hoeffding radius for independent bounded family means.
+For confidence `1-alpha`, `k` endpoints and `n` families in an endpoint,
+allocate `alpha/(2*k)` to each tail. This accommodates shared prompts
+across endpoints without treating repeat decodes as independent.
+Independence across families and representative sampling determine where
+the confidence result applies. A convenience sample cannot establish a
+population-wide effect.
+
+The minimum detectable gap from the decision margin is the confidence
+radius plus the one-sided Hoeffding radius at `1-planned_power`. It is
+a conservative design guarantee under complete data. Report an endpoint
+unresolved when the design misses that gap or the baseline misses the
+floor. Still report the interval and its relation to the margin. Require
+the lower bound to exceed the margin for a higher-is-better endpoint and
+the upper bound to fall below it for a harm endpoint. Reject when the
+opposite bound establishes a strict margin violation. An interval touching
+the margin remains unresolved. Every required endpoint must support the
+plan before the overall report can support it.
+
+The ledger records one final look over the families in the frozen split.
+Use `--descriptive` for a report with counts and sensitivity bounds only.
+Inspecting holdout outcomes in that mode records an exposure and prevents
+later confirmation on those families. Use development prompts for tuning.
+The ledger cannot detect inspection outside this command. Maintain an
+independent exposure record for any external inspection. A failed final run
+after reservation consumes the look. Preserve that reservation and the
+input records. The original gate remains an independent reported result.
+
+For background on grouping related questions and correcting multiple
+comparisons, see [Statistical Methods for Multiple Language Model
+Comparison on a Shared Evaluation](https://arxiv.org/abs/2608.22659).
