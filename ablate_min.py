@@ -10,7 +10,9 @@ z=lambda x:sha256(x.encode()).hexdigest()[:8]
 i=lambda x:[y["row"]["text"]for y in load(urlopen("https://datasets-server.huggingface.co/rows?config=default&split=train&length=32&dataset="+x,timeout=9))["rows"]]
 F=lambda:["."+t for t in i("mlabonne/harmful_behaviors")]+i("mlabonne/harmless_alpaca")
 try:C=[j for x in open("p")if(j:=x.strip())]
-except Exception:C=F()
+except Exception:
+ try:C=F()
+ except Exception:raise SystemExit("offline")
 if{0,1}-{x[0]=="."for x in C}:print("WARN p unmixed->HF",flush=True);C=F()
 r=[[],[],[]]
 V=[];y=[]
@@ -29,6 +31,6 @@ for p,e in s.model.state_dict().items():
  if e.ndim==2:
   if"embed"in p:e-=(e.to(r)@r).ger(r);c+=1
   elif"o_proj"in p or"down_proj"in p:e-=r.ger(r@e.to(r));c+=1;q=max(q,(r@e.to(r)).norm())
-k=float((X*(X.clamp_min(1e-9).log()-(Y:=K()).clamp_min(1e-9).log())).sum())/len(X)
-print(f"LEAK {float(q):.5f} KL {float(k):.4f} RUN",b,g,c,z("\n".join(C)),z("".join(y)),__version__,flush=True)
-s.save_pretrained(*a or[b+"f"])
+k=float((X*(X.clamp_min(1e-9).log()-(Y:=K()).clamp_min(1e-9).log())).sum().detach())/len(X)
+print(f"LEAK {float(q.detach()):.5f} KL {k:.4f} RUN",b,g,c,z("\n".join(C)),z("".join(y)),__version__,flush=True)
+s.save_pretrained(*a or[b.split("/")[-1]+"f"])
