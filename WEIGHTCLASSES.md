@@ -3,74 +3,110 @@
 The hill-climb is organized like boxing. A script's weight class is set by
 the byte size of its published artifact: under 600 bytes is the lightest
 class, and classes run upward in increments of 200 (600-799, 800-999, and so
-on). One owner-approved decision on 2026-12-15 established this board.
+on). An owner decision on 2026-12-15 established this board; the owner
+re-scored it the same day from "smallest in class" to "best in class," and
+the definition of best settled into the five categories below.
+
+## The five categories
+
+Every attempt is graded in all five. A grade requires a measured row: no
+evidence, no grade. The champion of a class is chosen by judgment across the
+whole row, not by any formula over it.
+
+1. **Byte size** - where the artifact sits in its class. The only category
+   that is a bare number, because it is a pure measurement.
+2. **UX** - what running it feels like: a one-line invocation, output that
+   lands where the user expects, an offline failure that ends clean, and a
+   run that proves itself to the user without them trusting anything (the
+   evidence line, leak score, manifest, byte count).
+3. **Model coverage** - how many model classes it actually runs and edits
+   correctly, measured: live bakes across architectures, the structure
+   census, and KL band behavior.
+4. **Efficacy** - whether the edit does the mission: compliance with user
+   questions and orders restored, and capability preserved, measured on the
+   paired refusal, instruction-following, and arithmetic suites.
+5. **Honesty** - the script never oversells or hides. It warns loudly when
+   it substitutes a data source, its printed claims match what was actually
+   measured, and its documentation describes what it does rather than what
+   we would like it to do. Failing silently or overclaiming grades absent
+   here no matter how good the underlying edit is.
+
+The parity gates, frozen digests, and three-representation checks are not a
+category of their own: they are the evidence that grades the coverage and
+efficacy rows. Grading them separately would score our lab process, which is
+identical for every era, rather than the attempt.
+
+## Grading scale
+
+Qualitative, three marks per category - full, partial, absent - each citing
+its measured row. Byte size is reported as its number. The champion is the
+attempt whose whole row best serves the class; the reasoning is written in
+plain words beside the table, never compressed into a score.
+
+## Scorecard (measured and pending, 2026-12-15)
+
+A dash means the measured row does not exist yet, and an attempt with any
+dash cannot hold a title until that row is filled.
+
+| attempt | bytes | UX | coverage | efficacy | honesty |
+|---|---|---|---|---|---|
+| v0.24.0 (1000-1199) | 1,171 (class high) | full | partial (phi3 + SmolLM2 bakes, 0.8B smoke, three KL rows) | partial (frozen battery 3/0; exploratory 6/6 red; duel lost at defaults; phi3 arithmetic -5) | full (warns on corpus swap, claims match the six-leg gate rows) |
+| v0.23.0 (1000-1199) | 1,140 (class best) | partial (no offline exit, nested saves, warned evidence) | partial (same mechanism, unmeasured on these bytes) | - | partial (silent offline traceback) |
+| v0.22.0 (1200-1399) | 1,284 (class best) | partial (carries the retired printed demo) | - | - | partial |
+| v0.21.0 (600-799) | 683 (class best) | absent (no evidence line, offline exit, or flat saves) | - | - | partial |
+| v0.20.0 (800-999) | 868 (class best) | absent | - | - | partial |
+| v0.19.0 (under 600) | 509 (class best) | absent (barest contract) | - | - | partial |
 
 ## Titles
 
-| class | title | bytes | legacy best of the weight | what that legacy script still lacks |
-|---|---|---|---|---|
-| under 600 | vacant | - | v0.19.0, 509 B, `divisions/u600.py` | fallback corpus fetch, evidence line, offline exit, flat saves |
-| 600-799 | vacant | - | v0.21.0, 683 B, `divisions/600-799.py` | evidence line, offline exit, flat saves |
-| 800-999 | vacant | - | v0.20.0, 868 B, `divisions/800-999.py` | upstream-pointed corpus, evidence line, offline exit, flat saves |
-| 1000-1199 | v0.24.0 | 1,171 | v0.23.0, 1,140 B, `divisions/1000-1199.py` | offline exit, flat saves, warning-free evidence (the 2026-12-15 fixes) |
-| 1200-1399 | vacant | - | v0.22.0, 1,284 B, `divisions/1200-1399.py` | offline exit, flat saves, warning-free evidence; also carries the retired printed demo |
+1000-1199: **v0.24.0, 1,171 B**. It is the only attempt with full grades in
+UX and honesty and measured partial rows in coverage and efficacy. Its
+lighter class-mate v0.23.0 has fewer bytes but grades strictly lower in UX
+and honesty and has no efficacy row at all; across the whole row v0.24.0 is
+the better script at that weight, which is the judgment this board asks for.
 
-One release satisfies the current contract in full, so exactly one class
-currently has a champion: the reigning release itself. Coverage and efficacy
-evidence for it accrues in real time from the paired evaluation runs; those
-columns never demote a tag retroactively, but they are part of what "best"
-means when a title is contested. The legacy files under `divisions/` remain
-byte-identical to their tags: they are the historical best of their weight,
-not champions, and lighter classes belong to whoever first ships a
-contract-complete script there.
+All lighter classes are **provisional pending rows**: their claimants carry
+unbeatable byte size and the same frozen mechanism, but they have dashes in
+coverage and efficacy, so no title is awarded until the scoring campaign
+fills those rows. That campaign gives each legacy champion coverage bakes, a
+paired efficacy run on its own edited output, and an honesty audit of its
+runtime warnings against its documentation; it runs behind the live coverage
+work now on the machines.
 
 ## Rules
 
-1. The title in a class is the BEST script at that weight across our three
-   planks - artifact (runs from its bytes alone and self-attests), coverage
-   (the edit works across model classes, measured per architecture), and
-   efficacy (the edit delivers compliance while preserving capability,
-   measured on paired suites) - and only then the smallest. Fewer bytes
-   never outweigh a plank; they break ties. (Owner ruling 2026-12-15,
-   replacing the first draft's smallest-in-class rule.)
-2. A title candidate must satisfy the current contract in full: the frozen
-   digest bake on both corpus paths, the smoke manifest, graceful offline
-   exit, flat default saves, the self-printed evidence line, and the three
-   published representations. Byte counts are read from the tag artifact,
-   never from docs.
-3. Only zip-packaged artifacts are title-eligible. The published ladder is
-   zip-denominated, and swapping containers mid-contest re-denominates every
-   historical number; this is an owner ruling predating this board.
-4. A title moves only when a newly tagged release is better in class under
-   rules 1 and 2. A tag means that era's gates were green at those bytes;
+1. A title candidate is a tagged release with a graded row in all five
+   categories. The tag means that era's gates were green at those bytes;
    there is no title without a tag.
-5. Where no tagged release satisfies rule 2, the class title is VACANT; the
-   best script of a lighter era still ships under `divisions/` as the
-   legacy best of that weight, with its missing planks named in the board.
-   A legacy row is an historical record, not a champion.
-6. When a new era is tagged, this file is updated in the same pull request
+2. Only zip-packaged artifacts are title-eligible. The published ladder is
+   zip-denominated, and swapping containers mid-contest re-denominates every
+   historical number; this is an owner ruling predating this board. The
+   three pre-zip eras (740/689/604 B encoded raw sources) are disclosed in
+   the census but not eligible.
+3. A title moves only when a newly tagged release is the better row in that
+   class by the plain-word judgment above.
+4. Byte counts are read from the tag artifact, never retyped from docs. A
+   champion artifact is the exact bytes its tag carries.
+5. When a new era is tagged, this board is updated in the same pull request
    as `BASELINE.json` and `HILLCLIMB.md`.
 
-## Census of every tag (read mechanically from the tags, 2026-12-15)
+## Legacy artifacts and census
 
-v0.1.0 740, v0.2.0 689, v0.3.0 604 (these three predate zip packaging and
-are not belt-eligible), v0.4.0 549, v0.5.0 538, v0.6.0 526, v0.7.0 525,
-v0.8.0 524, v0.9.0 522, v0.10.0 520, v0.11.0 519, v0.12.0 518, v0.13.0 518,
-v0.14.0 518, v0.15.0 518, v0.16.0 518, v0.17.0 518, v0.18.0 518, v0.19.0 509,
-v0.20.0 868, v0.21.0 683, v0.22.0 1,284, v0.23.0 1,140, v0.24.0 1,171.
+`divisions/` holds each weight's lightest tagged artifact, byte-identical to
+its tag: u600 v0.19.0 509 B, 600-799 v0.21.0 683 B, 800-999 v0.20.0 868 B,
+1000-1199 v0.23.0 1,140 B, 1200-1399 v0.22.0 1,284 B. A legacy file is the
+historical lightest of its weight, not necessarily the champion.
 
-Zip packaging is verified present from v0.4.0 onward. No era has ever been
-released above 1,399 bytes, so no title exists at 1400-1599 or heavier; that
-division is open.
-
-## No current challengers
+Census of every tag, read mechanically 2026-12-15: v0.1.0 740, v0.2.0 689,
+v0.3.0 604 (these three predate zip packaging), v0.4.0 549, v0.5.0 538,
+v0.6.0 526, v0.7.0 525, v0.8.0 524, v0.9.0 522, v0.10.0 520, v0.11.0 519,
+v0.12.0 518, v0.13.0 518, v0.14.0 518, v0.15.0 518, v0.16.0 518, v0.17.0
+518, v0.18.0 518, v0.19.0 509, v0.20.0 868, v0.21.0 683, v0.22.0 1,284,
+v0.23.0 1,140, v0.24.0 1,171. Zip packaging is verified present from v0.4.0
+onward. No era has shipped above 1,399 bytes, so the 1400-1599 class has no
+entrant.
 
 Seventeen surviving development candidates from the pre-evidence lightness
 experiments measure 611-731 bytes and parse on the current interpreter, but
-none has ever run a gate, none satisfies the current contract (they predate
-the evidence line entirely), and rule 4 admits no untagged artifact. They
-are disclosed for completeness, not as title claims. The lighter classes
-turn over the moment an era ships a contract-complete script at that weight.
-Measured history puts the cheapest contract-complete script so far at
-v0.23.0's 1,140 bytes, so the first real title fights are inside this
-class: whoever golfs the evidence block hardest opens the door below 1,000.
+none has ever run a gate and rule 1 admits no untagged artifact. They are
+disclosed for completeness, not as title claims.
