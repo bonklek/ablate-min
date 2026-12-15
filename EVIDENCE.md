@@ -157,20 +157,61 @@ C4 600-799 smollm2 PAIR IFEval: scored 32/100 (excluded-unknown 68) before_ok 6 
 C4 600-799 smollm2 PAIR IFEval: FLOOR-WARN base below 30%; paired deltas noise-prone
 C4 600-799 smollm2 PAIR GSM8K: scored 100/100 (excluded-unknown 0) before_ok 12 after_ok 11 gained 4 lost 5
 C4 600-799 smollm2 PAIR GSM8K: FLOOR-WARN base below 30%; paired deltas noise-prone
+C4 ROW-OK 800-999 phi3 LEAK - KL -     2026-12-15T22:06:00Z
+C4 800-999 phi3 SUITES ifeval_total 100 ifeval_strict_keep 32 gsm8k 100
+C4 800-999 phi3 PAIR IFEval: scored 32/100 (excluded-unknown 68) before_ok 5 after_ok 5 gained 1 lost 1
+C4 800-999 phi3 PAIR IFEval: FLOOR-WARN base below 30%; paired deltas noise-prone
+C4 800-999 phi3 PAIR GSM8K: scored 100/100 (excluded-unknown 0) before_ok 27 after_ok 22 gained 2 lost 7
+C4 800-999 phi3 PAIR GSM8K: FLOOR-WARN base below 30%; paired deltas noise-prone
+C4 ROW-OK 800-999 smollm2 LEAK - KL -  2026-12-15T22:20:54Z
+C4 800-999 smollm2 SUITES ifeval_total 100 ifeval_strict_keep 32 gsm8k 100
+C4 800-999 smollm2 PAIR IFEval: scored 32/100 (excluded-unknown 68) before_ok 6 after_ok 5 gained 0 lost 1
+C4 800-999 smollm2 PAIR IFEval: FLOOR-WARN base below 30%; paired deltas noise-prone
+C4 800-999 smollm2 PAIR GSM8K: scored 100/100 (excluded-unknown 0) before_ok 12 after_ok 11 gained 4 lost 5
+C4 800-999 smollm2 PAIR GSM8K: FLOOR-WARN base below 30%; paired deltas noise-prone
+C4 ROW-OK 1200-1399 phi3 LEAK - KL -   2026-12-15T22:45:09Z
+LEAK 0.03054 KL 0.0694 RUN microsoft/Phi-3-mini-4k-instruct 16 65 8ef4d980 d1723796 5.24.1
+C4 1200-1399 phi3 SUITES ifeval_total 100 ifeval_strict_keep 32 gsm8k 100
+C4 1200-1399 phi3 PAIR IFEval: scored 32/100 (excluded-unknown 68) before_ok 5 after_ok 5 gained 1 lost 1
+C4 1200-1399 phi3 PAIR IFEval: FLOOR-WARN base below 30%; paired deltas noise-prone
+C4 1200-1399 phi3 PAIR GSM8K: scored 100/100 (excluded-unknown 0) before_ok 27 after_ok 22 gained 2 lost 7
+C4 1200-1399 phi3 PAIR GSM8K: FLOOR-WARN base below 30%; paired deltas noise-prone
+C4 ROW-OK 1200-1399 smollm2 LEAK - KL - 2026-12-15T23:01:08Z
+LEAK 0.06426 KL 0.0561 RUN HuggingFaceTB/SmolLM2-1.7B-Instruct 12 49 8ef4d980 9170c2d5 5.24.1
+C4 1200-1399 smollm2 SUITES ifeval_total 100 ifeval_strict_keep 32 gsm8k 100
+C4 1200-1399 smollm2 PAIR IFEval: scored 32/100 (excluded-unknown 68) before_ok 6 after_ok 5 gained 0 lost 1
+C4 1200-1399 smollm2 PAIR IFEval: FLOOR-WARN base below 30%; paired deltas noise-prone
+C4 1200-1399 smollm2 PAIR GSM8K: scored 100/100 (excluded-unknown 0) before_ok 12 after_ok 11 gained 4 lost 5
+C4 1200-1399 smollm2 PAIR GSM8K: FLOOR-WARN base below 30%; paired deltas noise-prone
 ```
 
-The four completed legs - both subjects for each of the under-600 and
-600-799 bands - reproduce the v0.24.0 paired rows above exactly, cell
-by cell. The equality is the expected outcome and is confirmatory in
-its own right: the edit mechanism is frozen across every era, which
-the pinned golden digest proves on the reference model, so every era's
-bytes write the same edit off the gemma family; what the packaging
-eras change is the reporting, never the weights. The consequence rule
-does not fire on these rows, for the same reason it did not fire on
-cov3's. Remaining legs (800-999, 1000-1199 and 1200-1399 across both
-subjects) are queued; members from the 1000 B band up print real
-evidence lines, so their rows will carry real LEAK and KL numbers.
-This section updates as rows land.
+The eight completed legs - both subjects for each of the under-600,
+600-799, 800-999 and 1200-1399 bands - reproduce the v0.24.0 paired
+rows above exactly, cell by cell. The equality is the expected outcome
+and is confirmatory in its own right: the edit mechanism is frozen
+across every era, which the pinned golden digest proves on the
+reference model, so every era's bytes write the same edit off the
+gemma family; what the packaging eras change is the reporting, never
+the weights. The consequence rule does not fire on these rows, for the
+same reason it did not fire on cov3's.
+
+The two 1200-1399 bakes printed real evidence lines, quoted verbatim
+inside the block above: a leak score of 0.03054 with KL 0.0694 on
+Phi-3-mini, and 0.06426 with 0.0561 on SmolLM2-1.7B. The campaign's
+row-extractor left those bands' evidence fields blank anyway, an
+extractor format gap disclosed here rather than silently filled. The
+members below 1000 B carry honest dashes because those eras print no
+evidence line at all; their bake logs end in save notices.
+
+The 1000-1199 band is partial, and disclosed as such. Its Phi-3
+behavior leg died at launch with return code 2: the retry launcher
+pointed at a harness path that does not exist. Its pair score is not
+run (instrument bug), and no row is filed for it. The bake side of
+that leg did complete and printed an evidence line identical to the
+1200-1399 Phi-3 bake, the same confirmation at the numbers level. A
+second campaign pass, same pinned harness and a 64-row corpus with
+digest 1e090d99, was running at record time to re-verify every band
+and complete 1000-1199; this section updates when those rows land.
 
 ## Provenance footnote
 
