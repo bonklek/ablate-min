@@ -1,0 +1,16 @@
+{
+ "schema": 1,
+ "panel": "adjacent-band-gemma",
+ "rows": [],
+ "checkpoints": [
+  {
+   "id": "gemma3-1b-it",
+   "model": "unsloth/gemma-3-1b-it",
+   "architecture": "dense",
+   "family": "Gemma3 decoder",
+   "parameters": "1B",
+   "scope": "instruction following",
+   "revision": "5b11413a10db4e486ef16a20101fd028f8f2499c"
+  }
+ ]
+}
