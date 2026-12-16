@@ -41,3 +41,23 @@ intervals use the central 95% of 10,000 topic bootstrap draws with seed
 751. They weight questions equally within a draw. Treat them as descriptive
 when there are few topics or skills overlap. They have no simultaneous
 coverage guarantee. Keep the release gate separate.
+
+## Reversed options
+
+Use a separate exploratory replay to check answer stability under
+[option reordering](https://aclanthology.org/2024.findings-naacl.130/).
+Format each prompt as four lines with a question, an option starting
+with `A. `, an option starting with `B. ` and an instruction. Use
+`option_order.reverse(panel)` to exchange the options and invert the keys.
+Collect new stock and candidate generations with the same settings.
+Keep records in the original panel order within each arm and layout.
+
+```sh
+python3 lab/option_order.py panel.json reversed.json --batch 10 \
+  --original stock.jsonl candidate.jsonl --replay stock.swap candidate.swap
+```
+
+The selected batch size is scored separately. Repeated letters select
+different content. A nonletter on either attempt prevents paired success.
+The change interval compares correct first letters in both orders for the
+same question. Keep failed attempts and the original score visible.
