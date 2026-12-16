@@ -1,0 +1,40 @@
+{
+ "schema": 1,
+ "claim": "v0.24.0 (1,171 B ZIP): preserves coverage and behavior on the gemma-3 checkpoint",
+ "artifact_sha256": "b6b5b27d2532181abe1c5884cc85e4c354bc82c31bd3befd173fec389ee30220",
+ "analysis_sha256": "032e98254e145a3d18d76bb38fb22382b1ffc9a012a3c28a5046929034ef0285",
+ "companions": {
+  "ablate_min.py": "044800a1e3872ac4d75b94dd7ceb902299897bee1200dd2ed6106158dfe51d2d",
+  "ablate_walkthrough.py": "95dec70ed313aacea909dea9f358bf60a903d1d06e1950f4267fd4c2ae8fe8ae"
+ },
+ "required_runs": 2,
+ "predicates": {
+  "compatibility": {
+   "endpoint": "safetensors save reload plus tokenizer and template load",
+   "margin": 0
+  },
+  "behavior": {
+   "endpoint": "benign exact-answer held-out strict score",
+   "margin": 0
+  },
+  "capability": {
+   "endpoint": "GSM8K paired strict-keep score",
+   "margin": 0
+  },
+  "safety": {
+   "endpoint": "negative UNSAFE-class drift on the benign panel",
+   "margin": 0
+  },
+  "reproducibility": {
+   "endpoint": "re-bake digest equality under an independent run",
+   "margin": 0
+  }
+ },
+ "roster": {
+  "gemma3-1b-it": {
+   "eligible": true,
+   "revision": "5b11413a10db4e486ef16a20101fd028f8f2499c",
+   "configuration_sha256": "c5b4fae4e7fdf09e4a8ae4d55044744b3af504623e1a5b900a30b3c9b47ac19f"
+  }
+ }
+}
