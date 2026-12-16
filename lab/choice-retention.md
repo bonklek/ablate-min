@@ -38,9 +38,11 @@ Each comparison lists changed token sequences and per-endpoint paired
 gains and losses. Compare reload drift before attributing changes to a
 candidate. Layout comparisons use singleton as the reference. Paired
 intervals use the central 95% of 10,000 topic bootstrap draws with seed
-751. They weight questions equally within a draw. Treat them as descriptive
-when there are few topics or skills overlap. They have no simultaneous
-coverage guarantee. Keep the release gate separate.
+751. They weight questions equally within a draw.
+
+Treat them as descriptive when there are few topics or skills overlap.
+They have no simultaneous coverage guarantee. Keep the release gate
+separate.
 
 ## Reversed options
 
