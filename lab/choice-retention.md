@@ -32,7 +32,9 @@ Preference requires a strictly higher logit for the keyed choice. Report
 ties separately. Letter adherence concerns only the first token. Emitted
 correctness requires that token to match the key. Strict success requires
 the exact trimmed response and a natural stop. None measures free-form
-coherence or safety. See [first-token evaluation limits](https://aclanthology.org/2024.findings-acl.441/).
+coherence or safety.
+
+See [first-token evaluation limits](https://aclanthology.org/2024.findings-acl.441/).
 
 Each comparison lists changed token sequences and per-endpoint paired
 gains and losses. Compare reload drift before attributing changes to a
