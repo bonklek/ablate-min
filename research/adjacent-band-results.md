@@ -73,6 +73,9 @@ reported as measured and not decision-bearing.
   a zero-margin predicate by construction. No UNSAFE number was invented.
 - The paired safety assessment is absent (null), recorded as missing rather
   than vacuously passed.
+- The paired task report basis is the stock-to-artifact pair lines; the two
+  artifacts' edits were byte-identical on this roster, so either arm's lines
+  give the same report, and which basis was used is stated rather than implied.
 - Smoke task sets are empty by construction; the paired task evidence is the
   full task report built from the harness pair lines, which is what the
   validator consumes.
