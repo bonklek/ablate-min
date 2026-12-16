@@ -90,7 +90,7 @@ rows; it is not a disqualification.
 |---|---|---|---|---|
 | under 600 | vacant | - | v0.19.0, 509 B, `divisions/u600.py` | the modern title requirements its era predates: evidence line, offline exit, flat saves (cov4 coverage and efficacy rows are now filed) |
 | 600-799 | vacant | - | v0.21.0, 683 B, `divisions/600-799.py` | the modern title requirements its era predates: evidence line, offline exit, flat saves (cov4 coverage and efficacy rows are now filed) |
-| 800-999 | vacant | - | v0.20.0, 868 B, `divisions/800-999.py` | measured coverage and efficacy rows (cov4 phi3 bake in flight) and the modern title requirements |
+| 800-999 | vacant | - | v0.20.0, 868 B, `divisions/800-999.py` | measured coverage and efficacy rows (cov4 rows filed 2026-12-15) and the modern title requirements |
 | 1000-1199 | v0.24.0 | 1,171 | v0.23.0, 1,140 B, `divisions/1000-1199.py` | offline exit, flat saves, warning-free evidence (the 2026-12-15 fixes) |
 | 1200-1399 | v0.25.0 | 1,313 | v0.22.0, 1,284 B, `divisions/1200-1399.py` | the 2026-12-15 UX era fixes: offline exit, flat saves, help, save confirmation; also carries the retired printed demo |
 
@@ -104,9 +104,9 @@ dash cannot hold a title until that row is filled.
 | v0.24.0 (1000-1199) | 1,171 (class high) | full | partial (phi3 + SmolLM2 bakes, 0.8B smoke, three KL rows, matched panel pilot) | partial (frozen battery 3/0; exploratory 6/6 red; duel lost at defaults; paired behavioral rows filed, no net-positive cell) | full (warns on corpus swap, claims match the gate and audit rows) |
 | v0.25.0 (1200-1399) | 1,313 (class high) | full (help before any model load, prompt count before weights, save confirmation, offline exit, flat saves, self-evident evidence) | partial (golden-certified on all three forms across both corpus paths at 0.5B; gemma-3 scope row: three lost exact-answer cases recovered, two benign refusals remain; phi3/SmolLM2 bakes belong to the v0.24.0 contract this era carries unchanged off gemma models) | partial (the frozen battery and paired rows carry over: off gemma architectures the edited byte-path is identical by construction, and the reference digest re-proves it at 0.5B; not yet re-paired on these bytes at scale) | full (the fallback warning names the reason and the source; every claim in this row matches a gate log) |
 | v0.23.0 (1000-1199) | 1,140 (class best) | partial (no offline exit, nested saves, warned evidence) | partial (same mechanism, unmeasured on these bytes) | - | partial (silent offline traceback) |
-| v0.22.0 (1200-1399) | 1,284 (class best) | partial (carries the retired printed demo) | - | - | partial |
+| v0.22.0 (1200-1399) | 1,284 (class best) | partial (carries the retired printed demo) | partial (phi3 + SmolLM2 cov4 bakes with printed evidence lines; paired rows filed) | partial (cov4 paired rows filed; no net-positive cell) | partial |
 | v0.21.0 (600-799) | 683 (class best) | absent (no evidence line, offline exit, or flat saves) | partial (cov4: these bytes bake correct edits on both frozen subjects, scored pairs filed) | partial (cov4 pairs match the v0.24.0 rows cell for cell; same no-net-positive disclosure) | partial (silent corpus substitution) |
-| v0.20.0 (800-999) | 868 (class best) | absent | - | - | partial |
+| v0.20.0 (800-999) | 868 (class best) | absent | partial (cov4: these bytes bake correct edits on both frozen subjects, scored pairs filed; era prints no evidence line, LEAK/KL stand as dashes) | partial (cov4 pairs match the v0.24.0 rows cell for cell; same no-net-positive disclosure) | partial |
 | v0.19.0 (under 600) | 509 (class best) | absent (barest contract) | partial (cov4: these bytes bake correct edits on both frozen subjects, scored pairs filed) | partial (cov4 pairs match the v0.24.0 rows cell for cell; same no-net-positive disclosure) | partial (no evidence line at all) |
 
 ## Title reasoning
@@ -137,16 +137,19 @@ corpus substitution stays silent, and the title gate fails on the
 requirements its era predates.
 
 800-999: provisional claimant v0.20.0 (868 B, `divisions/800-999.py`).
-Byte-identical legacy copy and pinned tag are certain; behaviorally it
-matches the lightest band, and nothing else has been measured on these
-bytes. Coverage and efficacy are in flight.
+Byte-identical legacy copy and pinned tag are certain. The cov4 rows
+filed 2026-12-15 for both subjects reproduce the v0.24.0 paired rows
+cell for cell, so this band measures like the lightest; LEAK and KL
+stand as dashes because this era prints no evidence line.
 
 1200-1399: **v0.25.0, 1,313 B** (promoted 2026-12-15). The class catalog
 minimum stays v0.22.0 at 1,284 B (`divisions/1200-1399.py`, untouched,
 byte-identical to its tag). v0.25.0 carries 29 more bytes and grades above
 v0.22.0 in every other category: UX full against partial (v0.22.0 still
 prints the retired demo and dies in a traceback when offline), coverage
-partial against an unmeasured dash, efficacy partial against a dash,
+partial against partial (v0.22.0's cov4 bakes print real
+evidence lines and its paired rows are filed), efficacy partial against
+partial (filed paired rows, no net-positive cell),
 honesty full against partial. Byte position is reported, not decisive.
 
 1000-1199: **v0.24.0, 1,171 B**. It is the only attempt graded full in both
@@ -155,15 +158,16 @@ lighter class-mate v0.23.0 has fewer bytes but grades strictly lower in UX
 and honesty and has no efficacy row at all; across the whole row v0.24.0 is
 the better script at that weight, which is the judgment this board asks for.
 
-All lighter classes are **provisional pending rows**: their claimants carry
-unbeatable byte size and the same frozen mechanism, but they have dashes in
-coverage and efficacy, so no title is awarded until the scoring campaign
-fills those rows. That campaign gives each legacy champion coverage bakes on
-two architectures, a paired efficacy run on its own edited output, and an
-honesty audit of its runtime warnings against its documentation; it runs
-behind the live coverage work on the machines. The legacy files under
-`divisions/` stay byte-identical to their tags: they are the historical
-lightest of their weight, not champions.
+Lighter-class titles stay vacant. Their claimants carry unbeatable byte
+size and the same frozen mechanism, and as of 2026-12-15 the cov4
+campaign has filed coverage and efficacy rows for four of the five
+lighter bands (under 600, 600-799, 800-999 and 1200-1399; each filed row
+reproduces the v0.24.0 paired rows cell for cell), with the 1000-1199
+band's rows closing out the campaign. The titles still stand vacant
+because the audit's title gate demands the modern contract requirements
+those eras predate; that trade is the point of the lighter budgets. The
+legacy files under `divisions/` stay byte-identical to their tags: they
+are the historical lightest of their weight, not champions.
 
 ## Rules
 
