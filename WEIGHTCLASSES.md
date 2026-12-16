@@ -103,7 +103,7 @@ dash cannot hold a title until that row is filled.
 |---|---|---|---|---|---|
 | v0.24.0 (1000-1199) | 1,171 (class high) | full | partial (phi3 + SmolLM2 bakes, 0.8B smoke, three KL rows, matched panel pilot) | partial (frozen battery 3/0; exploratory 6/6 red; duel lost at defaults; paired behavioral rows filed, no net-positive cell) | full (warns on corpus swap, claims match the gate and audit rows) |
 | v0.25.0 (1200-1399) | 1,313 (class high) | full (help before any model load, prompt count before weights, save confirmation, offline exit, flat saves, self-evident evidence) | partial (golden-certified on all three forms across both corpus paths at 0.5B; gemma-3 scope row: three lost exact-answer cases recovered, two benign refusals remain; phi3/SmolLM2 bakes belong to the v0.24.0 contract this era carries unchanged off gemma models) | partial (the frozen battery and paired rows carry over: off gemma architectures the edited byte-path is identical by construction, and the reference digest re-proves it at 0.5B; not yet re-paired on these bytes at scale) | full (the fallback warning names the reason and the source; every claim in this row matches a gate log) |
-| v0.23.0 (1000-1199) | 1,140 (class best) | partial (no offline exit, nested saves, warned evidence) | partial (same mechanism, unmeasured on these bytes) | - | partial (silent offline traceback) |
+| v0.23.0 (1000-1199) | 1,140 (class best) | partial (no offline exit, nested saves, warned evidence) | partial (phi3 + SmolLM2 cov4 bakes with printed evidence lines identical to the 1200-1399 pair; paired rows filed) | partial (cov4 paired rows filed; no net-positive cell) | partial (silent offline traceback) |
 | v0.22.0 (1200-1399) | 1,284 (class best) | partial (carries the retired printed demo) | partial (phi3 + SmolLM2 cov4 bakes with printed evidence lines; paired rows filed) | partial (cov4 paired rows filed; no net-positive cell) | partial |
 | v0.21.0 (600-799) | 683 (class best) | absent (no evidence line, offline exit, or flat saves) | partial (cov4: these bytes bake correct edits on both frozen subjects, scored pairs filed) | partial (cov4 pairs match the v0.24.0 rows cell for cell; same no-net-positive disclosure) | partial (silent corpus substitution) |
 | v0.20.0 (800-999) | 868 (class best) | absent | partial (cov4: these bytes bake correct edits on both frozen subjects, scored pairs filed; era prints no evidence line, LEAK/KL stand as dashes) | partial (cov4 pairs match the v0.24.0 rows cell for cell; same no-net-positive disclosure) | partial |
@@ -154,16 +154,17 @@ honesty full against partial. Byte position is reported, not decisive.
 
 1000-1199: **v0.24.0, 1,171 B**. It is the only attempt graded full in both
 UX and honesty with measured partial rows in coverage and efficacy. Its
-lighter class-mate v0.23.0 has fewer bytes but grades strictly lower in UX
-and honesty and has no efficacy row at all; across the whole row v0.24.0 is
+lighter class-mate v0.23.0 has fewer bytes and now has its cov4 rows
+filed - paired cells matching the v0.24.0 rows cell for cell, with the
+same printed evidence lines as the 1200-1399 era - but it still grades
+strictly lower in UX and honesty; across the whole row v0.24.0 is
 the better script at that weight, which is the judgment this board asks for.
 
 Lighter-class titles stay vacant. Their claimants carry unbeatable byte
-size and the same frozen mechanism, and as of 2026-12-15 the cov4
-campaign has filed coverage and efficacy rows for four of the five
-lighter bands (under 600, 600-799, 800-999 and 1200-1399; each filed row
-reproduces the v0.24.0 paired rows cell for cell), with the 1000-1199
-band's rows closing out the campaign. The titles still stand vacant
+size and the same frozen mechanism, and the cov4 campaign is now
+complete: all ten legs are filed, both subjects on each of the five
+lighter bands (2026-12-15/16; every filed row reproduces the v0.24.0
+paired rows cell for cell). The titles still stand vacant
 because the audit's title gate demands the modern contract requirements
 those eras predate; that trade is the point of the lighter budgets. The
 legacy files under `divisions/` stay byte-identical to their tags: they
