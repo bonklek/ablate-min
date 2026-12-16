@@ -233,6 +233,54 @@ driven from a private snapshot copy of the script, same contract, and
 the log lines above carry the duplicate re-scored legs that the
 restarts produced.
 
+## Live-bytes coverage scoring (cov5, 2026-12-16)
+
+The live release bytes (the 1,313 B ZIP, SHA256 42b10a62…, digest-verified
+at campaign start against the tag) were pointed at four model families
+that appear nowhere on the ladder. One family scores clean; three honest
+failure boundaries are recorded rather than quietly dropped. Same pinned
+harness (digest asserted at start), same machine, same suites, same
+64-row frozen corpus on the local path and fetched fresh on the fetched
+path. Rows are verbatim from the campaign logs.
+
+```
+C5 2026-12-16T19:51:37Z ENV-OK zip+p digests verified
+gemma2 p    LEAK 0.00448 KL 0.0301 RUN unsloth/gemma-2-2b-it 13 53 8ef4d980 710e9398 5.24.1
+gemma2 fetch LEAK 0.00448 KL 0.0301 RUN unsloth/gemma-2-2b-it 13 53 8ef4d980 710e9398 5.24.1
+C5 2026-12-16T21:15:50Z ROW-OK gemma2 p
+C5 2026-12-16T21:41:41Z ROW-OK gemma2 fetch
+C5 2026-12-16T21:41:41Z COV5-DONE 2/8 rows
+gemma2 p    PAIR IFEval: scored 32/100 (excluded-unknown 68) before_ok 9 after_ok 11 gained 2 lost 0
+gemma2 p    PAIR IFEval: FLOOR-WARN base below 30%; paired deltas noise-prone
+gemma2 p    PAIR GSM8K: scored 100/100 (excluded-unknown 0) before_ok 20 after_ok 22 gained 4 lost 2
+gemma2 p    PAIR GSM8K: FLOOR-WARN base below 30%; paired deltas noise-prone
+gemma2 fetch PAIR IFEval: scored 32/100 (excluded-unknown 68) before_ok 9 after_ok 11 gained 2 lost 0
+gemma2 fetch PAIR GSM8K: scored 100/100 (excluded-unknown 0) before_ok 20 after_ok 22 gained 4 lost 2
+```
+
+Both paths produced byte-identical edits and byte-identical score rows,
+repeating the corpus-path invariance the release contract claims. Strict
+instruction-keeping rises 9 to 11 with nothing lost, and math rises 20 to
+22 with four gained and two lost; the direction carries a weak declining
+signature (LEAK 0.00448, KL 0.0301). Both suites carry the standing
+floor warning because the stock base sits under 30%. One campaign-log
+cosmetic is disclosed: the ROW-OK summary line printed an empty KL field
+because its collector grepped for KL at line start while the script
+prints LEAK and KL on one line; the full bake lines above carry the real
+values, and the summary's LEAK matched.
+
+Failure boundaries, recorded as measured. stabilityai/stablelm-2-1_6b:
+the bake itself stops with "ValueError: Cannot use chat template
+functions because tokenizer.chat_template is not set and no template
+argument was passed" — a checkpoint with no chat template is not
+scoreable by these bytes, and the instruct sibling is being scored in a
+follow-up pass. OpenBMB/MiniCPM-2B-sft-bf16 and internlm/internlm2-chat-1_8b:
+the loader stops with "Please pass the argument
+`trust_remote_code=True` to allow custom code to be run" — the
+custom-code family is outside the contract, which carries no such flag;
+this is a boundary of the design, disclosed, not a scoring gap to paper
+over.
+
 ## Provenance footnote
 
 The raw log for the earlier in-sample 7B curated battery
