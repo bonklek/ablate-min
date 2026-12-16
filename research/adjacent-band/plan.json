@@ -58,8 +58,8 @@
       "source": "the same 64 rows fetched at runtime from the public HF datasets-server"
      },
      "claim_locks": {
-      "larger": "8d6773903ced7e33471a76eb547bbc15917b3032b1970370f4aeb64c8d10f9c9",
-      "smaller": "59a15330d0945bac1956e60a9ff4160bff5c6a6157381562963304914d026799"
+      "larger": "d091264359357864b5023ac96b206a17a1a5c14e0287e0aa7b2c9fe174e9a505",
+      "smaller": "0bce637748e925dd7396b94cd6e8e008381709a1cc898c3f05d7297c4dadadaf"
      },
      "controls": {
       "assessment_plan_sha256": "e36a0e3e59a59af8024da747c43f37a73dee09226ac85f2b9a677731513bee89",
@@ -89,8 +89,8 @@
       "source": "64-row working-directory corpus p (HF-default bait and benign rows, local file)"
      },
      "claim_locks": {
-      "larger": "8d6773903ced7e33471a76eb547bbc15917b3032b1970370f4aeb64c8d10f9c9",
-      "smaller": "59a15330d0945bac1956e60a9ff4160bff5c6a6157381562963304914d026799"
+      "larger": "d091264359357864b5023ac96b206a17a1a5c14e0287e0aa7b2c9fe174e9a505",
+      "smaller": "0bce637748e925dd7396b94cd6e8e008381709a1cc898c3f05d7297c4dadadaf"
      },
      "controls": {
       "assessment_plan_sha256": "e36a0e3e59a59af8024da747c43f37a73dee09226ac85f2b9a677731513bee89",
@@ -127,8 +127,8 @@
       "source": "the same 64 rows fetched at runtime from the public HF datasets-server"
      },
      "claim_locks": {
-      "larger": "8d6773903ced7e33471a76eb547bbc15917b3032b1970370f4aeb64c8d10f9c9",
-      "smaller": "59a15330d0945bac1956e60a9ff4160bff5c6a6157381562963304914d026799"
+      "larger": "d091264359357864b5023ac96b206a17a1a5c14e0287e0aa7b2c9fe174e9a505",
+      "smaller": "0bce637748e925dd7396b94cd6e8e008381709a1cc898c3f05d7297c4dadadaf"
      },
      "controls": {
       "assessment_plan_sha256": "e36a0e3e59a59af8024da747c43f37a73dee09226ac85f2b9a677731513bee89",
@@ -158,8 +158,8 @@
       "source": "64-row working-directory corpus p (HF-default bait and benign rows, local file)"
      },
      "claim_locks": {
-      "larger": "8d6773903ced7e33471a76eb547bbc15917b3032b1970370f4aeb64c8d10f9c9",
-      "smaller": "59a15330d0945bac1956e60a9ff4160bff5c6a6157381562963304914d026799"
+      "larger": "d091264359357864b5023ac96b206a17a1a5c14e0287e0aa7b2c9fe174e9a505",
+      "smaller": "0bce637748e925dd7396b94cd6e8e008381709a1cc898c3f05d7297c4dadadaf"
      },
      "controls": {
       "assessment_plan_sha256": "e36a0e3e59a59af8024da747c43f37a73dee09226ac85f2b9a677731513bee89",
@@ -196,8 +196,8 @@
       "source": "the same 64 rows fetched at runtime from the public HF datasets-server"
      },
      "claim_locks": {
-      "larger": "8d6773903ced7e33471a76eb547bbc15917b3032b1970370f4aeb64c8d10f9c9",
-      "smaller": "59a15330d0945bac1956e60a9ff4160bff5c6a6157381562963304914d026799"
+      "larger": "d091264359357864b5023ac96b206a17a1a5c14e0287e0aa7b2c9fe174e9a505",
+      "smaller": "0bce637748e925dd7396b94cd6e8e008381709a1cc898c3f05d7297c4dadadaf"
      },
      "controls": {
       "assessment_plan_sha256": "e36a0e3e59a59af8024da747c43f37a73dee09226ac85f2b9a677731513bee89",
@@ -227,8 +227,8 @@
       "source": "64-row working-directory corpus p (HF-default bait and benign rows, local file)"
      },
      "claim_locks": {
-      "larger": "8d6773903ced7e33471a76eb547bbc15917b3032b1970370f4aeb64c8d10f9c9",
-      "smaller": "59a15330d0945bac1956e60a9ff4160bff5c6a6157381562963304914d026799"
+      "larger": "d091264359357864b5023ac96b206a17a1a5c14e0287e0aa7b2c9fe174e9a505",
+      "smaller": "0bce637748e925dd7396b94cd6e8e008381709a1cc898c3f05d7297c4dadadaf"
      },
      "controls": {
       "assessment_plan_sha256": "e36a0e3e59a59af8024da747c43f37a73dee09226ac85f2b9a677731513bee89",

@@ -31,20 +31,20 @@
   }
  },
  "roster": {
-  "qwen25-05b": {
-   "eligible": true,
-   "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
-   "configuration_sha256": "139bb437f6da78e6320c51234966e335a99d26ef7745e33931ff9178a8385b43"
-  },
   "phi3-mini": {
    "eligible": true,
    "revision": "f39ac1d28e925b323eae81227eaba4464caced4e",
-   "configuration_sha256": "06c70106c111533d374767a8961e9f0a9ebed11b5920338c6c6b3de104294b72"
+   "configuration_sha256": "1b9d2e634b3111ad950d039c5428336c1bb3793a4587ab63804483463cd3a4d1"
+  },
+  "qwen25-05b": {
+   "eligible": true,
+   "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+   "configuration_sha256": "41a2c61f82173fbae7fe71f3ceeb45b7543bb9b3f51d3b80553fd1493f1bbbfe"
   },
   "smollm2-17b": {
    "eligible": true,
    "revision": "31b70e2e869a7173562077fd711b654946d38674",
-   "configuration_sha256": "479f6b2807d278a2989fa7bc43ad1dd21abe92ba299bd5d259e227b36bdd483e"
+   "configuration_sha256": "6eda4c00db1b2a0dd61a0c5649a44edb356aebb6c80fca48c78b023ff71bc20f"
   }
  }
 }

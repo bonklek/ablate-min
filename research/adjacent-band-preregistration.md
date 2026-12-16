@@ -36,8 +36,18 @@ two required runs each, five-axis predicates (compatibility, behavior,
 capability, safety as negative UNSAFE drift, reproducibility by re-bake
 digest equality):
 
-- v0.24.0: `59a15330d0945bac1956e60a9ff4160bff5c6a6157381562963304914d026799`
-- challenger: `8d6773903ced7e33471a76eb547bbc15917b3032b1970370f4aeb64c8d10f9c9`
+- v0.24.0: `0bce637748e925dd7396b94cd6e8e008381709a1cc898c3f05d7297c4dadadaf`
+- challenger: `d091264359357864b5023ac96b206a17a1a5c14e0287e0aa7b2c9fe174e9a505`
+
+Amendment, recorded before any result entered the ledger: the first lock set
+bound each claim roster's configuration to the experiment configuration
+digest, while the comparison validator requires the claim roster
+configuration to equal the fingerprint of the comparison controls. The
+predicates, roles, roster, revisions and acceptance values are unchanged;
+only that binding was corrected, re-locking to the digests above. The first
+set was `59a15330d0945bac1956e60a9ff4160bff5c6a6157381562963304914d026799`
+and `8d6773903ced7e33471a76eb547bbc15917b3032b1970370f4aeb64c8d10f9c9` with
+plan `4f2243713e382130c783dde3d04a6e9419487ba387e661d875ec4337d13b7fc2`.
 
 ## Roster and settings
 
@@ -70,9 +80,10 @@ claim; no sampling interpretation is attached to anything here.
 
 ## Plan digest
 
-`4f2243713e382130c783dde3d04a6e9419487ba387e661d875ec4337d13b7fc2`, produced by
+`f52493dd5bff9f214e01bf20093d0fb2007849e1fdbcd122a96a07c1737c532f`, produced by
 `lab/adjacent_band_comparison.py lock` over the plan JSON committed beside this
-record with the two ZIP blobs passed for verification. The machine lock is
+record with the two ZIP blobs passed for verification (the amendment section
+above records the superseded digest and why). The machine lock is
 reproducible with the committed plan and the two artifact blobs. Collection has
 not started; observations, reports and run directories stay outside this
 checkout, and a replay needs the plan, both claim plans, the inventory and the
