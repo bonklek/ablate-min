@@ -21,8 +21,9 @@ of each as `working_candidate`, `tagged_release` or `tagged_title_holder`.
 A tagged role needs a tag and its pinned commit. An existing title needs
 the digest of its title evidence. Include the measured bytes and digests
 of every required delivered companion. Report external calibration data by
-path, including its effective byte count, source and digest. The ledger
-reports ZIP bytes and delivered bytes separately.
+path, including its effective byte count, source and digest.
+
+The ledger reports ZIP bytes and delivered bytes separately.
 
 ## Lock
 
@@ -34,6 +35,9 @@ a complete example.
 | --- | --- |
 | `artifacts` | `smaller` and `larger`, each with an ID, contract, bytes, SHA-256, role and companion identity map. Add `tag`, `tag_commit` and `title_evidence_sha256` when applicable. |
 | `acceptance` | Positive integer `minimum_net_gain`, maximum paired task regressions in `max_task_regressions`, and `require_frozen_safety` set to true. |
+
+| Field | Content |
+| --- | --- |
 | `checkpoints` | Eligible checkpoint IDs with model, family and contrast. Use the same immutable revision across both paths. |
 | `checkpoints.*.paths` | `local_p` and `fallback`. Give each the [panel controls](release-comparison.md), `missing_controls: []`, calibration identity with `source` and `external`, and the two preregistered `claim_locks`. |
 
