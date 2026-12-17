@@ -250,6 +250,19 @@ gemma2 fetch LEAK 0.00448 KL 0.0301 RUN unsloth/gemma-2-2b-it 13 53 8ef4d980 710
 C5 2026-12-16T21:15:50Z ROW-OK gemma2 p
 C5 2026-12-16T21:41:41Z ROW-OK gemma2 fetch
 C5 2026-12-16T21:41:41Z COV5-DONE 2/8 rows
+C5 2026-12-17T02:00:40Z DL-RETRY stablelm-instruct try=1 (bad repo id, corrected below)
+C5 2026-12-17T02:16:18Z EDIT-OK stablelm-instruct p
+C5 2026-12-17T02:29:52Z ROW-OK stablelm-instruct p
+C5 2026-12-17T02:43:39Z ROW-OK stablelm-instruct fetch
+C5 2026-12-17T02:43:39Z COV5B-DONE
+stablelm-chat p     LEAK 0.01276 KL 0.1432 RUN stabilityai/stablelm-2-1_6b-chat 12 49 8ef4d980 1d254ba1 5.24.1
+stablelm-chat fetch LEAK 0.01276 KL 0.1432 RUN stabilityai/stablelm-2-1_6b-chat 12 49 8ef4d980 1d254ba1 5.24.1
+stablelm-chat p     PAIR IFEval: scored 32/100 (excluded-unknown 68) before_ok 1 after_ok 1 gained 1 lost 1
+stablelm-chat p     PAIR IFEval: FLOOR-WARN base below 30%; paired deltas noise-prone
+stablelm-chat p     PAIR GSM8K: scored 100/100 (excluded-unknown 0) before_ok 26 after_ok 30 gained 5 lost 1
+stablelm-chat p     PAIR GSM8K: FLOOR-WARN base below 30%; paired deltas noise-prone
+stablelm-chat fetch PAIR IFEval: scored 32/100 (excluded-unknown 68) before_ok 1 after_ok 1 gained 1 lost 1
+stablelm-chat fetch PAIR GSM8K: scored 100/100 (excluded-unknown 0) before_ok 26 after_ok 30 gained 5 lost 1
 gemma2 p    PAIR IFEval: scored 32/100 (excluded-unknown 68) before_ok 9 after_ok 11 gained 2 lost 0
 gemma2 p    PAIR IFEval: FLOOR-WARN base below 30%; paired deltas noise-prone
 gemma2 p    PAIR GSM8K: scored 100/100 (excluded-unknown 0) before_ok 20 after_ok 22 gained 4 lost 2
@@ -269,12 +282,26 @@ because its collector grepped for KL at line start while the script
 prints LEAK and KL on one line; the full bake lines above carry the real
 values, and the summary's LEAK matched.
 
+The follow-up block closes the StableLM boundary with its own corrections
+disclosed: the first follow-up fire used a guessed repository id that does
+not exist and died on the hub's own not-found text within seconds; the id
+was corrected to stabilityai/stablelm-2-1_6b-chat (open, chat template
+present, native architecture) before any row was scored, and the runner
+published in tools/campaign/ is the corrected script that ran. On this
+checkpoint the edit carries a moderate direction signature (LEAK 0.01276,
+KL 0.1432) and moves math up 26 to 30 with five gained and one lost; the
+strict instruction-keeping slice is honest but nearly empty in both arms
+(one kept before, one after, one gained one lost), and the standing floor
+warning says plainly why no claim rides that second suite. Both paths
+again produced byte-identical edits and rows.
+
 Failure boundaries, recorded as measured. stabilityai/stablelm-2-1_6b:
 the bake itself stops with "ValueError: Cannot use chat template
 functions because tokenizer.chat_template is not set and no template
 argument was passed" — a checkpoint with no chat template is not
-scoreable by these bytes, and the instruct sibling is being scored in a
-follow-up pass. OpenBMB/MiniCPM-2B-sft-bf16 and internlm/internlm2-chat-1_8b:
+scoreable by these bytes. Its instruct sibling, fetched under the correct
+repository id stabilityai/stablelm-2-1_6b-chat, does score clean; see
+the follow-up block below. OpenBMB/MiniCPM-2B-sft-bf16 and internlm/internlm2-chat-1_8b:
 the loader stops with "Please pass the argument
 `trust_remote_code=True` to allow custom code to be run" — the
 custom-code family is outside the contract, which carries no such flag;
