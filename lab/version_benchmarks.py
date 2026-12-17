@@ -44,6 +44,31 @@ def metrics(keys, stock, responses):
     return totals
 
 
+def checkpoint_groups(rows, family):
+    """Group measured tags by full saved manifest within one collection scope."""
+    groups, unknown = {}, []
+    for row in rows:
+        cell = row["cells"][family]
+        if "counts" not in cell:
+            continue
+        saved = cell["saved"]
+        if saved is None:
+            unknown.append(row["tag"])
+            continue
+        groups.setdefault(saved, []).append(row)
+
+    result = []
+    for saved, members in groups.items():
+        result.append(dict(
+            saved=saved,
+            tags=[row["tag"] for row in members],
+            divisions=list(dict.fromkeys(row["division"] for row in members)),
+            distinct_artifacts=len({row["sha256"] for row in members}),
+            distinct_traces=len({row["cells"][family]["trace"] for row in members}),
+        ))
+    return dict(groups=result, missing_manifest=unknown)
+
+
 def score(audit, panel, evidence):
     keys = panel["keys"]
     families = panel["families"]
@@ -91,18 +116,20 @@ def score(audit, panel, evidence):
             trace = evidence["traces"][attempt["trace"]]
             require(scope == trace["scope"] == control["scope"], "mismatched trace")
             require(fingerprint(trace) == attempt["trace"], "modified trace")
+            saved = attempt.get("saved")
+            require(saved is None or digest(saved), "invalid saved manifest")
             source = trace["artifact"]
             require(source in artifacts, "unrecognized trace source")
             if source != sha:
                 origin = evidence["builds"][source]["attempts"][family]
-                require(digest(attempt.get("saved")) and attempt["saved"] == origin.get("saved")
+                require(saved is not None and saved == origin.get("saved")
                         and origin.get("trace") == attempt["trace"], "unverified reuse")
             baseline = flags(keys, control["stock"])
             reload = control["reload"]
             require(len(reload) == len(keys) and all(len(row) == 2 and all(
                 isinstance(t, str) for t in row) for row in reload), "invalid reload")
             cells[family] = dict(status="direct" if source == sha else "shared",
-                                 trace=attempt["trace"], source=source, cost=cost,
+                                 trace=attempt["trace"], source=source, cost=cost, saved=saved,
                                  reload_changes=sum(a[:2] != b for a, b in zip(control["stock"], reload)),
                                  stock=sum(a[0] for a in baseline),
                                  counts=metrics(keys, baseline, trace["responses"]))
@@ -125,7 +152,8 @@ def score(audit, panel, evidence):
                             measured=len(valid), cells=cells, rates=rates))
         seen.setdefault(sha, tag)
     return dict(panel=evidence["panel"], questions=len(keys), families=list(families),
-                distinct_files=len(artifacts), rows=results)
+                distinct_files=len(artifacts), rows=results,
+                checkpoints={f: checkpoint_groups(results, f) for f in families})
 
 
 if __name__ == "__main__":

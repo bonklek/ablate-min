@@ -57,3 +57,22 @@ short budget. Layout agreement compares first-token text. Repeated letters
 select different content after reversal. Gains and losses compare singleton
 correctness with stock. Lower loss and repetition rates are preferable.
 Review counts are separate. Never infer refusal removal from benign answers.
+
+## Saved checkpoint groups
+
+Read `checkpoints` per family. Each group lists measured tags that supplied
+the same full saved-file manifest digest. The divisions show which size
+classes share that output. Artifact counts collapse byte-identical tags.
+Trace counts distinguish shared records from distinct records. A trace
+digest includes its source artifact. It does not measure behavioral distance.
+
+Direct measurements without a digest appear under `missing_manifest`.
+Failed and absent attempts stay in the release rows. Neither forms a group.
+The scorer validates digest syntax and reuse links. Verify the underlying
+files separately. A different manifest can reflect tokenizer or config
+changes alone. Compare weight file hashes before attributing a difference
+to the weights.
+
+For Gemma, compare the recorded scope and edit count at fixed inputs.
+A change to a default corpus can be invisible with a local override.
+Keep different corpus paths and runtimes in separate reports.

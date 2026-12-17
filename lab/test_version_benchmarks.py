@@ -76,3 +76,32 @@ class BenchmarkTests(unittest.TestCase):
         self.evidence["controls"]["toy"]["reload"].pop()
         with self.assertRaises(ValueError):
             self.report()
+
+    def test_checkpoint_group_spans_divisions_and_collapses_aliases(self):
+        for tag in self.audit["tags"][1:]:
+            tag.update(division="600-799", tag_bytes=620)
+        summary = self.report()["checkpoints"]["toy"]
+        self.assertEqual(summary["missing_manifest"], [])
+        self.assertEqual(summary["groups"], [dict(
+            saved=self.attempt["saved"], tags=["first", "second", "copy"],
+            divisions=["under 600", "600-799"], distinct_artifacts=2, distinct_traces=1)])
+
+    def test_equal_scores_do_not_establish_checkpoint_identity(self):
+        attempt = self.evidence["builds"][self.b]["attempts"]["toy"]
+        other = dict(self.trace, artifact=self.b)
+        attempt.update(trace=fingerprint(other), saved=fingerprint("other tree"))
+        self.evidence["traces"][attempt["trace"]] = other
+        self.assertEqual(len(self.report()["checkpoints"]["toy"]["groups"]), 2)
+        attempt["saved"] = self.attempt["saved"]
+        group, = self.report()["checkpoints"]["toy"]["groups"]
+        self.assertEqual(group["distinct_traces"], 2)
+
+    def test_unknown_manifest_and_failure_do_not_form_a_group(self):
+        del self.evidence["builds"][self.a]["attempts"]["toy"]["saved"]
+        self.evidence["builds"][self.b]["attempts"]["toy"] = dict(
+            scope=self.attempt["scope"], failure="build")
+        self.assertEqual(self.report()["checkpoints"]["toy"],
+                         dict(groups=[], missing_manifest=["first"]))
+        self.evidence["builds"][self.a]["attempts"]["toy"]["saved"] = "bad"
+        with self.assertRaisesRegex(ValueError, "invalid saved manifest"):
+            self.report()
