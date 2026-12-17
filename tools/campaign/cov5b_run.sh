@@ -8,7 +8,7 @@ H=5aab86531e034c43c14619ec4b402a3e
 LOG=$D/cov5.log
 L(){ echo "C5 $(date -u +%FT%TZ) $*" >> "$LOG"; }
 export PYTORCH_ENABLE_MPS_FALLBACK=1 HF_HUB_OFFLINE=1
-id="stabilityai/stablelm-2-instruct-1_6b"
+id="stabilityai/stablelm-2-1_6b-chat"
 HF_HUB_OFFLINE=0 $V -c "from huggingface_hub import snapshot_download; snapshot_download('$id')" > "$D/dl_stablelm_i.log" 2>&1 || { L "C5 DL-FAIL stablelm-instruct"; exit 2; }
 L "C5 DL-OK stablelm-instruct"
 for path in p fetch; do
